@@ -1,205 +1,45 @@
-# CoalChem-Lean — V3 Python Prototype
+# CoalChem-Lean V3.1 · 煤制油应急保供合同
 
-**Version:** 3.0.0  
-**Purpose:** A reproducible computational prototype for comparing four policy regimes that affect the retention of emergency coal-to-liquids (CTL) capacity.
+中央政府可以为持续可用的产能付费，也可以在应急油品实际交付后按吨补贴。本版本将两种机制在同一参照状态下的**每项目年度预期支付**固定为 127.50 万元，比较支付方式怎样影响企业保有、实际增供和政府福利。所有数值均为演示参数。[V3.1 参数与数学推导](theory/contract_design.md) · [V3.0 可复原快照](https://github.com/lairk0311/CoalChem-Lean/tree/f915432356593314f7f5889d3e1192b601c95d71)
 
-> **Important:** The numerical values in `src/model/parameters.py` are illustrative demonstration values. They are not empirical estimates, official compensation standards, or policy recommendations. Replace them with documented project-level data before using results in a paper.
+## 合同怎样定价
 
-## 1. Model scope
-
-The government is the central government and chooses one policy regime for the evaluation period:
-
-| Regime | Capacity payment | Emergency-output subsidy |
-|---|---:|---:|
-| S0 | No | No |
-| S1 | Yes | No |
-| S2 | No | Yes |
-| S12 | Yes | Yes |
-
-The enterprise population has two strategies:
-
-- `M`: retain and maintain contracted emergency capacity;
-- `N`: do not undertake the additional emergency-capacity retention obligation. This does **not** mean the project exits the CTL market.
-
-The state variable is `x(t)`, the share of projects choosing `M`.
-
-## 2. Model equations implemented
-
-### Emergency supply
-
-For one qualified project:
+单项目可靠日增供能力为 $\bar K=85$ 吨/日，参照调用量为 $q_r=7{,}225$ 吨/次，年度调用概率 $p_r=0.12$。项目每年额外承担 160 万元净保有成本，每吨应急销售贡献为 400 元。基准下市场销售预计补回 34.68 万元，企业收支平衡所需的专项支持为 **125.32 万元/年**。
 
 ```math
-q_e=K\theta\max(d-\tau,0).
+\Delta\Pi_j(x)=-F+pq(x)m+a_j\bar K+pq(x)s_j,\qquad
+a_j=\frac{\omega_j I}{\bar K_r},\quad s_j=\frac{(1-\omega_j)I}{p_rq_r}.
 ```
 
-For the project population:
+下表费率为签约时的价格。S12 的容量与增供部分各占参照支付的一半。实际调用概率或缺口发生变化时，已签合同继续采用既定费率。
 
-```math
-Q(x)=\min(D,Nxq_e).
-```
+| 制度 | 年容量费（元／吨日能力） | 增供补贴（元/吨） | 长期保有率 | 30 年贴现福利（亿元） |
+|---|---:|---:|---:|---:|
+| S0 现行基准 | 0 | 0 | 0.00% | 0.0036 |
+| S1 容量付费 | 15,000 | 0 | 73.85% | 2.8046 |
+| S2 实际增供付费 | 0 | 1,470.59 | 70.15% | 2.8684 |
+| S12 组合付费 | 7,500 | 735.29 | 70.77% | 2.8111 |
 
-The expected call volume allocated to one project that chooses `M` is:
+## 企业何时开始采取不同策略
 
-```math
-q(x)=
-\begin{cases}
-0,&D=0\text{ or }q_e=0,\\
-q_e,&x=0,\ D>0,\\
-\min\{q_e,D/(Nx)\},&x>0.
-\end{cases}
-```
+![合同费率平衡线和四种制度下的保有率演化](results/figures/contract_dynamics.svg)
 
-At `x=0`, `q(0)=q_e` is the payoff to a rare potential entrant; aggregate supply remains `Q(0)=0`.
+**图 1**　左图的两条线分别给出低保有率和全面保有时的收支平衡条件。右图从相同的 10% 初值出发。三种支持制度在饱和前每项目年度净收益优势均为 2.18 万元，轨迹重合。保有率超过 69.20% 后，调用订单开始分摊，三条路径才分开。默认演示中三个支持制度都填平了单次 4 万吨缺口。[复制动态与均衡](theory/replicator.md)
 
-### Enterprise payoffs
+## 政府怎样比较福利
 
-Let
+![原费率及匹配费率下的稳态年度福利与过渡期贴现福利](results/figures/policy_welfare.svg)
 
-```math
-A=\pi_M^0-\pi_N^0-F_m,\qquad
-m_e=P_e-c_e-t_e.
-```
+**图 2**　左图以百万元/年计量稳态年度福利，右图以百万元计量 30 年贴现福利。原费率下 S1 的稳态年度福利最高。匹配参照支付后 S2 的稳态年度福利为 1,915.32 万元，超过 S1 的 1,847.91 万元。支出预算按全路径的年度预期毛支出检验，福利按净融资的额外社会成本核算。两套设计都保留 S0 的增量税收及其过渡期福利。[福利核算](theory/welfare.md) · [结果表与字段](results/README.md)
 
-For policy `j`:
+## 复现
 
-```math
-\Pi_M^j(x)=\pi_M^0-F_m+a_jK\theta+
-p q(x)(m_e+s_j),
-```
+使用 Python 3.11，在项目根目录运行：
 
-```math
-\Pi_N^j=\pi_N^0,
-```
-
-and
-
-```math
-\Delta\Pi_j(x)=A+a_jK\theta+p q(x)(m_e+s_j).
-```
-
-The policy parameters are:
-
-| Regime | $a_j$ | $s_j$ |
-|---|---:|---:|
-| S0 | 0 | 0 |
-| S1 | $a$ | 0 |
-| S2 | 0 | $s$ |
-| S12 | $a$ | $s$ |
-
-`a` is an annual payment per reliable tonne/day of contracted capacity. `s` is an extra payment per tonne of verified emergency output. Product sales revenue is included in `m_e` in every regime; `s` is additional to sales revenue.
-
-The model assumes at most one emergency call per year. Therefore `p` is an annual call probability. If multiple calls per year are possible, reinterpret `p` as expected annual call frequency and revise the stochastic interpretation.
-
-### Replicator dynamics
-
-```math
-\dot{x}_j=\kappa x_j(1-x_j)\Delta\Pi_j(x_j).
-```
-
-### Government welfare
-
-The code uses a **reduced-form incremental welfare account**:
-
-```math
-w_j(x)=B_s(Q)-C_{\rm maint}(x)-C_{\rm prod}(Q)
--D_{\rm env}(x,Q)-C_{\rm admin,j}
--\lambda_F G^{net}_j(x).
-```
-
-It is not a full general-equilibrium social-surplus model. In particular, it treats the avoided-shortage-loss function as the social value of incremental emergency supply and treats `lambda_F` as the shadow cost of net public financing. Do not add product sales revenue again to this welfare function: the avoided-shortage-loss term is intended to represent the social value of avoiding shortage.
-
-The net fiscal requirement is modeled as gross policy outlays less incremental excise revenue from emergency sales. This is a budget-accounting convention for the prototype and should be revisited when the product mix, taxable share, tax remittance timing, and full public-finance incidence are calibrated.
-
-## 3. A mathematical feature to watch
-
-The per-project call quantity is constant while aggregate emergency capacity is below demand, and falls as `1/x` after demand is saturated. Consequently, the payoff difference is piecewise smooth and has a kink at:
-
-```math
-x_c=D/(Nq_e).
-```
-
-The equilibrium solver explicitly handles:
-- boundary equilibria `x=0` and `x=1`;
-- an isolated interior root in the saturated region;
-- a continuum of stationary points if the payoff difference is exactly zero on the unsaturated segment;
-- neutral / non-hyperbolic cases.
-
-Do not assume that every policy produces an interior equilibrium. Under the illustrative parameter set, S0 converges to zero retention, S1 and S2 have stable interior equilibria, and S12 converges toward full retention.
-
-## 4. Install
-
-Recommended environment for Windows 11 / Anaconda:
-
-```powershell
-conda create -n coalchem-egt python=3.11 -y
-conda activate coalchem-egt
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-Optional EGTtools support:
-
-```powershell
-pip install -r requirements-egttools.txt
-```
-
-The core prototype does not require EGTtools. The exact state-dependent payoff function is not a fixed 2x2 matrix game, so the main continuous-population results are computed directly with SciPy. `finite_population.py` includes a native Fermi pairwise-comparison simulator for the exact state-dependent payoffs and an optional EGTtools 0.2.1 benchmark for a conventional fixed 2x2 matrix game. The EGTtools benchmark is deliberately not presented as an exact implementation of the nonlinear CTL payoff function.
-
-## 5. Run
-
-From the repository root:
-
-```powershell
+```shell
+python -m pip install -r requirements.txt
+python -m pytest -q
 python run_all.py
 ```
 
-Run tests:
-
-```powershell
-pytest -q
-```
-
-Outputs are written to:
-
-- `results/tables/`
-- `results/figures/`
-- `experiments/S0/`, `experiments/S1/`, `experiments/S2/`, `experiments/S12/`
-
-## 6. Main outputs
-
-The pipeline creates:
-
-1. `equilibrium_summary.csv`
-2. `policy_summary.csv`
-3. `welfare_summary.csv`
-4. `parameter_summary.csv`
-5. `capacity_sensitivity.csv`
-6. `output_subsidy_sensitivity.csv`
-7. policy trajectories, payoff-difference plots, phase-line plots, and policy-comparison figures.
-
-## 7. Reproducibility and limitations
-
-- All scenarios use the same initial retention share.
-- The default parameter set is illustrative and is deliberately chosen to make the four policy regimes visibly different.
-- The baseline assumes homogeneous projects and proportional allocation of emergency call volume among qualified projects.
-- The model treats the verified emergency increment `q_e` as exogenous; it does not model engineering conversion from nameplate capacity to emergency capability.
-- `S1` capacity payments are paid for verified availability, whether or not a call occurs.
-- `S2` output subsidies are paid only on verified emergency incremental output.
-- `S12` combines both mechanisms. It is not assumed to be socially optimal.
-- The finite-population Fermi process is a behavioral robustness extension, not a direct proof of the replicator equation.
-- The Lean files are an initial formalization scaffold. They have not yet been compiled against a pinned Lean/Mathlib toolchain in this delivery.
-
-## 8. Suggested next empirical inputs
-
-Replace the demonstration values using documented sources for:
-- project-level net emergency incremental capacity;
-- normal operating profit differences under the two strategies;
-- incremental annual maintenance cost attributable to emergency readiness;
-- emergency sale price, variable production cost, and effective excise tax per tonne;
-- annual emergency-call probability / expected call frequency;
-- shortage-loss function;
-- capacity-payment and emergency-output-subsidy standards;
-- fiscal shadow cost and environmental damages.
-
-Keep units consistent. In particular, convert excise tax from yuan/litre to an effective yuan/tonne using the actual product mix and density assumptions before entering `effective_excise_tax_yuan_per_tonne`.
+脚本重建两套费率的结果表、固定合同下的情景检验、两幅 SVG 论文图和五幅 PNG 诊断图。逐时轨迹与福利账写入 `experiments/S*/`。SciPy 求解连续群体模型，`src/simulation/finite_population.py` 提供有限项目数的 Fermi 模拟。可选 EGTtools 对照环境使用 `requirements-egttools.txt`。Lean 目录沿用初步形式化，完整工具链验收和 V3.1 新命题的形式化尚待完成。[Lean 说明](formal/README.md)

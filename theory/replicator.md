@@ -1,49 +1,49 @@
-# Replicator dynamics and equilibria — V3.0
+# Replicator dynamics and equilibria — V3.1
 
 For each policy regime `j`:
 
-\[
+```math
 \dot x_j=\kappa x_j(1-x_j)\Delta\Pi_j(x_j),\qquad x_j\in[0,1].
-\]
+```
 
 The aggregate emergency supply is:
 
-\[
+```math
 Q(x)=\min(D,Nxq_e).
-\]
+```
 
 The per-active-project call quantity is:
 
-\[
+```math
 q(x)=\begin{cases}
 q_e,&0\le x\le x_c,\\
 D/(Nx),&x>x_c,
 \end{cases}
 \quad x_c=D/(Nq_e),
-\]
+```
 
 for positive `D` and `q_e`. At `x=0`, `q(0)=q_e` is the rare-entrant payoff convention; `Q(0)=0`.
 
 Write:
 
-\[
-A_j=A+a_jKbar,\qquad v_j=m_e+s_j.
-\]
+```math
+A_j=A+a_j\bar K,\qquad v_j=m_e+s_j.
+```
 
 Then:
 
-\[
+```math
 \Delta\Pi_j(x)=\begin{cases}
 A_j+pv_jq_e,&x\le x_c,\\
 A_j+pv_jD/(Nx),&x>x_c.
 \end{cases}
-\]
+```
 
 An isolated interior stationary point in the saturated region can exist at:
 
-\[
+```math
 x_j^*=-\frac{pv_jD}{NA_j},
-\]
+```
 
 provided `A_j != 0` and `x_c < x_j^* < 1`.
 
@@ -60,3 +60,7 @@ The implementation uses `kappa_per_yuan` because payoffs are expressed in yuan/p
 ## Important implication of the current call-allocation rule
 
 When `v_j = m_e + s_j > 0`, the payoff difference is non-increasing after demand saturation. An isolated stable interior root can therefore occur only on the saturated branch (`x* > x_c`). Consequently, the model's stable interior state implies `Q(x*) = D`: the aggregate emergency gap is fully met, while the share of participating projects adjusts so that the average call volume per participating project falls to the level that makes the marginal project indifferent. This is a strong implication of the homogeneous-project / proportional-allocation assumptions, not a universal property of evolutionary games. It should be tested against alternative dispatch rules and heterogeneous project capacities before being used as a substantive empirical conclusion.
+
+## Reachable limits
+
+The summary reports the simulated terminal share and the analytical limit from the specified initial condition separately. Starting exactly at a boundary preserves that share. Every initial point in a stationary interval stays there. An approach from outside terminates at its accessible edge. If the gap is zero over both branches, the whole unit interval is stationary.

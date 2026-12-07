@@ -1,0 +1,62 @@
+# Replicator dynamics and equilibria — V3.0
+
+For each policy regime `j`:
+
+\[
+\dot x_j=\kappa x_j(1-x_j)\Delta\Pi_j(x_j),\qquad x_j\in[0,1].
+\]
+
+The aggregate emergency supply is:
+
+\[
+Q(x)=\min(D,Nxq_e).
+\]
+
+The per-active-project call quantity is:
+
+\[
+q(x)=\begin{cases}
+q_e,&0\le x\le x_c,\\
+D/(Nx),&x>x_c,
+\end{cases}
+\quad x_c=D/(Nq_e),
+\]
+
+for positive `D` and `q_e`. At `x=0`, `q(0)=q_e` is the rare-entrant payoff convention; `Q(0)=0`.
+
+Write:
+
+\[
+A_j=A+a_jKbar,\qquad v_j=m_e+s_j.
+\]
+
+Then:
+
+\[
+\Delta\Pi_j(x)=\begin{cases}
+A_j+pv_jq_e,&x\le x_c,\\
+A_j+pv_jD/(Nx),&x>x_c.
+\end{cases}
+\]
+
+An isolated interior stationary point in the saturated region can exist at:
+
+\[
+x_j^*=-\frac{pv_jD}{NA_j},
+\]
+
+provided `A_j != 0` and `x_c < x_j^* < 1`.
+
+When the payoff difference is exactly zero on the unsaturated segment, every point in that segment is stationary. This is a continuum of equilibria, not an isolated interior root.
+
+For an isolated interior root:
+- stable if the payoff difference changes from positive to negative;
+- unstable if it changes from negative to positive.
+
+Boundary stability is determined by the one-sided vector field. The implementation uses one-sided signs, not only a derivative evaluated exactly at the boundary.
+
+The implementation uses `kappa_per_yuan` because payoffs are expressed in yuan/project-year and time is measured in years. Its numerical value controls the adjustment time scale and must be calibrated or varied in sensitivity analysis; it is not an economic policy instrument.
+
+## Important implication of the current call-allocation rule
+
+When `v_j = m_e + s_j > 0`, the payoff difference is non-increasing after demand saturation. An isolated stable interior root can therefore occur only on the saturated branch (`x* > x_c`). Consequently, the model's stable interior state implies `Q(x*) = D`: the aggregate emergency gap is fully met, while the share of participating projects adjusts so that the average call volume per participating project falls to the level that makes the marginal project indifferent. This is a strong implication of the homogeneous-project / proportional-allocation assumptions, not a universal property of evolutionary games. It should be tested against alternative dispatch rules and heterogeneous project capacities before being used as a substantive empirical conclusion.

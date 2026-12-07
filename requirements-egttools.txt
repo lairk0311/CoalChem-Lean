@@ -1,0 +1,3 @@
+# Optional finite-population / fixed-matrix EGTtools integration.
+# Upstream release 0.2.1; Windows CPython 3.11 wheel is published upstream.
+egttools==0.2.1

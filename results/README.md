@@ -1,35 +1,20 @@
-# First computational run — illustrative calibration
+# V3.1 结果与复核
 
-The default run completed with eight unit tests passing. The values below are generated from the demonstration parameter set in `src/model/parameters.py`; they are not empirical findings.
+所有政策均从同一初值出发。主实验以参照状态下相同预期支付给机制定价，原费率对照使用 V3.0 的 S1 = 15,000、S2 = 2,000、S12 两项全额叠加。金额列的单位为人民币元。图表和数据由 `python run_all.py` 生成。
 
-| Policy | Long-run retention share | Emergency supply (tonnes/event) | Gross support outlay (million yuan/year) | Annual welfare at long-run state (million yuan/year) |
-|---|---:|---:|---:|---:|
-| S0 | 0.000 | 0 | 0.000 | 0.000 |
-| S1 | 0.738 | 40,000 | 7.532 | 18.479 |
-| S2 | 0.900 | 40,000 | 9.600 | 16.072 |
-| S12 | 1.000 | 40,000 | 19.800 | 12.486 |
+| 文件 | 用途 |
+|---|---|
+| [匹配费率汇总](tables/policy_summary.csv) | 同时列示评价期终点、可达长期均衡、年度福利、毛支出、净融资、约束和 30 年贴现福利 |
+| [原费率汇总](tables/policy_summary_original_rates.csv) | 用相同求解方法复核 V3.0 的四种制度 |
+| [合同定价与收支平衡](tables/contract_design.csv) | 参照销售贡献、净保有成本、能力和产量两种收支平衡价格，以及不计融资效应的资源门槛 |
+| [固定合同的敏感性](tables/fixed_rate_scenarios.csv) | 在同一套匹配费率下，分别将实际年度调用概率减半、将单次缺口放大 50%，各自对照本情景的 S0 |
+| [均衡及稳定性](tables/equilibrium_summary.csv) | 驻点、驻点区间、单侧稳定性 |
+| [长期福利分账](tables/welfare_summary.csv) | 短缺损失避免额、真实成本、环境损害、毛税收、被替代税收、财政净需求和行政成本 |
+| [参数](tables/parameter_summary.csv) | 物理、合同、融资与福利估值参数及单位 |
+| [容量费扫描](tables/capacity_sensitivity.csv) · [增供补贴扫描](tables/output_subsidy_sensitivity.csv) | 单独调节一种费率后的可达保有率与供给量 |
 
-## What the illustrative run demonstrates
+`terminal_retention_share` 为第 30 年的数值解，`long_run_retention_share` 为从给定初值可达的解析极限。`preferred_among_feasible` 在同一设计、同一情景的可行政策中比较整条路径的贴现福利。年度毛专项预算为 1 亿元，演示采用无环境损害金额上限的设定。`first_*_breach_year_on_output_grid` 是输出时间网格上首次超限的年份。
 
-1. S0: the baseline private payoff difference is negative, so the retention share converges to zero.
-2. S1: the capacity payment shifts the payoff difference upward and produces a stable interior share of approximately 0.738.
-3. S2: the output subsidy also produces a stable interior share, approximately 0.900, under the chosen call probability and margin.
-4. S12: the combined support makes retention attractive across the full share interval, so the system converges toward full retention.
-5. At all three supported long-run states, the aggregate emergency supply reaches the 40,000-tonne demand gap. S2 and S12 therefore create more retained capacity than is needed to meet the modeled gap; this has a maintenance and fiscal cost in the welfare account.
-6. The annual welfare ranking at the long-run state is S1 > S2 > S12 > S0 for this particular calibration. However, discounted welfare over the 30-year transition path is S2 > S1 > S12 > S0 because S2 moves the population toward its long-run state faster under the selected adjustment parameter. Thus, transition-path welfare and steady-state welfare need not produce the same policy ranking.
+在缺口放大到 6 万吨的演示中，三种支持政策都达到全面保有，单次最大可交付 57,800 吨，仍有 2,200 吨缺口。在调用概率由 0.12 减半到 0.06 的独立情景中，三种合同沿用原定费率，默认初值下的长期保有率均趋于零。这两项计算用于检验支付方式对调用环境的依赖。
 
-## Critical model limitation
-
-With homogeneous projects and proportional call allocation, a stable interior equilibrium under positive emergency unit margin occurs on the demand-saturated branch and therefore supplies the full modeled emergency gap. This structure may be too restrictive. The next model revision should test alternative call allocation rules, heterogeneous project capacities/costs, or a smooth dispatch-share function before drawing substantive conclusions.
-
-## Files
-
-- `figures/figure_01_trajectories.png`
-- `figures/figure_02_payoff_differences.png`
-- `figures/figure_03_phase_lines.png`
-- `figures/figure_04_policy_comparison.png`
-- `figures/figure_05_sensitivity.png`
-- `tables/equilibrium_summary.csv`
-- `tables/policy_summary.csv`
-- `tables/welfare_summary.csv`
-- `tables/parameter_summary.csv`
+[图 1　合同阈值与轨迹](figures/contract_dynamics.svg) · [图 2　福利比较](figures/policy_welfare.svg)

@@ -25,21 +25,23 @@ def fiscal_components(x: float, params: ModelParams, policy: PolicySpec) -> Dict
         params.annual_call_probability * policy.output_subsidy_rate * q_total
     )
     gross_support_outlay = capacity_outlay + output_subsidy_outlay
-    incremental_excise_revenue = (
-        params.annual_call_probability
-        * params.effective_excise_tax_yuan_per_tonne * q_total
-    )
+    expected_tonnes = params.annual_call_probability * q_total
+    gross_excise_revenue = expected_tonnes * params.effective_excise_tax_yuan_per_tonne
+    displaced_excise_revenue = expected_tonnes * params.displaced_excise_revenue_yuan_per_tonne
+    incremental_excise_revenue = gross_excise_revenue - displaced_excise_revenue
     net_fiscal_requirement = gross_support_outlay - incremental_excise_revenue
     return {
         "capacity_outlay": capacity_outlay,
         "output_subsidy_outlay": output_subsidy_outlay,
         "gross_support_outlay": gross_support_outlay,
+        "gross_excise_revenue": gross_excise_revenue,
+        "displaced_excise_revenue": displaced_excise_revenue,
         "incremental_excise_revenue": incremental_excise_revenue,
         "net_fiscal_requirement": net_fiscal_requirement,
     }
 
 
-def welfare_components(x: float, params: ModelParams, policy: PolicySpec) -> Dict[str, float]:
+def welfare_components(x: float, params: ModelParams, policy: PolicySpec) -> dict[str, float | bool | None]:
     share = clip_share(x)
     q_total = aggregate_emergency_supply(share, params)
     demand = params.demand_gap_tonnes_per_event
@@ -52,7 +54,7 @@ def welfare_components(x: float, params: ModelParams, policy: PolicySpec) -> Dic
     )
     expected_real_emergency_production_cost = (
         params.annual_call_probability * q_total
-        * params.emergency_variable_cost_yuan_per_tonne
+        * params.social_variable_cost_yuan_per_tonne
     )
     maintenance_environmental_damage = (
         params.n_projects * share
@@ -67,6 +69,11 @@ def welfare_components(x: float, params: ModelParams, policy: PolicySpec) -> Dic
     )
     fiscal = fiscal_components(share, params, policy)
     fiscal_shadow_cost = params.fiscal_shadow_cost * fiscal["net_fiscal_requirement"]
+    gross_budget_headroom = params.annual_fiscal_budget_yuan - fiscal["gross_support_outlay"]
+    environment_cap = params.annual_environmental_damage_cap_yuan
+    environment_headroom = None if environment_cap is None else environment_cap - total_environmental_damage
+    budget_feasible = gross_budget_headroom >= 0
+    environment_feasible = environment_headroom is None or environment_headroom >= 0
     admin_cost = policy.annual_admin_cost_yuan
     total_welfare = (
         avoided_shortage_loss - real_maintenance_cost
@@ -85,5 +92,10 @@ def welfare_components(x: float, params: ModelParams, policy: PolicySpec) -> Dic
         "admin_cost": admin_cost,
         **fiscal,
         "fiscal_shadow_cost": fiscal_shadow_cost,
+        "gross_budget_headroom": gross_budget_headroom,
+        "environment_headroom": environment_headroom,
+        "budget_feasible": budget_feasible,
+        "environment_feasible": environment_feasible,
+        "feasible": budget_feasible and environment_feasible,
         "annual_welfare": total_welfare,
     }

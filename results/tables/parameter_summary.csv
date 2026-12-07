@@ -17,10 +17,24 @@ emergency_sale_price,4200.0,yuan/tonne
 emergency_variable_cost,3700.0,yuan/tonne
 effective_excise_tax,100.0,yuan/tonne
 emergency_unit_margin,400.0,yuan/tonne
-capacity_payment_standard,15000.0,yuan/(tonne/day-year)
-output_subsidy_standard,2000.0,yuan/tonne
+original_capacity_payment_standard,15000.0,yuan/(tonne/day-year)
+original_output_subsidy_standard,2000.0,yuan/tonne
 kappa_per_yuan,1e-05,1/yuan
 initial_retention_share,0.1,share
 horizon_years,30.0,years
 discount_rate,0.03,1/year
+social_variable_cost,3700.0,yuan/tonne
+real_maintenance_cost,1600000.0,yuan/project-year
+maintenance_environmental_damage,20000.0,yuan/project-year
+emergency_environmental_damage,100.0,yuan/tonne
+shortage_loss_linear,8000.0,yuan/tonne
+shortage_loss_quadratic,0.1,yuan/tonne^2
+reference_call_probability,0.12,annual probability
+reference_call_quantity,7225.0,tonnes/event/project
+reference_reliable_daily_capacity,85.0,tonnes/day/project
+reference_annual_support,1275000.0,yuan/project-year
+combined_capacity_payment_share,0.5,share
+annual_fiscal_budget,100000000.0,yuan/year
+annual_environmental_damage_cap,,yuan/year (blank = uncapped)
+displaced_excise_revenue,0.0,yuan/tonne
 fiscal_shadow_cost,0.2,dimensionless

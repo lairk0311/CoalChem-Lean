@@ -2,10 +2,11 @@ policy_id,equilibrium_x,kind,stability,interval_start,interval_end,note
 S0,0.0,boundary,asymptotically stable,,,
 S0,1.0,boundary,unstable,,,
 S1,0.0,boundary,unstable,,,
-S1,0.7384615384615385,interior,asymptotically stable,,,Root in the demand-saturated region.
+S1,0.7384615384615385,interior,asymptotically stable,,,Root in the saturated branch.
 S1,1.0,boundary,unstable,,,
 S2,0.0,boundary,unstable,,,
-S2,0.9,interior,asymptotically stable,,,Root in the demand-saturated region.
+S2,0.701470588235294,interior,asymptotically stable,,,Root in the saturated branch.
 S2,1.0,boundary,unstable,,,
 S12,0.0,boundary,unstable,,,
-S12,1.0,boundary,asymptotically stable,,,
+S12,0.7077158135981664,interior,asymptotically stable,,,Root in the saturated branch.
+S12,1.0,boundary,unstable,,,

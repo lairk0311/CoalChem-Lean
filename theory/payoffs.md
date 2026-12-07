@@ -1,4 +1,4 @@
-# Enterprise payoff functions — V3.0
+# Enterprise payoff functions — V3.1
 
 All enterprise payoffs are annual yuan per project.
 
@@ -14,28 +14,30 @@ Define:
 Policy parameters:
 - `a`: annual capacity payment per reliable tonne/day;
 - `s`: additional subsidy per tonne of verified emergency incremental output;
-- `Kbar = K * theta`: reliable daily incremental capacity.
+- $\bar K=K\theta$: reliable daily incremental capacity.
 
 For policy `j`:
 
-\[
-\Pi_M^j(x)=\pi_M^0-F_m+a_jKbar+p q(x)(m_e+s_j)
-\]
+```math
+\Pi_M^j(x)=\pi_M^0-F_m+a_j\bar K+p q(x)(m_e+s_j)
+```
 
-\[
+```math
 \Pi_N^j=\pi_N^0
-\]
+```
 
-\[
-\Delta\Pi_j(x)=A+a_jKbar+p q(x)(m_e+s_j).
-\]
+```math
+\Delta\Pi_j(x)=A+a_j\bar K+p q(x)(m_e+s_j).
+```
 
 | Policy | `a_j` | `s_j` |
 |---|---:|---:|
 | S0 | 0 | 0 |
 | S1 | a | 0 |
 | S2 | 0 | s |
-| S12 | a | s |
+| S12 | $\omega a$ | $(1-\omega)s$ |
+
+In the matched design, $a=I/\bar K_r$ and $s=I/(p_rq_r)$. By default $\omega=1/2$. In the original-rate comparison S12 receives both full original rates. See [contract design](contract_design.md).
 
 S1 is paid for verified availability regardless of whether a call occurs. S2 is paid only when verified emergency incremental output is delivered.
 

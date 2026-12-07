@@ -5,7 +5,8 @@ The defaults are illustrative, not empirical.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from math import isfinite
 from typing import Dict
 
 
@@ -42,6 +43,16 @@ class ModelParams:
     fermi_selection_intensity_per_yuan: float = 1.0e-6
     mutation_rate: float = 0.0
     random_seed: int = 20261207
+    # Quantities used to price the contract ex ante. Scenario inputs above
+    # can change without renegotiating the posted rates.
+    reference_call_probability: float = 0.12
+    reference_call_quantity_tonnes: float = 7_225.0
+    reference_reliable_daily_capacity_t_per_day: float = 85.0
+    reference_annual_support_yuan_per_project: float = 1_275_000.0
+    combined_capacity_payment_share: float = 0.5
+    displaced_excise_revenue_yuan_per_tonne: float = 0.0
+    real_emergency_cost_yuan_per_tonne: float | None = None
+    annual_environmental_damage_cap_yuan: float | None = None
 
     def __post_init__(self) -> None:
         if self.n_projects <= 0:
@@ -66,6 +77,21 @@ class ModelParams:
             raise ValueError("fiscal_shadow_cost must be non-negative.")
         if not 0.0 <= self.mutation_rate <= 1.0:
             raise ValueError("mutation_rate must lie in [0, 1].")
+        if not 0.0 < self.reference_call_probability <= 1.0:
+            raise ValueError("reference_call_probability must lie in (0, 1].")
+        for name in ("reference_call_quantity_tonnes", "reference_reliable_daily_capacity_t_per_day"):
+            value = getattr(self, name)
+            if not isfinite(value) or value <= 0:
+                raise ValueError(f"{name} must be finite and positive.")
+        if not 0.0 <= self.combined_capacity_payment_share <= 1.0:
+            raise ValueError("combined_capacity_payment_share must lie in [0, 1].")
+        for name in ("reference_annual_support_yuan_per_project", "annual_fiscal_budget_yuan",
+                     "displaced_excise_revenue_yuan_per_tonne", "real_emergency_cost_yuan_per_tonne",
+                     "annual_environmental_damage_cap_yuan", "emergency_environmental_damage_yuan_per_tonne",
+                     "maintenance_environmental_damage_yuan_per_project_year"):
+            value = getattr(self, name)
+            if value is not None and (not isfinite(value) or value < 0):
+                raise ValueError(f"{name} must be finite and non-negative.")
 
     @property
     def reliable_daily_capacity_t_per_day(self) -> float:
@@ -99,6 +125,12 @@ class ModelParams:
             return float("inf")
         return self.demand_gap_tonnes_per_event / (self.n_projects * q_e)
 
+    @property
+    def social_variable_cost_yuan_per_tonne(self) -> float:
+        if self.real_emergency_cost_yuan_per_tonne is None:
+            return self.emergency_variable_cost_yuan_per_tonne
+        return self.real_emergency_cost_yuan_per_tonne
+
 
 @dataclass(frozen=True)
 class PolicySpec:
@@ -111,6 +143,7 @@ class PolicySpec:
 
 
 def build_policies(params: ModelParams) -> Dict[str, PolicySpec]:
+    """Original V3.0 rates, including full stacking of S1 and S2 in S12."""
     a = params.capacity_payment_yuan_per_tonne_day_year
     s = params.emergency_output_subsidy_yuan_per_tonne
     return {
@@ -122,4 +155,62 @@ def build_policies(params: ModelParams) -> Dict[str, PolicySpec]:
                          "Additional payment only for verified emergency incremental output."),
         "S12": PolicySpec("S12", "Capacity + output support", a, s, 450_000.0,
                           "Combination of availability payment and output subsidy."),
+    }
+
+
+def build_matched_policies(params: ModelParams) -> Dict[str, PolicySpec]:
+    """Price S1, S2 and S12 for equal expected support at the reference call volume."""
+    policies = build_policies(params)
+    support = params.reference_annual_support_yuan_per_project
+    capacity_rate = support / params.reference_reliable_daily_capacity_t_per_day
+    output_rate = support / (params.reference_call_probability * params.reference_call_quantity_tonnes)
+    shares = {"S1": 1.0, "S2": 0.0, "S12": params.combined_capacity_payment_share}
+    for policy_id, share in shares.items():
+        policies[policy_id] = replace(
+            policies[policy_id],
+            capacity_payment_rate=share * capacity_rate,
+            output_subsidy_rate=(1.0 - share) * output_rate,
+        )
+    return policies
+
+
+def policy_design_diagnostics(params: ModelParams, policy: PolicySpec) -> dict[str, float | None]:
+    """Annual private break-even at the design point and marginal real cost of extra supply."""
+    expected_reference_tonnes = params.reference_call_probability * params.reference_call_quantity_tonnes
+    readiness_cost = -params.base_payoff_advantage_yuan_per_year
+    market_contribution = expected_reference_tonnes * params.emergency_unit_margin_yuan_per_tonne
+    funding_gap = max(readiness_cost - market_contribution, 0.0)
+    capacity_payment = params.reference_reliable_daily_capacity_t_per_day * policy.capacity_payment_rate
+    expected_output_payment = expected_reference_tonnes * policy.output_subsidy_rate
+    support = capacity_payment + expected_output_payment
+
+    # Resource-only marginal social break-even in the unsaturated region.
+    expected_tonnes = params.annual_call_probability * params.emergency_quantity_tonnes_per_event
+    resource_threshold = None
+    if expected_tonnes > 0 and params.demand_gap_tonnes_per_event > 0:
+        real_readiness_cost = (
+            params.real_maintenance_cost_yuan_per_project_year
+            + params.maintenance_environmental_damage_yuan_per_project_year
+        )
+        resource_threshold = (
+            params.social_variable_cost_yuan_per_tonne
+            + params.emergency_environmental_damage_yuan_per_tonne
+            + real_readiness_cost / expected_tonnes
+        )
+    return {
+        "reference_call_probability": params.reference_call_probability,
+        "reference_call_quantity_tonnes": params.reference_call_quantity_tonnes,
+        "reference_reliable_daily_capacity_t_per_day": params.reference_reliable_daily_capacity_t_per_day,
+        "capacity_payment_rate": policy.capacity_payment_rate,
+        "output_subsidy_rate": policy.output_subsidy_rate,
+        "annual_private_readiness_cost": readiness_cost,
+        "reference_market_contribution": market_contribution,
+        "reference_funding_gap": funding_gap,
+        "break_even_capacity_rate": funding_gap / params.reference_reliable_daily_capacity_t_per_day,
+        "break_even_output_rate": funding_gap / expected_reference_tonnes,
+        "reference_capacity_payment": capacity_payment,
+        "reference_expected_output_payment": expected_output_payment,
+        "reference_expected_support": support,
+        "reference_payoff_difference": support + market_contribution - readiness_cost,
+        "resource_break_even_shortage_loss_yuan_per_tonne": resource_threshold,
     }

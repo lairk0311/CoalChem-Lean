@@ -29,26 +29,26 @@ The state variable is `x(t)`, the share of projects choosing `M`.
 
 For one qualified project:
 
-\[
+```math
 q_e=K\theta\max(d-\tau,0).
-\]
+```
 
 For the project population:
 
-\[
+```math
 Q(x)=\min(D,Nxq_e).
-\]
+```
 
 The expected call volume allocated to one project that chooses `M` is:
 
-\[
+```math
 q(x)=
 \begin{cases}
 0,&D=0\text{ or }q_e=0,\\
 q_e,&x=0,\ D>0,\\
 \min\{q_e,D/(Nx)\},&x>0.
 \end{cases}
-\]
+```
 
 At `x=0`, `q(0)=q_e` is the payoff to a rare potential entrant; aggregate supply remains `Q(0)=0`.
 
@@ -56,36 +56,36 @@ At `x=0`, `q(0)=q_e` is the payoff to a rare potential entrant; aggregate supply
 
 Let
 
-\[
+```math
 A=\pi_M^0-\pi_N^0-F_m,\qquad
 m_e=P_e-c_e-t_e.
-\]
+```
 
 For policy `j`:
 
-\[
+```math
 \Pi_M^j(x)=\pi_M^0-F_m+a_jK\theta+
 p q(x)(m_e+s_j),
-\]
+```
 
-\[
+```math
 \Pi_N^j=\pi_N^0,
-\]
+```
 
 and
 
-\[
+```math
 \Delta\Pi_j(x)=A+a_jK\theta+p q(x)(m_e+s_j).
-\]
+```
 
 The policy parameters are:
 
-| Regime | \(a_j\) | \(s_j\) |
+| Regime | $a_j$ | $s_j$ |
 |---|---:|---:|
 | S0 | 0 | 0 |
-| S1 | \(a\) | 0 |
-| S2 | 0 | \(s\) |
-| S12 | \(a\) | \(s\) |
+| S1 | $a$ | 0 |
+| S2 | 0 | $s$ |
+| S12 | $a$ | $s$ |
 
 `a` is an annual payment per reliable tonne/day of contracted capacity. `s` is an extra payment per tonne of verified emergency output. Product sales revenue is included in `m_e` in every regime; `s` is additional to sales revenue.
 
@@ -93,19 +93,19 @@ The model assumes at most one emergency call per year. Therefore `p` is an annua
 
 ### Replicator dynamics
 
-\[
+```math
 \dot{x}_j=\kappa x_j(1-x_j)\Delta\Pi_j(x_j).
-\]
+```
 
 ### Government welfare
 
 The code uses a **reduced-form incremental welfare account**:
 
-\[
+```math
 w_j(x)=B_s(Q)-C_{\rm maint}(x)-C_{\rm prod}(Q)
 -D_{\rm env}(x,Q)-C_{\rm admin,j}
 -\lambda_F G^{net}_j(x).
-\]
+```
 
 It is not a full general-equilibrium social-surplus model. In particular, it treats the avoided-shortage-loss function as the social value of incremental emergency supply and treats `lambda_F` as the shadow cost of net public financing. Do not add product sales revenue again to this welfare function: the avoided-shortage-loss term is intended to represent the social value of avoiding shortage.
 
@@ -115,9 +115,9 @@ The net fiscal requirement is modeled as gross policy outlays less incremental e
 
 The per-project call quantity is constant while aggregate emergency capacity is below demand, and falls as `1/x` after demand is saturated. Consequently, the payoff difference is piecewise smooth and has a kink at:
 
-\[
+```math
 x_c=D/(Nq_e).
-\]
+```
 
 The equilibrium solver explicitly handles:
 - boundary equilibria `x=0` and `x=1`;

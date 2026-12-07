@@ -1,4 +1,4 @@
-"""Reproduce the matched V3.1 contracts and the original V3.0 rate comparison."""
+"""Reproduce the V3.0/V3.1 controls and V3.2 two-type contract experiments."""
 from __future__ import annotations
 
 from dataclasses import replace
@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 
 import pandas as pd
+
+from run_v32 import run_v32
 
 from src.model.parameters import ModelParams, build_matched_policies, build_policies, policy_design_diagnostics
 from src.model.emergency_supply import saturation_threshold
@@ -186,6 +188,7 @@ def main() -> None:
     print(policy_df.to_string(index=False))
     print(f"\nTables: {results_tables}")
     print(f"Figures: {results_figures}")
+    run_v32(params, ROOT / "results" / "v32")
 
 
 if __name__ == "__main__":

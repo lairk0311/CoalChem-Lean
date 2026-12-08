@@ -6,7 +6,14 @@ import matplotlib
 matplotlib.use("Agg")
 
 from src.simulation.load_experiments import run_load_experiments
+from src.simulation.load_flows import run_load_flows
+from src.simulation.load_long_horizon import run_long_horizon
+from src.simulation.load_phase import run_phase
+from src.simulation.load_stationary import run_stationary
 from src.visualization.load_context_figures import plot_context
+from src.visualization.load_flow_figures import plot_load_flows
+from src.visualization.load_long_figures import plot_long_horizon
+from src.visualization.load_phase_figures import plot_phase
 from src.visualization.load_policy_figures import plot_policy
 from src.visualization.load_robustness_figures import plot_robustness
 from src.visualization.load_style import style
@@ -18,10 +25,17 @@ def run_v35(output_dir=None, figures_only=False):
     tables, figures = output / "tables", output / "figures"
     if not figures_only:
         run_load_experiments(tables)
+        run_phase(tables)
+        run_stationary(tables)
+        run_long_horizon(tables)
+        run_load_flows(tables)
     style()
     plot_context(root, tables, figures)
     plot_policy(tables, figures)
     plot_robustness(root, tables, figures)
+    plot_phase(tables, figures)
+    plot_long_horizon(tables, figures)
+    plot_load_flows(tables, figures)
     print(f"V3.5 tables and paper figures: {output}")
 
 

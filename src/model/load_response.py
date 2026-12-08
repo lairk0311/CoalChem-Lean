@@ -222,6 +222,37 @@ class LoadResponseGame(CapacityGame):
                          certificate, certified_tpd, extra_offer,
                          orders, orders.sum(axis=-1), unit_gain, activation)
 
+    def revision_probabilities(self, event, year, capacity_rate, output_rate):
+        """Private annual gain per unit of nameplate and P(choose M | selected)."""
+        cert = event.certified_full_tpd[:, year]
+        # Both ends of each revision edge evaluate this plant's own order under M.
+        orders = event.extra_by_plant[:, year][:, self._with_project, self._projects]
+        sale_margin = event.incremental_margin[:, year, None, :] + output_rate
+        activation = event.extra_activation_cost[:, year, None, :]
+        event_gain = orders * sale_margin - (orders > 0) * activation
+        gain = ((capacity_rate * cert[:, None, :] + self.call_probability * event_gain)
+                / self.capacities - self.maintenance_cost)
+        choose_m = expit(gain / self.choice_scale) * (cert > 0)[:, None, :]
+        return gain, choose_m
+
+    def recertify(self, probability, eligible):
+        """Transfer each mask's mass to its annually admissible subset."""
+        state = np.arange(len(self.signed))
+        admissible_mask = state & (eligible @ (1 << self._projects))[:, None]
+        admitted = np.zeros_like(probability)
+        np.add.at(admitted, (np.arange(len(probability))[:, None], admissible_mask), probability)
+        return admitted
+
+    def revision_weights(self, choose_m):
+        """For each destination mask, probability of selecting each final bit value."""
+        weights = np.where(self.signed, choose_m, 1. - choose_m) / self.capacities.size
+        return weights, weights.sum(axis=-1)
+
+    def advance_revision(self, probability, weights, stay):
+        """One asynchronous revision, with one uniformly chosen project."""
+        arriving = np.einsum("psi,psi->ps", probability[:, self._opposite], weights)
+        return probability * stay + arriving
+
     def simulate(self, event, capacity_rate, output_rate, initial_mask=0):
         """Exactly propagate one random revision per project on average each year."""
         if event.signed is not self.signed or event.unavailable is not None:
@@ -232,32 +263,15 @@ class LoadResponseGame(CapacityGame):
                 or not 0 <= initial_mask < len(self.signed)):
             raise ValueError("Invalid initial contract mask.")
         n_paths, n_years, n_states = event.certified_tpd.shape
-        state = np.arange(n_states)
-        bits = 1 << self._projects
-        path = np.arange(n_paths)[:, None]
         probability = np.zeros((n_paths, n_states))
         probability[:, initial_mask] = 1.
         result = np.empty((n_paths, n_years, n_states))
         for year in range(n_years):
-            cert = event.certified_full_tpd[:, year]
-            eligible = cert > 0
-            # Annual recertification automatically lapses ineligible contracts.
-            admissible_mask = state & (eligible @ bits)[:, None]
-            admitted = np.zeros_like(probability)
-            np.add.at(admitted, (path, admissible_mask), probability)
-            probability = admitted
-            # Both ends of a revision edge evaluate the firm's own order under M.
-            orders = event.extra_by_plant[:, year][:, self._with_project, self._projects]
-            sale_margin = event.incremental_margin[:, year, None, :] + output_rate
-            activation = event.extra_activation_cost[:, year, None, :]
-            event_gain = orders * sale_margin - (orders > 0) * activation
-            gain = ((capacity_rate * cert[:, None, :] + self.call_probability * event_gain)
-                    / self.capacities - self.maintenance_cost)
-            choose_m = expit(gain / self.choice_scale) * eligible[:, None, :]
-            weights = np.where(self.signed, choose_m, 1. - choose_m) / self.capacities.size
-            stay = weights.sum(axis=-1)
+            eligible = event.certified_full_tpd[:, year] > 0
+            probability = self.recertify(probability, eligible)
+            _, choose_m = self.revision_probabilities(event, year, capacity_rate, output_rate)
+            weights, stay = self.revision_weights(choose_m)
             for _ in self._projects:
-                arriving = np.einsum("psi,psi->ps", probability[:, self._opposite], weights)
-                probability = probability * stay + arriving
+                probability = self.advance_revision(probability, weights, stay)
             result[:, year] = probability
         return result

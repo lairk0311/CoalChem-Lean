@@ -10,7 +10,7 @@ from matplotlib.patches import Patch
 from matplotlib.ticker import MaxNLocator
 import numpy as np
 import pandas as pd
-from PIL import Image
+from PIL import Image, PngImagePlugin
 
 
 # Reference article Figs. 1–8: boxed axes, inward ticks, thin curves, marked boundaries.
@@ -43,15 +43,17 @@ def paper_style():
     })
 
 
-def export(fig, dest, stem):
+def export(fig, dest, stem, *, version="V3.6"):
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
     fig.savefig(dest / f"{stem}.svg", metadata={"Date": None, "Title": stem})
     png = dest / f"{stem}.png"
-    fig.savefig(png, dpi=600, metadata={"Software": "CoalChem-Lean V3.6"})
+    fig.savefig(png, dpi=600)
     with Image.open(png) as source:
         indexed = source.convert("RGB").quantize(colors=256, dither=Image.Dither.NONE)
-    indexed.save(png, dpi=(600, 600), optimize=True)
+    metadata = PngImagePlugin.PngInfo()
+    metadata.add_text("Software", f"CoalChem-Lean {version}")
+    indexed.save(png, dpi=(600, 600), optimize=True, pnginfo=metadata)
     plt.close(fig)
 
 

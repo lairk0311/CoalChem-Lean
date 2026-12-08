@@ -238,6 +238,10 @@ def _validate(config, annual, uniforms, n):
             or uniforms.shape != (*annual[0].shape, n)
             or not np.isfinite(uniforms).all() or np.any((uniforms < 0) | (uniforms >= 1))):
         raise ValueError("Expected matching finite [path,year] panels and [path,year,plant] uniform draws.")
+    _validate_config(config, n)
+
+
+def _validate_config(config, n):
     if ((config.outage_index is not None and config.outage_index not in range(n))
             or not 0 < config.discount <= 1 or config.window_days <= 0 or config.demand_t < 0
             or not 0 <= config.call_probability <= 1 or config.choice_scale <= 0
@@ -248,6 +252,203 @@ def _validate(config, annual, uniforms, n):
             or not 0 < config.low_factor < 1 or config.reference_margin <= 0
             or not all(np.isfinite(v) for v in vars(config).values() if v is not None)):
         raise ValueError("Invalid review, event, or cost parameters.")
+
+
+@dataclass(frozen=True)
+class FleetState:
+    """Beginning-of-year fleet context after the preceding annual review."""
+
+    alive: np.ndarray
+    signed: np.ndarray
+    load_index: np.ndarray
+    year: int
+
+    def take(self, rows):
+        """Select path rows, retaining their common review year."""
+        return FleetState(self.alive[rows], self.signed[rows], self.load_index[rows], self.year)
+
+
+_RESULT_FLAGS = ("alive", "signed", "commissioned", "closed", "declined_entry", "retired", "eligible")
+_RESULT_FLOWS = (
+    "load", "market_t", "contract_t", "potential_market_t", "potential_contract_t",
+    "certificate_tpd", "ordinary_cash_yuan", "market_cash_yuan", "contract_cash_yuan",
+    "capacity_payment_yuan", "delivery_payment_yuan", "readiness_cost_yuan",
+    "adjustment_cost_yuan", "fixed_cost_yuan", "liquidation_cash_yuan",
+    "value_over_exit", "gain_M_minus_N",
+)
+
+
+def _new_results(shape):
+    result = {key: np.empty(shape, dtype=bool) for key in _RESULT_FLAGS}
+    result.update({key: np.empty(shape) for key in _RESULT_FLOWS})
+    return result
+
+
+class _AnnualIndustry:
+    """A fleet and tariff menu with cached continuation values for annual reviews."""
+
+    def __init__(self, projects, first_year, rate_menu, config, margin_chain):
+        self.fleet = _Fleet(projects, config)
+        _validate_config(config, len(self.fleet.i))
+        self.first_year = int(first_year)
+        self.rates = np.asarray(rate_menu, dtype=float)
+        if (self.rates.ndim != 2 or self.rates.shape[1] != 2 or not len(self.rates)
+                or not np.isfinite(self.rates).all() or np.any(self.rates < 0)):
+            raise ValueError("A tariff menu needs finite nonnegative (capacity, delivery) pairs.")
+        self.edges, centers, transition = _chain_arrays(margin_chain)
+        self.horizon = int(max(0, (self.fleet.retire_year
+                                   - np.maximum(self.first_year, self.fleet.start_year)).max()))
+        self.values = tuple(_future_values(self.fleet, centers, transition, self.horizon, rates)
+                            for rates in self.rates)
+
+    def initial_state(self, n_paths, initial_signed=None):
+        f = self.fleet
+        incumbent = (f.start_year < self.first_year) & (self.first_year < f.retire_year)
+        shape = (n_paths, len(f.i))
+        alive = np.broadcast_to(incumbent, shape).copy()
+        signed = np.zeros(shape, dtype=bool)
+        if initial_signed is not None:
+            declarations = np.asarray(initial_signed)
+            if declarations.shape not in ((len(f.i),), shape) or not np.isin(declarations, [0, 1]).all():
+                raise ValueError("Initial signed declarations need an indicator per plant, optionally per path.")
+            if np.any(declarations.astype(bool) & ~(incumbent & (f.diesel > 0))):
+                raise ValueError("Only incumbent plants with a diesel share can declare initial contracts.")
+            signed[:] = declarations
+        # Pre-horizon assets use the reference load; entrants start cold.
+        return FleetState(alive, signed, np.where(alive, 2, 0), self.first_year)
+
+    def step(self, state, year, expected_margin, realized_margin, event_margin, called,
+             uniforms, policy=0, *, expected_event_margin=None):
+        """Advance a given state without mutating it.
+
+        Prices and calls are [path], uniforms are [path,plant]. A policy index
+        may be scalar or [path], letting the government choose separately on
+        each path. Only forecasts and revision draws enter the firm's review.
+        """
+        ep = np.asarray(expected_margin, dtype=float)
+        rp = np.asarray(realized_margin, dtype=float)
+        ev = np.asarray(event_margin, dtype=float)
+        ee = ep if expected_event_margin is None else np.asarray(expected_event_margin, dtype=float)
+        raw_calls = np.asarray(called)
+        if not np.isin(raw_calls, [0, 1]).all():
+            raise ValueError("Call indicators must be zero or one.")
+        call = raw_calls.astype(bool)
+        draws = np.asarray(uniforms, dtype=float)
+        n = len(self.fleet.i)
+        if (year != state.year or year < self.first_year or ep.ndim != 1 or not len(ep)
+                or any(a.shape != ep.shape or not np.isfinite(a).all() for a in (ep, rp, ev, ee, call))
+                or draws.shape != (len(ep), n) or not np.isfinite(draws).all()
+                or np.any((draws < 0) | (draws >= 1))
+                or any(a.shape != draws.shape for a in (state.alive, state.signed, state.load_index))):
+            raise ValueError("One annual step needs the next review year and matching finite fleet and price rows.")
+        choice = np.asarray(policy)
+        if (choice.shape not in ((), ep.shape) or choice.dtype.kind not in "iu"
+                or np.any(choice < 0) or np.any(choice >= len(self.rates))):
+            raise ValueError("Supply one valid integer menu index per path, or a scalar index.")
+        if choice.ndim == 0:
+            return self._step_one(state, year, ep, rp, ev, ee, call, draws, int(choice))
+        result = _new_results(draws.shape)
+        load_index = np.empty_like(state.load_index)
+        for index in np.unique(choice):
+            rows = choice == index
+            onward, settled = self._step_one(
+                state.take(rows), year, ep[rows], rp[rows], ev[rows], ee[rows], call[rows], draws[rows], index
+            )
+            for key, outcome in settled.items():
+                result[key][rows] = outcome
+            load_index[rows] = onward.load_index
+        return FleetState(result["alive"], result["signed"], load_index, year + 1), result
+
+    def _step_one(self, previous, year, ep, rp, ev, ee, calls, uniforms, policy):
+        f = self.fleet
+        cfg = f.cfg
+        rates = self.rates[policy]
+        capacity_rate, delivery_rate = rates
+        ordinary_tail, board_tail = self.values[policy]
+        alive = previous.alive.copy()
+        signed = previous.signed.copy()
+        prev_idx = previous.load_index
+        p, n = alive.shape
+        retired = alive & (year >= f.retire_year)
+        alive &= ~retired
+        entering = np.broadcast_to(f.start_year == year, alive.shape)
+        alive |= entering
+        signed &= alive
+        r = np.clip(f.retire_year - year, 0, self.horizon)
+        state = np.searchsorted(self.edges[1:-1], ep, side="right")[:, None, None]
+        lidx = np.arange(4)[None, :, None]
+        prev = f.levels[prev_idx, f.i]
+        move = _switch(prev[:, None, :], f.levels, cfg)
+        current = f.ordinary(ep[:, None, None], f.levels) - f.fees - move
+        before = ordinary_tail[r, state, lidx, f.i]
+        idx = _best_load(current + before, prev_idx)
+        load = f.levels[idx, f.i]
+        unit_cost = move[np.arange(p)[:, None], idx, f.i]
+        continuation = board_tail[r, state[:, 0], idx, f.i]
+        ordinary_value = current[np.arange(p)[:, None], idx, f.i] + continuation
+        exited = np.zeros_like(alive)
+        value_over_exit = np.full(alive.shape, np.nan)
+        gain_M_minus_N = np.full(alive.shape, np.nan)
+        book = f.book(ee, load, alive)
+        signed &= book[2] > 0
+        # Previous declarations stand until revised. Remove an exiting plant's
+        # ordinary and reserve quotes before the next project's decision.
+        order = np.roll(f.i, -(int(year) - 2027) % n)
+        for i in order:
+            if not alive[:, i].any():
+                continue
+            gain = f.offer_values(book, signed, rates)[:, i]
+            eligible = book[2][:, i] > 0
+            vn = ordinary_value[:, i] + cfg.call_probability * book[1][:, i] / f.K[i]
+            vm = np.where(eligible, vn + gain, -np.inf)
+            best = np.maximum(vn, vm)
+            value_over_exit[:, i] = np.where(alive[:, i], best - cfg.salvage, np.nan)
+            gain_M_minus_N[:, i] = np.where(alive[:, i] & eligible, gain, np.nan)
+            closing = alive[:, i] & (best < cfg.salvage)
+            exited[:, i] = closing
+            alive[:, i] &= ~closing
+            p_m = expit(gain / cfg.choice_scale)
+            signed[:, i] = (alive[:, i] & eligible & (vm >= cfg.salvage)
+                            & ((vn < cfg.salvage) | (uniforms[:, i] < p_m)))
+            if closing.any():
+                changed = f.book(ee[closing], load[closing], alive[closing])
+                for field, new in zip(book, changed):
+                    field[closing] = new
+                signed &= book[2] > 0
+        certified = signed * book[2] / cfg.window_days
+        actual_available = alive.copy()
+        if cfg.outage_index is not None:
+            actual_available[:, cfg.outage_index] = False
+        realized_book = (book if cfg.outage_index is None and np.array_equal(ev, ee)
+                         else f.book(ev, load, actual_available))
+        market, market_gain, extra, unit, activation, gap = realized_book
+        # Respect both the accredited tender and actual incremental headroom.
+        firm_offer = np.minimum(extra * signed, certified * cfg.window_days)
+        contract = _allocate(firm_offer, gap[:, None])
+        occurred = calls[:, None]
+        live_load = load * alive
+        fixed = f.fees[idx, f.i] * f.K * alive
+        move_cost = unit_cost * f.K * alive
+        ordinary_cash = f.ordinary(rp[:, None], live_load) * f.K - fixed - move_cost
+        result = {
+            "alive": alive, "signed": signed, "closed": exited & ~entering, "commissioned": entering,
+            "declined_entry": exited & entering, "retired": retired, "eligible": book[2] > 0,
+            "load": live_load, "market_t": market * occurred, "contract_t": contract * occurred,
+            "potential_market_t": market, "potential_contract_t": contract, "certificate_tpd": certified,
+            "ordinary_cash_yuan": ordinary_cash, "market_cash_yuan": market_gain * occurred,
+            "contract_cash_yuan": (contract * unit - (contract > 0) * activation) * occurred,
+            "capacity_payment_yuan": capacity_rate * certified,
+            "delivery_payment_yuan": delivery_rate * contract * occurred,
+            "readiness_cost_yuan": cfg.maintenance_cost * f.K * signed, "adjustment_cost_yuan": move_cost,
+            "fixed_cost_yuan": fixed, "liquidation_cash_yuan": cfg.salvage * f.K * (retired | exited),
+            "value_over_exit": value_over_exit, "gain_M_minus_N": gain_M_minus_N,
+        }
+        return FleetState(alive, signed, np.where(alive, idx, 0), year + 1), result
+
+
+def prepare_industry(projects, first_year, rate_menu, config=IndustryConfig(), *, margin_chain=None):
+    """Prepare the same annual production and dispatch kernel for a tariff menu."""
+    return _AnnualIndustry(projects, first_year, rate_menu, config, margin_chain)
 
 
 def simulate_industry(projects, years, expected_margin, realized_margin, event_margin, called,
@@ -263,8 +464,6 @@ def simulate_industry(projects, years, expected_margin, realized_margin, event_m
     initial_signed optionally supplies pre-horizon declarations for incumbents
     with a diesel share. Current qualifications are recomputed before any revision.
     """
-    f = _Fleet(projects, config)
-    cfg = config
     years = np.asarray(years, dtype=int)
     ep = np.asarray(expected_margin, dtype=float)
     rp = np.asarray(realized_margin, dtype=float)
@@ -276,117 +475,19 @@ def simulate_industry(projects, years, expected_margin, realized_margin, event_m
     calls = raw_calls.astype(bool)
     uniforms = np.asarray(uniforms, dtype=float)
     n = len(projects)
-    _validate(cfg, [ep, rp, ev, ee, calls], uniforms, n)
+    _validate(config, [ep, rp, ev, ee, calls], uniforms, n)
     if (years.shape != (ep.shape[1],) or np.any(np.diff(years) != 1)
             or not np.isfinite([capacity_rate, delivery_rate]).all()
             or min(capacity_rate, delivery_rate) < 0):
         raise ValueError("Use consecutive calendar years and finite nonnegative support rates.")
-    rates = (capacity_rate, delivery_rate)
-    edges, centers, transition = _chain_arrays(margin_chain)
-    horizon = int(max(0, (f.retire_year - np.maximum(years[0], f.start_year)).max()))
-    ordinary_tail, board_tail = _future_values(f, centers, transition, horizon, rates)
-    p = len(ep)
-    shape = (*ep.shape, n)
-    flags = ("alive", "signed", "commissioned", "closed", "declined_entry", "retired", "eligible")
-    flows = ("load", "market_t", "contract_t", "potential_market_t", "potential_contract_t",
-             "certificate_tpd", "ordinary_cash_yuan", "market_cash_yuan", "contract_cash_yuan",
-             "capacity_payment_yuan", "delivery_payment_yuan", "readiness_cost_yuan",
-             "adjustment_cost_yuan", "fixed_cost_yuan", "liquidation_cash_yuan",
-             "value_over_exit", "gain_M_minus_N")
-    result = {k: np.zeros(shape, dtype=bool) for k in flags}
-    result.update({k: np.zeros(shape) for k in flows})
-    result["value_over_exit"].fill(np.nan)
-    result["gain_M_minus_N"].fill(np.nan)
-    # Pre-horizon assets use the reference load and default to N. New plants
-    # enter cold and face the same restart charge as other cold starts.
-    incumbent = (f.start_year < years[0]) & (years[0] < f.retire_year)
-    alive = np.broadcast_to(incumbent, (p,n)).copy()
-    signed = np.zeros((p, n), dtype=bool)
-    if initial_signed is not None:
-        declarations = np.asarray(initial_signed)
-        if (declarations.shape not in ((n,), (p, n))
-                or not np.isin(declarations, [0, 1]).all()):
-            raise ValueError("Initial signed declarations need an indicator per plant, optionally per path.")
-        if np.any(declarations.astype(bool) & ~(incumbent & (f.diesel > 0))):
-            raise ValueError("Only incumbent plants with a diesel share can declare initial contracts.")
-        signed[:] = declarations
-    prev_idx = np.where(alive, 2, 0)
+    engine = prepare_industry(projects, years[0], [(capacity_rate, delivery_rate)],
+                              config, margin_chain=margin_chain)
+    state = engine.initial_state(len(ep), initial_signed)
+    result = _new_results((*ep.shape, n))
     for t, year in enumerate(years):
-        retired = alive & (year >= f.retire_year)
-        alive &= ~retired
-        entering = np.broadcast_to(f.start_year == year, alive.shape)
-        alive |= entering
-        signed &= alive
-        r = np.clip(f.retire_year - year, 0, horizon)
-        state = np.searchsorted(edges[1:-1], ep[:, t], side="right")[:, None, None]
-        lidx = np.arange(4)[None, :, None]
-        prev = f.levels[prev_idx, f.i]
-        move = _switch(prev[:, None, :], f.levels, cfg)
-        current = f.ordinary(ep[:, t, None, None], f.levels) - f.fees - move
-        before = ordinary_tail[r, state, lidx, f.i]
-        idx = _best_load(current + before, prev_idx)
-        load = f.levels[idx, f.i]
-        unit_cost = move[np.arange(p)[:,None], idx, f.i]
-        continuation = board_tail[r, state[:,0], idx, f.i]
-        ordinary_value = current[np.arange(p)[:,None], idx, f.i] + continuation
-        exited = np.zeros_like(alive)
-        book = f.book(ee[:,t], load, alive)
-        signed &= book[2] > 0
-        # Previous declarations stand until revised. Each closure removes all
-        # its ordinary and reserve quotes before the next project's decision.
-        order = np.roll(f.i, -(int(year) - 2027) % n)
-        for i in order:
-            if not alive[:, i].any():
-                continue
-            g = f.offer_values(book, signed, rates)[:,i]
-            q = book[2][:,i] > 0
-            vn = ordinary_value[:,i] + cfg.call_probability * book[1][:,i] / f.K[i]
-            vm = np.where(q, vn + g, -np.inf)
-            best = np.maximum(vn, vm)
-            result["value_over_exit"][:,t,i] = np.where(alive[:,i], best-cfg.salvage, np.nan)
-            result["gain_M_minus_N"][:,t,i] = np.where(alive[:,i] & q, g, np.nan)
-            closing = alive[:,i] & (best < cfg.salvage)
-            exited[:,i] = closing
-            alive[:,i] &= ~closing
-            p_m = expit(g / cfg.choice_scale)
-            signed[:,i] = (alive[:,i] & q & (vm >= cfg.salvage)
-                            & ((vn < cfg.salvage) | (uniforms[:,t,i] < p_m)))
-            if closing.any():
-                # Unchanged paths have the same book; re-clear only affected paths.
-                changed = f.book(ee[closing,t], load[closing], alive[closing])
-                for field, new in zip(book, changed):
-                    field[closing] = new
-                signed &= book[2] > 0
-        certified = signed * book[2] / cfg.window_days
-        actual_available = alive.copy()
-        if cfg.outage_index is not None:
-            actual_available[:,cfg.outage_index] = False
-        if cfg.outage_index is None and np.array_equal(ev[:,t], ee[:,t]):
-            realized_book = book
-        else:
-            realized_book = f.book(ev[:,t], load, actual_available)
-        market, market_gain, extra, unit, activation, gap = realized_book
-        # Never order beyond the accredited tender volume, even if spot prices
-        # leave more physical headroom than was certified at the annual auction.
-        firm_offer = np.minimum(extra * signed, certified * cfg.window_days)
-        contract = _allocate(firm_offer, gap[:,None])
-        occurred = calls[:,t,None]
-        live_load = load * alive
-        fixed = f.fees[idx,f.i] * f.K * alive
-        move_cost = unit_cost * f.K * alive
-        ordinary_cash = f.ordinary(rp[:,t,None], live_load) * f.K - fixed - move_cost
-        entries = {
-            "alive":alive, "signed":signed, "closed":exited & ~entering, "commissioned":entering,
-            "declined_entry":exited & entering, "retired":retired, "eligible":book[2]>0,
-            "load":live_load, "market_t":market*occurred, "contract_t":contract*occurred,
-            "potential_market_t":market, "potential_contract_t":contract, "certificate_tpd":certified,
-            "ordinary_cash_yuan":ordinary_cash, "market_cash_yuan":market_gain*occurred,
-            "contract_cash_yuan":(contract*unit - (contract>0)*activation)*occurred,
-            "capacity_payment_yuan":capacity_rate*certified, "delivery_payment_yuan":delivery_rate*contract*occurred,
-            "readiness_cost_yuan":cfg.maintenance_cost*f.K*signed, "adjustment_cost_yuan":move_cost,
-            "fixed_cost_yuan":fixed, "liquidation_cash_yuan":cfg.salvage*f.K*(retired | exited),
-        }
+        state, entries = engine._step_one(
+            state, year, ep[:, t], rp[:, t], ev[:, t], ee[:, t], calls[:, t], uniforms[:, t], 0
+        )
         for k, v in entries.items():
             result[k][:,t] = v
-        prev_idx = np.where(alive, idx, 0)
     return result

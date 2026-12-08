@@ -1,0 +1,84 @@
+{
+  "base_commit": "a1f9f003a31de75895f790baf3061c786ba1d57e",
+  "years": [
+    2027,
+    2028,
+    2029,
+    2030,
+    2031,
+    2032,
+    2033,
+    2034,
+    2035,
+    2036,
+    2037,
+    2038,
+    2039,
+    2040,
+    2041
+  ],
+  "paths": {
+    "training": {
+      "n": 1024,
+      "seed": 360031
+    },
+    "budget_calibration": {
+      "n": 1024,
+      "seed": 360117
+    },
+    "validation": {
+      "n": 2048,
+      "seed": 360079
+    }
+  },
+  "welfare": {
+    "discount": 0.9433962264150942,
+    "avoided_loss_per_t": 30000.0,
+    "emergency_resource_cost_per_t": 1500.0,
+    "finance_cost_share": 0.2,
+    "switch_cost": 250000.0,
+    "gross_budget_per_year": 8000000.0
+  },
+  "industry": {
+    "reference_margin": 400.0,
+    "low_factor": 0.7,
+    "switch_cost": 75.0,
+    "restart_cost": 30.0,
+    "diesel_premium": 600.0,
+    "market_extra_days": 4.0,
+    "cold_restart_days": 12.0,
+    "event_switch_cost": 1.0,
+    "event_restart_cost": 1.5,
+    "maintenance_cost": 2.0,
+    "choice_scale": 0.8,
+    "call_probability": 0.12,
+    "active_fixed_cost": 120.0,
+    "idle_fixed_cost": 60.0,
+    "salvage": 20.0,
+    "discount": 0.9433962264150942,
+    "planning_rival_participation": 0.5,
+    "window_days": 30.0,
+    "demand_t": 20000.0,
+    "outage_index": null
+  },
+  "rate_menu": {
+    "S0": [
+      0.0,
+      0.0
+    ],
+    "S1": [
+      4792.96875,
+      0.0
+    ],
+    "S2": [
+      0.0,
+      40519.53125
+    ],
+    "S12": [
+      2289.707422,
+      19357.07831
+    ]
+  },
+  "terminal_government_value": 0,
+  "selected_budget_multiplier": 0.0
+}

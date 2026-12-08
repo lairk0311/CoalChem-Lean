@@ -1,0 +1,13 @@
+design,reference,metric,mean,lo,hi,se,n_paths
+adaptive,S0,common_stock_t,2331.763751,2035.619216,2627.908286,151.007586,2048
+adaptive,S0,only_policy_stock_t,0,0,0,0,2048
+adaptive,S0,only_reference_stock_t,0,0,0,0,2048
+adaptive,S1,common_stock_t,-482.7849114,-612.2499068,-353.3199161,66.01572589,2048
+adaptive,S1,only_policy_stock_t,0,0,0,0,2048
+adaptive,S1,only_reference_stock_t,0,0,0,0,2048
+adaptive,S2,common_stock_t,301.6252871,137.7858154,465.4647587,83.54367619,2048
+adaptive,S2,only_policy_stock_t,0,0,0,0,2048
+adaptive,S2,only_reference_stock_t,0.7564832086,-0.7270738344,2.240040252,0.7564832086,2048
+adaptive,S12,common_stock_t,-367.907023,-491.9210264,-243.8930196,63.23620088,2048
+adaptive,S12,only_policy_stock_t,0,0,0,0,2048
+adaptive,S12,only_reference_stock_t,0,0,0,0,2048

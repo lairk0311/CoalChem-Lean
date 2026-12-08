@@ -1,5 +1,19 @@
 # CoalChem-Lean — V3 Python Prototype
 
+## 研究版本与论文图
+
+本页保留 V3.0 原型。各研究分支的结果目录展示该版论文图，整理前的完整快照可从对应分支的说明页进入。
+
+| 分支 | 研究问题 | 论文图与复现入口 |
+| --- | --- | --- |
+| [v3.5](https://github.com/lairk0311/CoalChem-Lean/tree/v3.5) | 企业自主调产后，补贴还能增加多少合格柴油 | [五幅正文图和一幅附图](https://github.com/lairk0311/CoalChem-Lean/blob/v3.5/results/README.md) |
+| [v3.4](https://github.com/lairk0311/CoalChem-Lean/tree/v3.4) | 项目规模、产品资格和交付窗口 | [规模对照与缺口压力测试](https://github.com/lairk0311/CoalChem-Lean/blob/v3.4/results/README.md) |
+| [v3.3](https://github.com/lairk0311/CoalChem-Lean/tree/v3.3) | 项目的投产、保有与退出 | [年度状态与成对政策效果](https://github.com/lairk0311/CoalChem-Lean/blob/v3.3/results/README.md) |
+| [v3.2](https://github.com/lairk0311/CoalChem-Lean/tree/v3.2) | 项目成本差异和应急调用分配 | [异质成本与调度](https://github.com/lairk0311/CoalChem-Lean/blob/v3.2/results/README.md) |
+| [v3.1](https://github.com/lairk0311/CoalChem-Lean/tree/v3.1) | 合同定价与应急能力保有 | [保有轨迹与福利](https://github.com/lairk0311/CoalChem-Lean/blob/v3.1/results/README.md) |
+
+## V3.0 原型
+
 **Version:** 3.0.0  
 **Purpose:** A reproducible computational prototype for comparing four policy regimes that affect the retention of emergency coal-to-liquids (CTL) capacity.
 

@@ -8,7 +8,7 @@ import pandas as pd
 from scipy.stats import t as student_t
 
 from src.model.industry_v36 import IndustryConfig, load_projects, simulate_industry
-from src.model.v36_prices import margin_chain, simulate_prices
+from src.model.v36_prices import BASE_MARGIN, PriceMargin, margin_chain, simulate_prices
 
 
 POLICIES = ("S0", "S1", "S2", "S12")
@@ -27,24 +27,28 @@ class Panel:
     called: np.ndarray
     uniforms: np.ndarray
     process: str = "anchored"
+    margin_basis: PriceMargin = BASE_MARGIN
 
 
-def draw_panel(years, n_paths, seed, n_projects, call_probability, process="anchored"):
+def draw_panel(years, n_paths, seed, n_projects, call_probability, process="anchored", *,
+               margin_basis=BASE_MARGIN):
     """Keep commodity, call and firm revision shocks mutually separate and paired by index."""
     streams = np.random.SeedSequence(seed).spawn(3)
-    prices = simulate_prices(years, n_paths, int(streams[0].generate_state(1)[0]), process=process)
+    prices = simulate_prices(years, n_paths, int(streams[0].generate_state(1)[0]),
+                             process=process, margin_basis=margin_basis)
     called = np.random.default_rng(streams[1]).random((n_paths, len(years))) < call_probability
     uniforms = np.random.default_rng(streams[2]).random((n_paths, len(years), n_projects))
-    return Panel(np.asarray(years), prices, called, uniforms, process)
+    return Panel(np.asarray(years), prices, called, uniforms, process, margin_basis)
 
 
-def run_panel(panel, projects, rates, config):
+def run_panel(panel, projects, rates, config, *, initial_signed=None):
     price = panel.prices
     return simulate_industry(
         projects, panel.years, price["expected_margin"], price["realized_margin"],
         price["event_margin"], panel.called, panel.uniforms, *rates, config=config,
         expected_event_margin=price["expected_event_margin"],
-        margin_chain=margin_chain(process=panel.process),
+        margin_chain=margin_chain(process=panel.process, margin_basis=panel.margin_basis),
+        initial_signed=initial_signed,
     )
 
 

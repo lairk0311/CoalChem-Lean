@@ -5,7 +5,7 @@ import json
 import numpy as np
 import pytest
 
-from src.model.v36_prices import (CALIBRATION, _forecast_map, coefficients, margin_chain,
+from src.model.v36_prices import (CALIBRATION, PriceMargin, _forecast_map, coefficients, margin_chain,
                                   simulate_prices, unit_contribution)
 
 
@@ -96,3 +96,20 @@ def test_single_path_public_ledger_reconciles_engine_cash(tmp_path):
     np.testing.assert_allclose(rows.ordinary_cash_yuan.sum(), summary.engine_ordinary_cash_yuan, atol=.001)
     assert (rows.ordinary_cash_yuan < 0).sum() == summary.negative_cash_days
     np.testing.assert_allclose(rows.drawdown_yuan.max(), summary.max_drawdown_yuan)
+def test_margin_stress_shifts_paths_and_continuation_without_changing_prices():
+    stress = PriceMargin(other=2952)
+    base_paths = simulate_prices([2027], 8, 9261)
+    cost_paths = simulate_prices([2027], 8, 9261, margin_basis=stress)
+    for key in ("oil_mean", "coal_mean", "oil_open", "coal_open"):
+        np.testing.assert_array_equal(cost_paths[key], base_paths[key])
+    for key in ("expected_margin", "expected_event_margin", "realized_margin", "event_margin"):
+        np.testing.assert_allclose(cost_paths[key], base_paths[key] - 952)
+    edges, centers, transition = margin_chain(bins=5, n_paths=64, seed=6249)
+    stress_edges, stress_centers, stress_transition = margin_chain(
+        bins=5, n_paths=64, seed=6249, margin_basis=stress
+    )
+    np.testing.assert_allclose(stress_edges, edges - 952)
+    np.testing.assert_allclose(stress_centers, centers - 952)
+    np.testing.assert_array_equal(stress_transition, transition)
+
+

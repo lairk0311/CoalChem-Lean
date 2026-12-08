@@ -1,4 +1,5 @@
 """Calibrated oil and coal paths. January decisions observe December 31 information."""
+from dataclasses import dataclass
 from datetime import date, timedelta
 from functools import lru_cache
 import json
@@ -9,6 +10,18 @@ import numpy as np
 
 CALIBRATION = Path(__file__).resolve().parents[2] / "experiments/v36/price_calibration.json"
 PROCESSES = ("anchored", "slow_reversion", "random_walk")
+
+
+@dataclass(frozen=True)
+class PriceMargin:
+    """Per-tonne exposure to USD/bbl oil and CNY/t coal, plus other CNY/t cost."""
+
+    oil: float = 56.
+    coal: float = 3.
+    other: float = 2000.
+
+
+BASE_MARGIN = PriceMargin()
 
 
 def coefficients(calibration, process):
@@ -23,9 +36,9 @@ def coefficients(calibration, process):
     return intercept, transition, np.array(calibration["innovation_covariance"])
 
 
-def unit_contribution(oil, coal):
+def unit_contribution(oil, coal, margin_basis=BASE_MARGIN):
     """CNY/t mixed product before variable load cost and fixed upkeep."""
-    return 56.0 * oil - 3.0 * coal - 2000.0
+    return margin_basis.oil * oil - margin_basis.coal * coal - margin_basis.other
 
 
 def _daily_transition(weekday, intercept, transition, covariance):
@@ -62,7 +75,7 @@ def _forecast_map(first_weekday, year_days, process):
     return np.array(transitions), np.array(offsets)
 
 
-def _annual_expectations(start, year, process):
+def _annual_expectations(start, year, process, margin_basis):
     first = date(year, 1, 1)
     days = (date(year + 1, 1, 1) - first).days
     matrix, correction = _forecast_map(first.weekday(), days, process)
@@ -72,12 +85,13 @@ def _annual_expectations(start, year, process):
     for left in range(0, len(start), 256):
         sl = slice(left, left + 256)
         levels = np.exp(np.einsum("ijk,pk->pij", matrix, start[sl]) + correction)
-        margin = unit_contribution(levels[:, :, 0], levels[:, :, 1])
+        margin = unit_contribution(levels[:, :, 0], levels[:, :, 1], margin_basis)
         result[sl, 0], result[sl, 1] = margin.mean(axis=1), margin[:, event_index]
     return result
 
 
-def simulate_prices(years, n_paths, seed, process="anchored", *, keep_daily=False, trace_path=None):
+def simulate_prices(years, n_paths, seed, process="anchored", *, keep_daily=False, trace_path=None,
+                    margin_basis=BASE_MARGIN):
     """Generate policy-independent price paths and annual accounts.
 
     The origin is the last matched historical Friday. All dates thereafter,
@@ -86,6 +100,8 @@ def simulate_prices(years, n_paths, seed, process="anchored", *, keep_daily=Fals
     margins are settled after observing prices. With keep_daily=True the
     separate daily_dates and daily_margin fields allow ledger reconciliation.
     trace_path records the two price marks for just one indexed path.
+    margin_basis converts prices to operating contributions without changing
+    the generated commodity prices or the order of the random draws.
     """
     years = list(years)
     if not years or years != list(range(2027, 2027 + len(years))):
@@ -121,7 +137,7 @@ def simulate_prices(years, n_paths, seed, process="anchored", *, keep_daily=Fals
         advance(day)
         day += timedelta(days=1)
     for col, year in enumerate(years):
-        forecast = _annual_expectations(np.column_stack((friday, current)), year, process)
+        forecast = _annual_expectations(np.column_stack((friday, current)), year, process, margin_basis)
         out["expected_margin"][:, col] = forecast[:, 0]
         out["expected_event_margin"][:, col] = forecast[:, 1]
         out["oil_open"][:, col], out["coal_open"][:, col] = np.exp(current).T
@@ -131,7 +147,7 @@ def simulate_prices(years, n_paths, seed, process="anchored", *, keep_daily=Fals
         while day.year == year:
             advance(day)
             daily = np.exp(current)
-            margin = unit_contribution(daily[:, 0], daily[:, 1])
+            margin = unit_contribution(daily[:, 0], daily[:, 1], margin_basis)
             cum_prices += daily
             cum_margin += margin
             negative_days += margin < 0
@@ -157,7 +173,7 @@ def simulate_prices(years, n_paths, seed, process="anchored", *, keep_daily=Fals
 
 
 @lru_cache(maxsize=8)
-def margin_chain(process="anchored", bins=9, n_paths=768, seed=369112):
+def margin_chain(process="anchored", bins=9, n_paths=768, seed=369112, *, margin_basis=BASE_MARGIN):
     """Independent stationary annual transition approximation for firms' continuation value.
 
     Simulate in weekly time directly from the invariant Gaussian VAR law.
@@ -189,7 +205,7 @@ def margin_chain(process="anchored", bins=9, n_paths=768, seed=369112):
         for left in range(0, n_paths, 256):
             sl = slice(left, left + 256)
             levels = np.exp(np.einsum("ijk,pk->pij", matrix, start[sl]) + offset)
-            margin[sl] = unit_contribution(levels[:, :, 0], levels[:, :, 1]).mean(axis=1)
+            margin[sl] = unit_contribution(levels[:, :, 0], levels[:, :, 1], margin_basis).mean(axis=1)
         margins.append(margin)
         state = mean + (state - mean) @ annual_transition.T + rng.standard_normal((n_paths, 2)) @ root.T
     sample = np.stack(margins, axis=1)

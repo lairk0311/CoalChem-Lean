@@ -252,7 +252,7 @@ def _validate(config, annual, uniforms, n):
 
 def simulate_industry(projects, years, expected_margin, realized_margin, event_margin, called,
                       uniforms, capacity_rate, delivery_rate, config=IndustryConfig(), *,
-                      expected_event_margin=None, margin_chain=None):
+                      expected_event_margin=None, margin_chain=None, initial_signed=None):
     """Process shared annual paths, returning project-level arrays [path,year,plant].
 
     expected_* are beginning-of-year conditional forecasts, realized_margin is
@@ -260,6 +260,8 @@ def simulate_industry(projects, years, expected_margin, realized_margin, event_m
     Each available project gets one sequential revision per year; the first
     reviser rotates by calendar year. The independent ordinary load is fixed
     before contract/closure review. Permanent closure yields salvage immediately.
+    initial_signed optionally supplies pre-horizon declarations for incumbents
+    with a diesel share. Current qualifications are recomputed before any revision.
     """
     f = _Fleet(projects, config)
     cfg = config
@@ -295,11 +297,19 @@ def simulate_industry(projects, years, expected_margin, realized_margin, event_m
     result.update({k: np.zeros(shape) for k in flows})
     result["value_over_exit"].fill(np.nan)
     result["gain_M_minus_N"].fill(np.nan)
-    # N and reference load for commissioned pre-horizon assets; first commissioning
-    # enters with a cold prior and the same restart charge as other cold starts.
+    # Pre-horizon assets use the reference load and default to N. New plants
+    # enter cold and face the same restart charge as other cold starts.
     incumbent = (f.start_year < years[0]) & (years[0] < f.retire_year)
     alive = np.broadcast_to(incumbent, (p,n)).copy()
-    signed = np.zeros((p,n), dtype=bool)
+    signed = np.zeros((p, n), dtype=bool)
+    if initial_signed is not None:
+        declarations = np.asarray(initial_signed)
+        if (declarations.shape not in ((n,), (p, n))
+                or not np.isin(declarations, [0, 1]).all()):
+            raise ValueError("Initial signed declarations need an indicator per plant, optionally per path.")
+        if np.any(declarations.astype(bool) & ~(incumbent & (f.diesel > 0))):
+            raise ValueError("Only incumbent plants with a diesel share can declare initial contracts.")
+        signed[:] = declarations
     prev_idx = np.where(alive, 2, 0)
     for t, year in enumerate(years):
         retired = alive & (year >= f.retire_year)

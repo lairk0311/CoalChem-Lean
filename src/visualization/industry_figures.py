@@ -123,11 +123,11 @@ def figure_prices(prices, dest):
         lo = prices[f"{commodity}_mean_p10"].to_numpy()
         hi = prices[f"{commodity}_mean_p90"].to_numpy()
         ax.fill_between(year, lo, hi, color=color, alpha=.12, linewidth=0, label="路径第 10–90 百分位")
-        ax.plot(year, prices[f"{commodity}_mean_mean"], color=color, label="路径均值")
-        ax.plot(year, prices[f"{commodity}_mean_example"], ls="--", lw=1, color="#454545", label="预先指定的路径 0")
+        ax.plot(year, prices[f"{commodity}_mean_mean"], color=color, label="各模拟路径的均价")
+        ax.plot(year, prices[f"{commodity}_mean_example"], ls="--", lw=1, color="#454545", label="示例路径（第 0 条）")
         calendar_axis(ax, year)
         ax.set(ylabel=f"年度日均价（{label}）", title=title)
-        ax.legend(loc="upper right")
+        ax.legend(loc="upper left")
     export(fig, dest, "fig01_price_paths")
 
 
@@ -207,33 +207,59 @@ def figure_dynamics(annual, dest):
     export(fig, dest, "fig06_contract_dynamics")
 
 
+def policy_intervals(ax, records, labels, title, unit, scale, policies=("S1", "S2", "S12")):
+    variants = list(labels)
+    offsets = np.linspace(-.2, .2, len(policies))
+    ax.axvline(0, color="#777", ls=":", lw=.8)
+    for offset, policy in zip(offsets, policies):
+        part = records[records.policy == policy].set_index("scenario").loc[variants]
+        positions = np.arange(len(variants)) + offset
+        mean = part["mean"].to_numpy() * scale
+        intervals = np.maximum(np.vstack((mean-part.lo.to_numpy()*scale, part.hi.to_numpy()*scale-mean)), 0)
+        ax.errorbar(mean, positions, xerr=intervals, fmt=SYMBOLS[policy], ms=3.4, capsize=1.7,
+                    color=COLORS[policy], label=policy, lw=.85, mfc="white", mew=.85)
+    ax.set(yticks=range(len(variants)), yticklabels=list(labels.values()),
+           ylim=(len(variants)-.45,-.55), xlabel=unit, title=title)
+    ax.xaxis.set_major_locator(MaxNLocator(nbins=5))
+
+
 def figure_stress(effects, dest):
     labels = {"central": "主情景", "higher_fixed_costs": "固定费提高",
               "delayed_pipeline": "在建投产推迟", "slow_reversion": "价格回归减慢",
               "largest_outage": "宁煤当次不可用", "pipeline_unqualified": "新线均无柴油资格",
               "lagged_review": "参考上年经营实绩",
               "life_25y": "技术寿命 25 年", "life_35y": "技术寿命 35 年"}
-    variants = [k for k in labels if k in effects.scenario.values]
+    labels = {key: label for key, label in labels.items() if key in effects.scenario.values}
     fig, axes = two_panels(3.8)
-    for ax, metric, factor, label, title in zip(
-            axes, ("capacity_mty_years", "total_t"), (100., .001),
-            ("产能年（万吨/年 × 年）", "柴油（千吨）"), ("(a) 相对 S0 的累计产能年", "(b) 相对 S0 的累计交付")):
-        ax.axvline(0, color="#777", ls=":", lw=.8)
-        for offset, pol in zip((-.2, 0., .2), ("S1", "S2", "S12")):
-            part = effects[(effects.reference == "S0") & (effects.policy == pol) & (effects.metric == metric)].set_index("scenario").loc[variants]
-            y = np.arange(len(variants)) + offset
-            mean = part["mean"].to_numpy() * factor
-            intervals = np.abs(np.vstack((mean-part.lo.to_numpy()*factor, part.hi.to_numpy()*factor-mean)))
-            ax.errorbar(mean, y, xerr=intervals, fmt=SYMBOLS[pol], ms=3.4, capsize=1.7,
-                        color=COLORS[pol], label=pol, lw=.85, mfc="white", mew=.85)
-        ax.set(yticks=range(len(variants)), yticklabels=[labels[s] for s in variants],
-               ylim=(len(variants)-.45,-.55), xlabel=label, title=title)
-        ax.xaxis.set_major_locator(MaxNLocator(nbins=5))
+    base = effects[effects.reference == "S0"]
+    policy_intervals(axes[0], base[base.metric == "capacity_mty_years"], labels,
+                     "(a) 相对 S0 的累计产能年", "产能年（万吨/年 × 年）", 100.)
+    policy_intervals(axes[1], base[base.metric == "total_t"], labels,
+                     "(b) 相对 S0 的累计交付", "柴油（千吨）", .001)
     axes[1].legend(loc="upper center", bbox_to_anchor=(.5, -.26), ncol=3, handlelength=1.0, columnspacing=.8)
     export(fig, dest, "fig07_sensitivity")
 
 
+def figure_parameter_audit(matched, dest):
+    """Show conditional policy comparisons at the common training expenditure target."""
+    labels = {"central": "基准情景", "coal_4": "煤价系数为 4",
+              "margin_minus_952": "边际减少 952 元/吨",
+              "gap_10k": "柴油缺口 1 万吨", "gap_40k": "柴油缺口 4 万吨"}
+    fig, axes = two_panels(3.55)
+    to_s0 = matched.rename(columns={"extra_t": "mean", "extra_t_lo": "lo", "extra_t_hi": "hi"})
+    to_s1 = matched.rename(columns={"extra_t_vs_s1": "mean",
+                                    "extra_t_vs_s1_lo": "lo", "extra_t_vs_s1_hi": "hi"})
+    policy_intervals(axes[0], to_s0, labels, "(a) 相对 S0 的累计增供", "柴油（千吨）", .001)
+    policy_intervals(axes[1], to_s1, labels, "(b) 相对 S1 的累计交付差", "柴油（千吨）", .001, ("S2", "S12"))
+    for ax in axes:
+        ax.legend(loc="upper center", bbox_to_anchor=(.5, -.23), ncol=3,
+                  handlelength=1.0, columnspacing=.8)
+    export(fig, dest, "fig11_parameter_audit")
+
+
 def plot_industry(tables_dir, figures_dir):
+    from .v36_evolution_comparison import figure_evolution_comparison
+
     paper_style()
     folder = Path(tables_dir)
     annual = pd.read_csv(folder / "annual.csv")
@@ -245,24 +271,23 @@ def plot_industry(tables_dir, figures_dir):
     figure_effects(effects, "central", figures_dir)
     figure_dynamics(annual, figures_dir)
     figure_stress(effects, figures_dir)
-    figure_exit_stress(pd.read_csv(folder / "levels.csv"), figures_dir)
+    figure_exit_stress(pd.read_csv(folder / "audit_locked.csv"), figures_dir)
+    figure_parameter_audit(pd.read_csv(folder / "audit_matched.csv"), figures_dir)
     figure_ledger(pd.read_csv(folder / "daily_ledger.csv"), figures_dir)
+    figure_evolution_comparison(tables_dir, figures_dir)
 
 
-def figure_exit_stress(levels, dest):
-    costs = {"central": 1., "higher_fixed_costs": 1.5, "fixed_5x": 5.,
-             "fixed_10x": 10., "fixed_15x": 15.}
-    panel = levels[(levels.policy == "S0") & levels.scenario.isin(costs)].copy()
-    panel["scale"] = panel.scenario.map(costs)
-    panel.sort_values("scale", inplace=True)
-    fig, axes = two_panels(3.1)
-    for ax, metrics, title in zip(axes, ((("entries", "选择进入存续名单"), ("declined_entry", "竣工放弃经营")),
+def figure_exit_stress(audit, dest):
+    fixed = audit.scenario.eq("central") | audit.scenario.str.startswith("fixed_")
+    panel = audit[(audit.policy == "S0") & fixed].sort_values("operating_fixed_cost")
+    fig, axes = two_panels(3.2)
+    for ax, metrics, title in zip(axes, ((("entered", "选择进入存续名单"), ("declined", "竣工放弃经营")),
                                          (("closed", "在营线经济关闭"), ("retired", "到龄退役"))),
                                   ("(a) 三条在建线的开业决定", "(b) 存续项目的退出原因")):
         for (metric, label), color, mark, ls in zip(metrics, ("#287ca3", "#bc5828"), ("o", "^"), ("-", "--")):
-            ax.plot(panel.scale, panel[metric], marker=mark, ms=4, color=color, ls=ls, label=label)
-        ax.set(xlabel="运行和停机保留费相对基准的倍数", ylabel="全期项目数（路径均值）", title=title)
-        ax.set_xticks([1, 5, 10, 15])
+            ax.plot(panel.operating_fixed_cost, panel[metric], marker=mark, ms=4, color=color, ls=ls, label=label)
+        ax.set(xlabel="年运行固定费（元/单位年产能）", ylabel="全期项目数（路径均值）", title=title)
+        ax.set_xticks([120, 400, 800, 1200, 1600])
         ax.legend(loc="best")
     export(fig, dest, "fig08_entry_exit_costs")
 

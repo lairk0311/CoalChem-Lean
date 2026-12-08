@@ -192,4 +192,11 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    from argparse import ArgumentParser
+
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--all-versions", action="store_true", help="Also reproduce earlier releases.")
+    if parser.parse_args().all_versions:
+        main()
+    else:
+        run_v32()

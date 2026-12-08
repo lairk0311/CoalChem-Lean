@@ -37,7 +37,7 @@ python -m pytest -q
 python run_v32.py
 ```
 
-`python run_v32.py` 生成本页两张 SVG 与七张 CSV。`python run_all.py` 同时重建 V3.1 对照结果。数值复核包括同质模型还原、5% 情景闭式路径、步长减半后的贴现福利与两类交付量加总。[数值复核结果](results/v32/tables/validation.csv) · [结果字段与单位](results/README.md)
+`python run_v32.py` 生成本页两张 SVG 与七张 CSV。`python run_all.py` 默认重建本版图表。数值复核包括同质模型还原、5% 情景闭式路径、步长减半后的贴现福利与两类交付量加总。[数值复核结果](results/v32/tables/validation.csv) · [结果字段与单位](results/README.md)
 
 ## V3.1 同质项目、合同定价与对照实验
 
@@ -87,3 +87,5 @@ python run_all.py
 ```
 
 脚本重建两套费率的结果表、固定合同下的情景检验、两幅 SVG 论文图和五幅 PNG 诊断图。逐时轨迹与福利账写入 `experiments/S*/`。SciPy 求解连续群体模型，`src/simulation/finite_population.py` 提供有限项目数的 Fermi 模拟。可选 EGTtools 对照环境使用 `requirements-egttools.txt`。Lean 目录沿用初步形式化，完整工具链验收和 V3.1 新命题的形式化尚待完成。[Lean 说明](formal/README.md)
+
+[整理前的完整图表与代码](https://github.com/lairk0311/CoalChem-Lean/tree/b10f134278db3a5d03e616566ac63ecf74a76ff6)。需要同时复现早期实验时，运行 `python run_all.py --all-versions`。

@@ -18,10 +18,10 @@ The government is the central government and chooses one policy regime for the e
 
 The enterprise population has two strategies:
 
-- `M`: retain and maintain contracted emergency capacity;
-- `N`: do not undertake the additional emergency-capacity retention obligation. This does **not** mean the project exits the CTL market.
+- $`\mathrm{M}`$: retain and maintain contracted emergency capacity;
+- $`\mathrm{N}`$: do not undertake the additional emergency-capacity retention obligation. This does **not** mean the project exits the CTL market.
 
-The state variable is `x(t)`, the share of projects choosing `M`.
+The state variable is $`x(t)`$, the share of projects choosing $`\mathrm{M}`$.
 
 ## 2. Model equations implemented
 
@@ -39,18 +39,18 @@ For the project population:
 Q(x)=\min(D,Nxq_e).
 ```
 
-The expected call volume allocated to one project that chooses `M` is:
+The expected call volume allocated to one project that chooses $`\mathrm{M}`$ is:
 
 ```math
 q(x)=
 \begin{cases}
-0,&D=0\text{ or }q_e=0,\\
-q_e,&x=0,\ D>0,\\
-\min\{q_e,D/(Nx)\},&x>0.
+0,&D=0\text{ or }q_e=0,\\[0pt]
+q_e,&x=0,\ D>0,\\[0pt]
+\min\{q_e,\frac{D}{Nx}\},&x>0.
 \end{cases}
 ```
 
-At `x=0`, `q(0)=q_e` is the payoff to a rare potential entrant; aggregate supply remains `Q(0)=0`.
+At $`x=0`$, $`q(0)=q_e`$ is the payoff to a rare potential entrant; aggregate supply remains $`Q(0)=0`$.
 
 ### Enterprise payoffs
 
@@ -61,7 +61,7 @@ A=\pi_M^0-\pi_N^0-F_m,\qquad
 m_e=P_e-c_e-t_e.
 ```
 
-For policy `j`:
+For policy $`j`$:
 
 ```math
 \Pi_M^j(x)=\pi_M^0-F_m+a_jK\theta+
@@ -80,16 +80,16 @@ and
 
 The policy parameters are:
 
-| Regime | $a_j$ | $s_j$ |
+| Regime | $`a_j`$ | $`s_j`$ |
 |---|---:|---:|
 | S0 | 0 | 0 |
-| S1 | $a$ | 0 |
-| S2 | 0 | $s$ |
-| S12 | $a$ | $s$ |
+| S1 | $`a`$ | 0 |
+| S2 | 0 | $`s`$ |
+| S12 | $`a`$ | $`s`$ |
 
-`a` is an annual payment per reliable tonne/day of contracted capacity. `s` is an extra payment per tonne of verified emergency output. Product sales revenue is included in `m_e` in every regime; `s` is additional to sales revenue.
+$`a`$ is an annual payment per reliable tonne/day of contracted capacity. $`s`$ is an extra payment per tonne of verified emergency output. Product sales revenue is included in $`m_e`$ in every regime; $`s`$ is additional to sales revenue.
 
-The model assumes at most one emergency call per year. Therefore `p` is an annual call probability. If multiple calls per year are possible, reinterpret `p` as expected annual call frequency and revise the stochastic interpretation.
+The model assumes at most one emergency call per year. Therefore $`p`$ is an annual call probability. If multiple calls per year are possible, reinterpret $`p`$ as expected annual call frequency and revise the stochastic interpretation.
 
 ### Replicator dynamics
 
@@ -102,25 +102,27 @@ The model assumes at most one emergency call per year. Therefore `p` is an annua
 The code uses a **reduced-form incremental welfare account**:
 
 ```math
-w_j(x)=B_s(Q)-C_{\rm maint}(x)-C_{\rm prod}(Q)
--D_{\rm env}(x,Q)-C_{\rm admin,j}
--\lambda_F G^{net}_j(x).
+\begin{aligned}
+w_j(x)&=B_s(Q)-C_{\mathrm{maint}}(x)-C_{\mathrm{prod}}(Q)\\[0pt]
+&\quad-D_{\mathrm{env}}(x,Q)-C_{\mathrm{admin},j}
+-\lambda_F G^{\mathrm{net}}_j(x).
+\end{aligned}
 ```
 
-It is not a full general-equilibrium social-surplus model. In particular, it treats the avoided-shortage-loss function as the social value of incremental emergency supply and treats `lambda_F` as the shadow cost of net public financing. Do not add product sales revenue again to this welfare function: the avoided-shortage-loss term is intended to represent the social value of avoiding shortage.
+It is not a full general-equilibrium social-surplus model. In particular, it treats the avoided-shortage-loss function as the social value of incremental emergency supply and treats $`\lambda_F`$ as the shadow cost of net public financing. Do not add product sales revenue again to this welfare function: the avoided-shortage-loss term is intended to represent the social value of avoiding shortage.
 
 The net fiscal requirement is modeled as gross policy outlays less incremental excise revenue from emergency sales. This is a budget-accounting convention for the prototype and should be revisited when the product mix, taxable share, tax remittance timing, and full public-finance incidence are calibrated.
 
 ## 3. A mathematical feature to watch
 
-The per-project call quantity is constant while aggregate emergency capacity is below demand, and falls as `1/x` after demand is saturated. Consequently, the payoff difference is piecewise smooth and has a kink at:
+The per-project call quantity is constant while aggregate emergency capacity is below demand, and falls as $`1/x`$ after demand is saturated. Consequently, the payoff difference is piecewise smooth and has a kink at:
 
 ```math
-x_c=D/(Nq_e).
+x_c=\frac{D}{Nq_e}.
 ```
 
 The equilibrium solver explicitly handles:
-- boundary equilibria `x=0` and `x=1`;
+- boundary equilibria $`x=0`$ and $`x=1`$;
 - an isolated interior root in the saturated region;
 - a continuum of stationary points if the payoff difference is exactly zero on the unsaturated segment;
 - neutral / non-hyperbolic cases.
@@ -144,7 +146,7 @@ Optional EGTtools support:
 pip install -r requirements-egttools.txt
 ```
 
-The core prototype does not require EGTtools. The exact state-dependent payoff function is not a fixed 2x2 matrix game, so the main continuous-population results are computed directly with SciPy. `finite_population.py` includes a native Fermi pairwise-comparison simulator for the exact state-dependent payoffs and an optional EGTtools 0.2.1 benchmark for a conventional fixed 2x2 matrix game. The EGTtools benchmark is deliberately not presented as an exact implementation of the nonlinear CTL payoff function.
+The core prototype does not require EGTtools. The exact state-dependent payoff function is not a fixed $`2\times 2`$ matrix game, so the main continuous-population results are computed directly with SciPy. `finite_population.py` includes a native Fermi pairwise-comparison simulator for the exact state-dependent payoffs and an optional EGTtools 0.2.1 benchmark for a conventional fixed $`2\times 2`$ matrix game. The EGTtools benchmark is deliberately not presented as an exact implementation of the nonlinear CTL payoff function.
 
 ## 5. Run
 
@@ -183,7 +185,7 @@ The pipeline creates:
 - All scenarios use the same initial retention share.
 - The default parameter set is illustrative and is deliberately chosen to make the four policy regimes visibly different.
 - The baseline assumes homogeneous projects and proportional allocation of emergency call volume among qualified projects.
-- The model treats the verified emergency increment `q_e` as exogenous; it does not model engineering conversion from nameplate capacity to emergency capability.
+- The model treats the verified emergency increment $`q_e`$ as exogenous; it does not model engineering conversion from nameplate capacity to emergency capability.
 - `S1` capacity payments are paid for verified availability, whether or not a call occurs.
 - `S2` output subsidies are paid only on verified emergency incremental output.
 - `S12` combines both mechanisms. It is not assumed to be socially optimal.

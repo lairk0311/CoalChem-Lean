@@ -16,7 +16,7 @@ The default run completed with eight unit tests passing. The values below are ge
 3. S2: the output subsidy also produces a stable interior share, approximately 0.900, under the chosen call probability and margin.
 4. S12: the combined support makes retention attractive across the full share interval, so the system converges toward full retention.
 5. At all three supported long-run states, the aggregate emergency supply reaches the 40,000-tonne demand gap. S2 and S12 therefore create more retained capacity than is needed to meet the modeled gap; this has a maintenance and fiscal cost in the welfare account.
-6. The annual welfare ranking at the long-run state is S1 > S2 > S12 > S0 for this particular calibration. However, discounted welfare over the 30-year transition path is S2 > S1 > S12 > S0 because S2 moves the population toward its long-run state faster under the selected adjustment parameter. Thus, transition-path welfare and steady-state welfare need not produce the same policy ranking.
+6. The annual welfare ranking at the long-run state is $`\mathrm{S1}\gt \mathrm{S2}\gt \mathrm{S12}\gt \mathrm{S0}`$ for this particular calibration. However, discounted welfare over the 30-year transition path is $`\mathrm{S2}\gt \mathrm{S1}\gt \mathrm{S12}\gt \mathrm{S0}`$ because S2 moves the population toward its long-run state faster under the selected adjustment parameter. Thus, transition-path welfare and steady-state welfare need not produce the same policy ranking.
 
 ## Critical model limitation
 

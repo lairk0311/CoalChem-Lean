@@ -57,4 +57,6 @@ python -m pytest -q
 python run_v33.py
 ```
 
-`python run_v33.py` 重建模拟数据、流量及 HJB 特例核验和两幅 SVG。`python run_all.py` 再现历版实验并运行 V3.3。用 `--local-prices` 指定含两份价格工作簿的目录可重跑历史部分。未提供工作簿时，默认发布流程在本地生成价格序列。仓库保存历史回放的汇总统计及读取规则，原始报价表保存在使用者本地。各项应急福利指标只包含应急保供账，应按表中单位、情景和支出口径解释。[输入格式与历史命令](theory/stock_price_data.md) · [所有结果字段](results/README.md)
+`python run_v33.py` 重建模拟数据、流量及 HJB 特例核验和两幅 SVG。`python run_all.py` 默认重建本版图表。用 `--local-prices` 指定含两份价格工作簿的目录可重跑历史部分。未提供工作簿时，默认发布流程在本地生成价格序列。仓库保存历史回放的汇总统计及读取规则，原始报价表保存在使用者本地。各项应急福利指标只包含应急保供账，应按表中单位、情景和支出口径解释。[输入格式与历史命令](theory/stock_price_data.md) · [所有结果字段](results/README.md)
+
+[整理前的完整图表与代码](https://github.com/lairk0311/CoalChem-Lean/tree/3f14cbb6db81ebf1cea945ffc6f64b37cab0141e)。需要同时复现早期实验时，运行 `python run_all.py --all-versions`。

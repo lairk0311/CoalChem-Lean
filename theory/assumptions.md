@@ -10,18 +10,18 @@
 
 ## B. Enterprise strategies
 
-- `M`: undertake the additional obligation to retain verified emergency capacity.
-- `N`: do not undertake that additional obligation; the project may continue ordinary market production.
-- `N` does not mean plant closure or exit from the CTL market.
+- $`M`$: undertake the additional obligation to retain verified emergency capacity.
+- $`N`$: do not undertake that additional obligation; the project may continue ordinary market production.
+- $`N`$ does not mean plant closure or exit from the CTL market.
 
 ## C. Emergency supply
 
-1. `q_e` is an exogenous, verified net incremental supply capability per project per emergency event.
-2. The model does not estimate the engineering conversion from nameplate capacity to `q_e`.
+1. $`q_e`$ is an exogenous, verified net incremental supply capability per project per emergency event.
+2. The model does not estimate the engineering conversion from nameplate capacity to $`q_e`$.
 3. The government allocates emergency calls proportionally across qualified projects.
 4. Aggregate emergency output cannot exceed the emergency demand gap.
 5. Verified M-projects are contractually obliged to deliver dispatched increments. The illustrative settlement covers variable production costs. Optional refusal or uncertain delivery would require a separate fulfillment model.
-6. The baseline permits at most one emergency call per year; `p` is the annual probability of a call.
+6. The baseline permits at most one emergency call per year; $`p`$ is the annual probability of a call.
 
 ## D. Policies
 

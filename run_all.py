@@ -87,7 +87,7 @@ def evaluate_design(params, policies, experiment_dir=None):
     return paths, summary, pd.DataFrame(welfare_rows), pd.DataFrame(equilibrium_rows)
 
 
-def main() -> None:
+def main(diagnostics=False) -> None:
     params = ModelParams()
     policies = build_matched_policies(params)
     original = build_policies(params)
@@ -171,11 +171,12 @@ def main() -> None:
     capacity_df.to_csv(results_tables / "capacity_sensitivity.csv", index=False, lineterminator="\n")
     subsidy_df.to_csv(results_tables / "output_subsidy_sensitivity.csv", index=False, lineterminator="\n")
 
-    plot_trajectories(paths, results_figures / "figure_01_trajectories.png")
-    plot_payoff_differences(params, policies, results_figures / "figure_02_payoff_differences.png")
-    plot_phase_lines(params, policies, results_figures / "figure_03_phase_lines.png")
-    plot_policy_comparison(policy_df, results_figures / "figure_04_policy_comparison.png")
-    plot_sensitivity(capacity_df, subsidy_df, results_figures / "figure_05_sensitivity.png")
+    if diagnostics:
+        plot_trajectories(paths, results_figures / "figure_01_trajectories.png")
+        plot_payoff_differences(params, policies, results_figures / "figure_02_payoff_differences.png")
+        plot_phase_lines(params, policies, results_figures / "figure_03_phase_lines.png")
+        plot_policy_comparison(policy_df, results_figures / "figure_04_policy_comparison.png")
+        plot_sensitivity(capacity_df, subsidy_df, results_figures / "figure_05_sensitivity.png")
 
     plot_release_figures(params, policies, paths, policy_df, original_df, results_figures)
 
@@ -189,4 +190,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    from argparse import ArgumentParser
+
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--diagnostics", action="store_true", help="Also generate the five diagnostic PNGs.")
+    main(diagnostics=parser.parse_args().diagnostics)

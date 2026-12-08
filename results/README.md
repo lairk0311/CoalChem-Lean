@@ -18,3 +18,5 @@
 在缺口放大到 6 万吨的演示中，三种支持政策都达到全面保有，单次最大可交付 57,800 吨，仍有 2,200 吨缺口。在调用概率由 0.12 减半到 0.06 的独立情景中，三种合同沿用原定费率，默认初值下的长期保有率均趋于零。这两项计算用于检验支付方式对调用环境的依赖。
 
 [图 1　合同阈值与轨迹](figures/contract_dynamics.svg) · [图 2　福利比较](figures/policy_welfare.svg)
+
+[整理前的完整图表与代码](https://github.com/lairk0311/CoalChem-Lean/tree/80dafeef7b2cf39e8efbde7bed4de52edefc0420)。

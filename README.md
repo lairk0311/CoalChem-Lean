@@ -6,6 +6,7 @@
 
 | 分支 | 研究问题 | 论文图与复现入口 |
 | --- | --- | --- |
+| [v3.6](https://github.com/lairk0311/CoalChem-Lean/tree/v3.6) | 在建线投产、经济退出与应急合同在随机油煤价格下的作用 | [论文图册 · 项目进出、去留临界线与政策增供](https://github.com/lairk0311/CoalChem-Lean/blob/v3.6/results/README.md) |
 | [v3.5](https://github.com/lairk0311/CoalChem-Lean/tree/v3.5) | 企业自主调产后，补贴还能增加多少合格柴油 | [论文图册 · 签约相图、60 年演化与应急交付](https://github.com/lairk0311/CoalChem-Lean/blob/v3.5/results/README.md) |
 | [v3.4](https://github.com/lairk0311/CoalChem-Lean/tree/v3.4) | 项目规模、产品资格和交付窗口 | [规模对照与缺口压力测试](https://github.com/lairk0311/CoalChem-Lean/blob/v3.4/results/README.md) |
 | [v3.3](https://github.com/lairk0311/CoalChem-Lean/tree/v3.3) | 项目的投产、保有与退出 | [年度状态与成对政策效果](https://github.com/lairk0311/CoalChem-Lean/blob/v3.3/results/README.md) |

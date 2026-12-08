@@ -72,4 +72,4 @@ V_k=\frac{g_k+\gamma\,\max\{0,g_M/r,g_N/r\}}{r+\gamma},
 \qquad k\in\{M,N\}.
 ```
 
-最高值相等时，对应方式在复核时都最优，价值相同。仓库报告九个特例的核验结果。[HJB 特例核验表](../results/v33/tables/hjb_checks.csv)
+最高值相等时，对应方式在复核时都最优，价值相同。仓库报告九个特例的核验结果。[HJB 特例核验表](https://github.com/lairk0311/CoalChem-Lean/blob/ba778164862bb0fa59332bd0b53ab65a85a5b5bf/results/v33/tables/hjb_checks.csv)

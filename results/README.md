@@ -1,16 +1,55 @@
-# 实验结果与复核
+# V3.5 论文图册 · 企业自主调产与应急柴油交付
 
-## V3.4　项目规模、柴油交付与预算
+正文五幅图依次给出公开证据、常规运行机制、增供来源、两种合同的独立路径比较和项目贡献。附图检验自发响应时滞。每幅图附同名 600 dpi PNG 和嵌入字形的 SVG。图 1 使用公开记录，图 2 至附图 A1 使用模拟数据。[模型和假设](../theory/v35_load_game.md)
 
-| 文件 | 用法 |
-|---|---|
-| [政策总表](v34/tables/policy_summary.csv) | 每个规模/交付情景、费率规则、窗口、缺口、可用状态及政策一行。以正常设备下的年均预期支出匹配预算。可将同情景的 S0 与三种支持合同直接对照。 |
-| [路径汇总](v34/tables/path_summary.csv) · [配对差异](v34/tables/paired_effects.csv) | 每个种子代表 15 年联合价格路径。每个费率下精确积分签约概率。各路径的政策指标相减后计算均值及点对点 95% t 区间。区间条件于已拟合费率。 |
-| [逐厂结果](v34/tables/project_summary.csv) | 项目编号与[输入表](../experiments/v34/projects.csv)对应，可核算期内平均签约概率、核验日能力与单次交付量，并追踪原订单重新分配后的去向。 |
-| [油煤价格与调用年份](v34/tables/price_paths.csv) | 校准组 24 条 15 年模拟价格路径、应急产品单位营业贡献、实际抽中的 52 个调用年份。`realized_*` 按这些调用年份结算，仍对所有签约名单取概率均值。 |
-| [参数敏感性](v34/tables/sensitivity.csv) | 实验一采用 400 万元和 1,200 万元两档年预期预算。实验二在 30 天、2 万吨下另设高负荷慢响应情景，以及给两个伊泰项目分别赋予 10% 和 56.57% 柴油折算的假想资格情景。后者未计潜在改造与取得资格的额外投资。 |
-| [独立样本](v34/tables/holdout.csv) | 另取 96 条、各 15 年的独立价格路径，调用共 165 个年份。各企业仍会按价格修订合同，采用在校准组估得的固定费率。报告相对目标预算的偏离。 |
+<a id="fig01"></a>
 
-`certified_tpd` 是签约时可核验的柴油增供吨/日。`conditional_delivery_t`、`conditional_shortage_t` 是发生一次事件时平均交付、平均短缺的吨数。`full_delivery_probability` 是发生事件条件下足额交付的概率。`mean_shortage_when_short_t` 只在未足额交付时统计平均短缺。`all_signed_physical_max_t` 是可交付的物理上限，允许超过需求。`contracted_nameplate_tpy` 是签约项目公称年产能之和。签约公称产能、柴油吨/日和窗口内柴油吨/次分别度量三件事。`normal_expected_spend_yuan` 是完好情况下的年预期专项支付。`expected_spend_yuan` 在故障压力测试中按当次可交付量重新计算付费。金额以人民币元计。[方法](../theory/v34_capacity_game.md)
+## 图 1　四家煤制油项目的年度产能利用率
 
-[整理前的完整图表与代码](https://github.com/lairk0311/CoalChem-Lean/tree/ba778164862bb0fa59332bd0b53ab65a85a5b5bf)。需要同时复现早期实验时，运行 `python run_all.py --all-versions`。
+![四个项目在2020、2021、2022年的年度产能利用率](v35/figures/fig01_observed_utilization.svg)
+
+数据取自同一份披露。100% 虚线对应公称年产能；超出该线表示年产量高于公称年产能。潞安一期从 40% 回升到约 100%，伊泰 16 万吨示范线有年份超过 125%。年度产量包含检修、停车和超设计运行的影响，无法单独识别当次可调出多少柴油。其余三厂的运行记录另列于证据表。[矢量图](v35/figures/fig01_observed_utilization.svg) · [PNG](v35/figures/fig01_observed_utilization.png) · [证据表](../experiments/v35/load_evidence.csv) · [上交所披露，第141–142页](https://static.sse.com.cn/stock/disclosure/announcement/c/202307/001430_20230731_T498.pdf#page=141)
+
+<a id="fig02"></a>
+
+## 图 2　油煤价格对应的毛利与七厂正常负荷
+
+![同一模拟路径上单位销售毛利和产能加权正常负荷，附各年四分位带](v35/figures/fig02_market_load.svg)
+
+实线取预先排序的第一条路径，阴影分别表示 24 条模拟路径各年的第 25 至第 75 百分位。上图的销售毛利还须扣除与负荷有关的凸性运行成本及调产成本。下图按项目公称产能加权；第 12 年七家暂时停车，第 13 年恢复到约 63%。这是单条模拟路径上的调产决策，未以企业退出或项目投产解释。[矢量图](v35/figures/fig02_market_load.svg) · [PNG](v35/figures/fig02_market_load.png) · [逐厂年度数据](v35/tables/load_paths.csv)
+
+<a id="fig03"></a>
+
+## 图 3　同一缺口中的市场自发增供、保有与补贴贡献
+
+![四种政策在7天和30天、3千和2万吨情景下分解应急缺口](v35/figures/fig03_diesel_accounting.svg)
+
+各色依次为纯商业交付、S0 中零补贴保有的额外订单、本制度相对 S0 的净增量，以及最终短缺。四项之和等于该情景的新增缺口。30 天、2 万吨时，S2 的合同追加约 2,866 吨，其中约 371 吨在零补贴下也会发生；补贴净增约 2,495 吨。基准 7 天情景的自发量为零，由额外响应时滞设定产生，见附图 A1。[矢量图](v35/figures/fig03_diesel_accounting.svg) · [PNG](v35/figures/fig03_diesel_accounting.png) · [设计情景数据](v35/tables/policy_summary.csv)
+
+<a id="fig04"></a>
+
+## 图 4　按量支付相对按能力支付的样本外差异
+
+![四种情景下S2减S1的核证能力差和调用时交付差，含配对区间](v35/figures/fig04_paired_contracts.svg)
+
+正值表示 S2 较大。点为 48 条独立留出价格路径的配对均值；横线为先取每条路径 15 年的平均差、再按路径计算的 95% t 区间。区间只刻画给定模型和费率下的模拟误差。7 天、3,000 吨时按量合同多交约 83 吨；30 天、2 万吨时多交约 34 吨。当前政策的费率各自在设计样本上匹配预算，留出样本沿用原费率。核证能力是该情景商业订单出清后可追加的吨数除以窗口天数。[矢量图](v35/figures/fig04_paired_contracts.svg) · [PNG](v35/figures/fig04_paired_contracts.png) · [独立路径差异和区间](v35/tables/holdout_paired_effects.csv) · [各政策支出](v35/tables/holdout.csv)
+
+<a id="fig05"></a>
+
+## 图 5　谁贡献了额外的柴油，最大厂不可用会怎样？
+
+![左图为S2相对S0的逐厂增量，右图为宁煤可用与不可用的行业交付](v35/figures/fig05_project_outage.svg)
+
+30 天、2 万吨情景中，宁煤约占 S2 补贴净增供的一半。若宁煤当次无法生产且其他企业仍可接单，S2 全行业总增供减少约 382 吨。左图的企业贡献和右图的系统损失分别回答两个问题。故障比较固定事前签约和新增缺口，另有约 15.69 万吨常规柴油减产。两家伊泰项目的合格柴油系数暂取零，反映缺少成品柴油资格依据。[矢量图](v35/figures/fig05_project_outage.svg) · [PNG](v35/figures/fig05_project_outage.png) · [逐厂分解](v35/tables/project_summary.csv) · [停机压力测试](v35/tables/sensitivity.csv)
+
+<a id="figA1"></a>
+
+## 附图 A1　自发响应提速后，原合同还有多少额外作用？
+
+![同为7天和3千吨缺口，市场响应加快对自发交付、补贴额外量和支出的影响](v35/figures/figA1_response_lag.svg)
+
+只改变市场相对合同的额外等待时间，统一使用原 S2 费率。自发增供变多后，可付费的剩余数量随之下降。图中支出为年均预期财政支出，交付量为调用发生时的吨数。这个比较同时报告数量和支出，避免把固定费率解释成两个情景都花满预算。[矢量图](v35/figures/figA1_response_lag.svg) · [PNG](v35/figures/figA1_response_lag.png) · [四种情景的时滞对照](v35/tables/response_lag.csv)
+
+## 其他复核表
+
+[逐年签约、核证和收支](v35/tables/trajectories.csv) · [24 条设计路径配对差异](v35/tables/paired_effects.csv) · [固定费率下参考负荷、初始合同和停机的敏感性](v35/tables/sensitivity.csv) · [上一版的规模与工程约束实验](https://github.com/lairk0311/CoalChem-Lean/tree/v3.4/results/v34)

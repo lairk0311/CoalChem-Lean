@@ -61,7 +61,7 @@ z_t &= \operatorname{diag}(0.60,0.65)\,z_{t-1}
 | 当年均价 | 741（606 至 877） | 1,173（627 至 1,719） |
 | 上一年均价 | 650（525 至 775） | 1,248（546 至 1,950） |
 
-条件交付量逐年回答“如果当年发生一次调用，能交多少油”。累计实际交付只加总模型抽中调用的年份。用当年均价决策时，四种政策在每年保留下来的产线名单相同，期末平均存续 3.39 条。改用滞后价格后，期末平均存续数为 S0 的 3.41 条和三种支持合同各 3.48 条。相对于 S0，每种支持合同在 15 年内平均增加 7.17 个存续项目年。两种设定中 S1 的交付均高于 S2，但政策是否延缓退出对价格信息的时点敏感。[当年均价汇总](../results/v33/historical_replay/policy_summary.csv) · [当年均价成对差异](../results/v33/historical_replay/paired_effects.csv) · [滞后一年汇总](../results/v33/historical_replay/lagged_information/policy_summary.csv) · [滞后一年成对差异](../results/v33/historical_replay/lagged_information/paired_effects.csv)
+条件交付量逐年回答“如果当年发生一次调用，能交多少油”。累计实际交付只加总模型抽中调用的年份。用当年均价决策时，四种政策在每年保留下来的产线名单相同，期末平均存续 3.39 条。改用滞后价格后，期末平均存续数为 S0 的 3.41 条和三种支持合同各 3.48 条。相对于 S0，每种支持合同在 15 年内平均增加 7.17 个存续项目年。两种设定中 S1 的交付均高于 S2，但政策是否延缓退出对价格信息的时点敏感。[当年均价汇总](https://github.com/lairk0311/CoalChem-Lean/blob/ba778164862bb0fa59332bd0b53ab65a85a5b5bf/results/v33/historical_replay/policy_summary.csv) · [当年均价成对差异](https://github.com/lairk0311/CoalChem-Lean/blob/ba778164862bb0fa59332bd0b53ab65a85a5b5bf/results/v33/historical_replay/paired_effects.csv) · [滞后一年汇总](https://github.com/lairk0311/CoalChem-Lean/blob/ba778164862bb0fa59332bd0b53ab65a85a5b5bf/results/v33/historical_replay/lagged_information/policy_summary.csv) · [滞后一年成对差异](https://github.com/lairk0311/CoalChem-Lean/blob/ba778164862bb0fa59332bd0b53ab65a85a5b5bf/results/v33/historical_replay/lagged_information/paired_effects.csv)
 
 价格读取接口为 `load_historical_prices(directory)`，输出同模拟价格表一致，额外带有 `calendar_year`。`year` 为仿真期序号，`oil_usd_per_bbl`、`coal_yuan_per_t` 为原口径价格，`product_yuan_per_t` 为推算产品售价，`oil_index`、`coal_index` 为相对参照价。将两个原始工作簿放在同一目录，例如在 PowerShell 中运行以下命令。
 

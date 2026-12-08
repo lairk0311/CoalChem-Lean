@@ -50,4 +50,6 @@ python -m pytest -q
 python run_v34.py
 ```
 
-`run_v34.py` 读取已归档的项目参数并生成表格和两幅 SVG，支持 `--output-dir`。运行 `python run_all.py` 可从头重建历版和本版的公开实验。[V3.3 的项目退出与 HJB](theory/stock_hjb.md) · [V3.2 两类项目](theory/heterogeneity.md)
+`run_v34.py` 读取已归档的项目参数并生成表格和两幅 SVG，支持 `--output-dir`。`python run_all.py` 默认重建本版图表。[V3.3 的项目退出与 HJB](theory/stock_hjb.md) · [V3.2 两类项目](theory/heterogeneity.md)
+
+[整理前的完整图表与代码](https://github.com/lairk0311/CoalChem-Lean/tree/ba778164862bb0fa59332bd0b53ab65a85a5b5bf)。需要同时复现早期实验时，运行 `python run_all.py --all-versions`。

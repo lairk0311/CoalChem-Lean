@@ -1,85 +1,75 @@
-# V3.5 论文图册 · 企业自主调产与应急柴油交付
+# V3.6 论文图册
 
-图 1–5 展示公开证据、常规负荷、交付来源、样本外合同效果及项目贡献。图 6–8 展示签约收益、逐年状态转移与长期供给。附图检验自发响应时滞。每幅图附同名 600 dpi PNG 和嵌入字形的 SVG。图 1 使用公开记录，图 2 至附图 A1 使用模拟数据。[模型和假设](../theory/v35_load_game.md)
+实验追踪 2027–2041 年。S0 为无补贴，S1 按核证容量付费，S2 按合同实际交付付费，S12 组合支付。除特别说明，统计量均取自 2,048 条独立验证路径。四种制度共用每条路径上的油煤价格、调用和策略修订抽数。每幅图以同名 SVG 和 600 dpi PNG 导出。前者适合矢量排版，后者可直接用于 Word。细线、四边刻度以及在经济边界旁标出对应决策区的做法，参考了 Gong（2023）原文图 1–8。[绘图风格参考论文](https://doi.org/10.1057/s41599-023-01622-0)
 
-<a id="fig01"></a>
+## 图 01　长期模拟面对怎样的油煤价格？
 
-## 图 1　四家煤制油项目的年度产能利用率
+![长期模拟面对怎样的油煤价格？](v36/figures/fig01_price_paths.svg)
 
-![四个项目在2020、2021、2022年的年度产能利用率](v35/figures/fig01_observed_utilization.svg)
+两幅图分别显示每个自然年的日均油价和煤价，单位为美元/桶和元/吨。实线是路径均值，色带是模拟路径第 10 至 90 百分位，虚线是事先指定的验证路径 0。点估计源于 796 对相邻周报价；一年预测中随机游走误差更小，长期实验用平稳过程检验价格反复波动时企业能否存续。色带衡量同一价格制度下结果的离散程度。
 
-数据取自同一份披露。100% 虚线对应公称年产能；超出该线表示年产量高于公称年产能。潞安一期从 40% 回升到约 100%，伊泰 16 万吨示范线有年份超过 125%。年度产量包含检修、停车和超设计运行的影响，无法单独识别当次可调出多少柴油。其余三厂的运行记录另列于证据表。[矢量图](v35/figures/fig01_observed_utilization.svg) · [PNG](v35/figures/fig01_observed_utilization.png) · [证据表](../experiments/v35/load_evidence.csv) · [上交所披露，第141–142页](https://static.sse.com.cn/stock/disclosure/announcement/c/202307/001430_20230731_T498.pdf#page=141)
+[矢量 SVG](v36/figures/fig01_price_paths.svg) · [600 dpi PNG](v36/figures/fig01_price_paths.png) · [prices.csv](v36/tables/prices.csv) · [price_bands.csv](v36/tables/price_bands.csv)
 
-<a id="fig02"></a>
+## 图 02　进入、第一次生产与退出如何改变全行业产能？
 
-## 图 2　油煤价格对应的毛利与七厂正常负荷
+![进入、第一次生产与退出如何改变全行业产能？](v36/figures/fig02_stock_flows.svg)
 
-![同一模拟路径上单位销售毛利和产能加权正常负荷，附各年四分位带](v35/figures/fig02_market_load.svg)
+左图统计仍有经营选择权的项目公称产能，包含暂时停车的产线。四条政策路径均值几乎重合。右图将无补贴时的年度进入、候选线首次正负荷生产、在营期间经济关闭和到龄退役分开。工程竣工 → 保留经营 → 正负荷生产可以跨年；伊犁、榆林、哈密分别在 2028、2030、2031 年获得经营选择。基准样本中没有竣工即放弃经营的项目，成本压力情景见图 8。
 
-实线取预先排序的第一条路径，阴影分别表示 24 条模拟路径各年的第 25 至第 75 百分位。上图的销售毛利还须扣除与负荷有关的凸性运行成本及调产成本。下图按项目公称产能加权；第 12 年七家暂时停车，第 13 年恢复到约 63%。这是单条模拟路径上的调产决策，未以企业退出或项目投产解释。[矢量图](v35/figures/fig02_market_load.svg) · [PNG](v35/figures/fig02_market_load.png) · [逐厂年度数据](v35/tables/load_paths.csv)
+[矢量 SVG](v36/figures/fig02_stock_flows.svg) · [600 dpi PNG](v36/figures/fig02_stock_flows.png) · [annual.csv](v36/tables/annual.csv) · [candidates.csv](v36/tables/candidates.csv)
 
-<a id="fig03"></a>
+## 图 03　同一条价格路径上，每家厂经历了哪些状态？
 
-## 图 3　同一缺口中的市场自发增供、保有与补贴贡献
+![同一条价格路径上，每家厂经历了哪些状态？](v36/figures/fig03_project_history.svg)
 
-![四种政策在7天和30天、3千和2万吨情景下分解应急缺口](v35/figures/fig03_diesel_accounting.svg)
+比较 S0 与 S12 的验证路径 0。横轴每格为一个完整自然年，横线以下为三条在建线。颜色区分建设中、普通经营、签约保有、普通经营下暂时停车、经济关闭和到龄退役。签约格可含零常规负荷，原表另列当年负荷。右图上出现一个签约格，意味着合同改变了该厂当年的保有策略；核实它有没有多供油，还需查看市场和合同各自交付的吨数。单路径用来追踪转换，发生概率见逐项目表。
 
-各色依次为纯商业交付、S0 中零补贴保有的额外订单、本制度相对 S0 的净增量，以及最终短缺。四项之和等于该情景的新增缺口。30 天、2 万吨时，S2 的合同追加约 2,866 吨，其中约 371 吨在零补贴下也会发生；补贴净增约 2,495 吨。基准 7 天情景的自发量为零，由额外响应时滞设定产生，见附图 A1。[矢量图](v35/figures/fig03_diesel_accounting.svg) · [PNG](v35/figures/fig03_diesel_accounting.png) · [设计情景数据](v35/tables/policy_summary.csv)
+[矢量 SVG](v36/figures/fig03_project_history.svg) · [600 dpi PNG](v36/figures/fig03_project_history.png) · [trace.csv](v36/tables/trace.csv) · [projects.csv](v36/tables/projects.csv)
 
-<a id="fig04"></a>
+## 图 04　企业在什么经营环境下愿意留下，又何时更愿意签约？
 
-## 图 4　按量支付相对按能力支付的样本外差异
+![企业在什么经营环境下愿意留下，又何时更愿意签约？](v36/figures/fig04_decision_boundaries.svg)
 
-![四种情景下S2减S1的核证能力差和调用时交付差，含配对区间](v35/figures/fig04_paired_contracts.svg)
+以兖矿未来能源 2027 年的年度评审为截面，期初各厂普通经营，修订抽数固定为 0.5。横轴为全行业预期单位经营边际，扫描时事件日预期边际设为同一值。左图以评估网格上的保留价值减净残值绘出零等值线，停车保留费为运行固定费的一半。高成本、低经营边际一侧选择退出。四种制度的边界接近，价格箱离散化会形成折点。预期边际 −600 元/吨时，局部二分得到的年运行固定费临界区间是 S0 的 1,275.00–1,275.23、S2 的 1,280.16–1,280.39 元/单位年产能。右图固定基准运行费 120 元，在有资格的区间画出签约减普通经营的收益差。收益差为零且两种策略均达到清算价值时，选择签约的概率为一半。
 
-正值表示 S2 较大。点为 48 条独立留出价格路径的配对均值；横线为先取每条路径 15 年的平均差、再按路径计算的 95% t 区间。区间只刻画给定模型和费率下的模拟误差。7 天、3,000 吨时按量合同多交约 83 吨；30 天、2 万吨时多交约 34 吨。当前政策的费率各自在设计样本上匹配预算，留出样本沿用原费率。核证能力是该情景商业订单出清后可追加的吨数除以窗口天数。[矢量图](v35/figures/fig04_paired_contracts.svg) · [PNG](v35/figures/fig04_paired_contracts.png) · [独立路径差异和区间](v35/tables/holdout_paired_effects.csv) · [各政策支出](v35/tables/holdout.csv)
+[矢量 SVG](v36/figures/fig04_decision_boundaries.svg) · [600 dpi PNG](v36/figures/fig04_decision_boundaries.png) · [phase.csv](v36/tables/phase.csv) · [cost_boundaries.csv](v36/tables/cost_boundaries.csv)
 
-<a id="fig05"></a>
+## 图 05　延长经营和多交柴油能否用同一个指标衡量？
 
-## 图 5　谁贡献了额外的柴油，最大厂不可用会怎样？
+![延长经营和多交柴油能否用同一个指标衡量？](v36/figures/fig05_paired_effects.svg)
 
-![左图为S2相对S0的逐厂增量，右图为宁煤可用与不可用的行业交付](v35/figures/fig05_project_outage.svg)
+每个点是在同一路径上先减去 S0，再对整条 15 年路径取平均。左图每 1 单位相当于一条 1 万吨/年产线多存续一年；右图每 1 单位为增供柴油 1 千吨。区间为独立路径上配对均值的 95% 蒙特卡洛区间，只反映模拟抽样误差。S2 相对 S0 新增约 1.00 个（万吨/年）×年，额外存续给实际应急供油的贡献平均仅 0.76 吨，区间跨零。
 
-30 天、2 万吨情景中，宁煤约占 S2 补贴净增供的一半。若宁煤当次无法生产且其他企业仍可接单，S2 全行业总增供减少约 382 吨。左图的企业贡献和右图的系统损失分别回答两个问题。故障比较固定事前签约和新增缺口，另有约 15.69 万吨常规柴油减产。两家伊泰项目的合格柴油系数暂取零，反映缺少成品柴油资格依据。[矢量图](v35/figures/fig05_project_outage.svg) · [PNG](v35/figures/fig05_project_outage.png) · [逐厂分解](v35/tables/project_summary.csv) · [停机压力测试](v35/tables/sensitivity.csv)
+[矢量 SVG](v36/figures/fig05_paired_effects.svg) · [600 dpi PNG](v36/figures/fig05_paired_effects.png) · [effects.csv](v36/tables/effects.csv) · [projects.csv](v36/tables/projects.csv)
 
-<a id="fig06"></a>
+## 图 06　年度签约怎样逐渐累积成应急供给？
 
-## 图 6　不同签约组合的扩张与收缩区间
+![年度签约怎样逐渐累积成应急供给？](v36/figures/fig06_contract_dynamics.svg)
 
-![同一签约家数下各组合一次修订后的净签约变化，分别对应两种市场环境](v35/figures/fig06_contract_phase.svg)
+左图中每年各厂依据竞争对手的报价修订 M/N，并同时受到当年资格约束。数值是签约家数的跨路径均值。右图逐年累加实际调用时超过 S0 的交付量，未调用年该路径新增为零。S1 和 S12 的实物效果相近；按实际调用结算的 15 年累计配对差额，S1 比 S12 多约 115 吨（95% 蒙特卡洛区间 49 至 181 吨）。该排序条件于本版的费率、资格和价格过程。
 
-两幅图均为煤价 600 元/吨、窗口 30 天、缺口 2 万吨，费率沿用原校准。同为七厂，有五家符合核证条件。每个点对应一个签约组合，每种制度和价格枚举 32 个可行组合。纵轴是一次随机修订后，签约数增加一家的概率减去减少一家的概率。线段给出同一签约数下因企业身份不同产生的范围；横向微移仅为区分政策。
+[矢量 SVG](v36/figures/fig06_contract_dynamics.svg) · [600 dpi PNG](v36/figures/fig06_contract_dynamics.png) · [annual.csv](v36/tables/annual.csv) · [effects.csv](v36/tables/effects.csv)
 
-左图油价 75 美元/桶时市场自行供足，S2 和 S0 重合。右图油价 65 美元/桶时，商业交付留下约 6,375 吨缺口。S2 下四家已签、剩宁煤未签时，下次净变化约为 +0.075 家；若剩延长榆林未签，则约为 −0.180 家。宁煤按量付费的签约盈亏平衡费率也随竞争者从零家增至四家而由约 11,992 升至 19,982 元/吨。价格和资格若一直固定在右图，长期平均签约数分别为 S0 0.28、S1 4.21、S2 3.56、S12 4.04 家。这些平均值来自完整状态转移矩阵。[矢量图](v35/figures/fig06_contract_phase.svg) · [600 dpi PNG](v35/figures/fig06_contract_phase.png) · [逐组合漂移](v35/tables/phase_states.csv) · [逐厂收益和费率门槛](v35/tables/phase_incentives.csv) · [固定环境平稳分布](v35/tables/phase_stationary.csv)
+## 图 07　换一组进场时间、价格持续性或工程条件，结论怎样变化？
 
-<a id="fig07"></a>
+![换一组进场时间、价格持续性或工程条件，结论怎样变化？](v36/figures/fig07_sensitivity.svg)
 
-## 图 7　从零签约到第 60 年，政策如何累积为应急供给
+各行在自身情景内与 S0 按路径配对，费率固定为主情景的训练结果。压力包括全部候选延后两年、候选均无合格柴油、油煤价格回归速度减半、常规经营预期参考上一年实绩，以及宁煤在调用当天意外不可用。此故障压力保留年初核证和容量费，影响该次交付。技术寿命由 30 年改为 25 年或 35 年时，S0 全期平均经济关闭数分别为 1.14 和 0。误差线是配对均值的 95% 蒙特卡洛区间。各情景财政支出随采购数量变化，原表同时报告各制度的绝对交付量。
 
-![60年的签约数、单路径逐年资格、各年净交付与累计预期增供](v35/figures/fig07_long_horizon.svg)
+[矢量 SVG](v36/figures/fig07_sensitivity.svg) · [600 dpi PNG](v36/figures/fig07_sensitivity.png) · [effects.csv](v36/tables/effects.csv) · [levels.csv](v36/tables/levels.csv) · [rates.csv](v36/tables/rates.csv)
 
-竖线左侧为原实验的 15 年，右侧接续 45 年。左上是 24 条共同价格路径的平均年末签约数；右上固定第一条路径（种子 34001），分别画出当年可核证项目数及各制度的期望签约数。左下是在当年发生调用的条件下，比 S0 多交的吨数；右下乘以 12% 年调用概率后逐年累计。S1、S2、S12 到第 15 年累计预期多交 4,430、4,492、4,487 吨，到第 60 年分别为 21,223、21,411、21,396 吨。S1 签约数较高，三种政策的交付曲线在许多年份接近。
+## 图 08　什么条件下会出现建成却不愿经营的项目？
 
-为观察演化过程，60 个模拟年度内固定七厂名单和公称产能，未校准各厂的实际剩余寿命。延长期冻结费率，60 年的三项预期年均支出分别约为 928、955、954 万元；800 万元预算约束在原 15 年设计面板上校准。另以首年所有合格项目均已签约做对照。在相同价格路径上，两种初值的期末状态分布到第 15 年已十分接近，之后仍会受到新价格冲击。[矢量图](v35/figures/fig07_long_horizon.svg) · [600 dpi PNG](v35/figures/fig07_long_horizon.png) · [60 年逐年汇总与支出](v35/tables/long_annual.csv) · [单条完整路径](v35/tables/long_example_path.csv) · [初始签约敏感性](v35/tables/long_initial_conditions.csv)
+![什么条件下会出现建成却不愿经营的项目？](v36/figures/fig08_entry_exit_costs.svg)
 
-<a id="fig08"></a>
+在同一批 S0 价格和调用路径上，同时提高运行固定费和冷停保留费。圆点和三角在所测成本档位上求得，线段只连接测试点。基准为每单位年产能 120 元和 60 元。当两项均为基准的 15 倍，三条已竣工候选平均约 1.90 家选择进入、1.10 家放弃经营；存量和真正进入过的项目合计约 8.82 家经济关闭。这是对等待与清算机制的压力检验，成本倍数没有被估计为实际厂的固定成本。
 
-## 图 8　签约数下降，是企业主动退约还是失去资格？
+[矢量 SVG](v36/figures/fig08_entry_exit_costs.svg) · [600 dpi PNG](v36/figures/fig08_entry_exit_costs.png) · [levels.csv](v36/tables/levels.csv) · [candidates.csv](v36/tables/candidates.csv)
 
-![同一条15年路径上厂区生产状态、商业缺口以及两种合同的逐年签入、主动退约与失证](v35/figures/fig08_contract_flows.svg)
+## 图 A1　年内多次亏损为何仍可能全年盈利？
 
-选路只用生产与市场条件：从原设计面板按种子递增，取第一条同时出现“无人有资格”“有人有资格且市场供足”“有人有资格且市场仍短缺”的路径（34002）。第一栏的家数是设备运行或核证状态，缺口单位为万吨。下两栏的柱是年内调整的期望次数，线是年末签约的期望家数；同一家可以在一年内多次改变选择。
+![年内多次亏损为何仍可能全年盈利？](v36/figures/figA1_daily_settlement.svg)
 
-第 11 年，商业市场自行填满 2 万吨缺口，S2 发生约 2.84 次主动退约、0.15 次新签，签约数由 4.47 降至 1.77 家。第 12 年七家都已满负荷，没有增产余量，S1 上年末的 4.24 家和 S2 的 1.77 家都在年初失去资格。两个连续年份的签约数都下降，对应的经济原因不同。[矢量图](v35/figures/fig08_contract_flows.svg) · [600 dpi PNG](v35/figures/fig08_contract_flows.png) · [四种政策逐年流量账](v35/tables/flow_annual.csv) · [逐厂转移](v35/tables/flow_projects.csv) · [方程与计量口径](../theory/v35_evolution.md)
+验证路径 0、2027 年、S0、兖矿未来能源。常规负荷年初锁定为满负荷，固定费均摊到 365 天，1 月 1 日计入调负荷成本；应急收入和财政款另计。72 天的常规经营净现金为负，年内累计现金最大回撤约 9,286 万元，年终普通经营净现金约 12.71 亿元。将每天的账相加与模拟器年账核对，差额不足一分钱。这是模拟经营账。
 
-<a id="figA1"></a>
-
-## 附图 A1　自发响应提速后，原合同还有多少额外作用？
-
-![同为7天和3千吨缺口，市场响应加快对自发交付、补贴额外量和支出的影响](v35/figures/figA1_response_lag.svg)
-
-只改变市场相对合同的额外等待时间，统一使用原 S2 费率。自发增供变多后，可付费的剩余数量随之下降。图中支出为年均预期财政支出，交付量为调用发生时的吨数。这个比较同时报告数量和支出，避免把固定费率解释成两个情景都花满预算。[矢量图](v35/figures/figA1_response_lag.svg) · [PNG](v35/figures/figA1_response_lag.png) · [四种情景的时滞对照](v35/tables/response_lag.csv)
-
-## 其他复核表
-
-[逐年签约、核证和收支](v35/tables/trajectories.csv) · [24 条设计路径配对差异](v35/tables/paired_effects.csv) · [固定费率下参考负荷、初始合同和停机的敏感性](v35/tables/sensitivity.csv) · [上一版的规模与工程约束实验](https://github.com/lairk0311/CoalChem-Lean/tree/v3.4/results/v34)
+[矢量 SVG](v36/figures/figA1_daily_settlement.svg) · [600 dpi PNG](v36/figures/figA1_daily_settlement.png) · [daily_ledger.csv](v36/tables/daily_ledger.csv) · [daily_ledger_summary.csv](v36/tables/daily_ledger_summary.csv)

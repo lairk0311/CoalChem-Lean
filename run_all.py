@@ -75,6 +75,6 @@ def evaluate_design(params, policies, experiment_dir=None):
 
 
 if __name__ == "__main__":
-    from run_v35 import main
+    from run_v36 import main
 
     main()

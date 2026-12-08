@@ -46,4 +46,4 @@ $$
 L_t=L_{t-1}-F_t+J_t-V_t.
 $$
 
-图 7 在共同的价格路径上并排比较四种制度。每期的累计预期政策增供按当年“若被调用能比 S0 多交多少”乘以年度调用概率，再逐年相加。图 8 单独跟踪一条路径，把签约存量的变化拆成三种流量。前者观察政策的长期积累，后者解释某一年的拐点。[图 6 至图 8](../results/README.md#fig06) · [旧版同质项目的一维相线](https://github.com/lairk0311/CoalChem-Lean/blob/80dafeef7b2cf39e8efbde7bed4de52edefc0420/results/figures/figure_03_phase_lines.png)
+图 7 在共同的价格路径上并排比较四种制度。每期的累计预期政策增供按当年“若被调用能比 S0 多交多少”乘以年度调用概率，再逐年相加。图 8 单独跟踪一条路径，把签约存量的变化拆成三种流量。前者观察政策的长期积累，后者解释某一年的拐点。[图 6 至图 8](https://github.com/lairk0311/CoalChem-Lean/blob/f4b19246e1836c1de7e3b2e98f4955215f38eff4/results/README.md#fig06) · [旧版同质项目的一维相线](https://github.com/lairk0311/CoalChem-Lean/blob/80dafeef7b2cf39e8efbde7bed4de52edefc0420/results/figures/figure_03_phase_lines.png)

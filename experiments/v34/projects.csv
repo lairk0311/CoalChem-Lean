@@ -1,0 +1,8 @@
+project_id,project_name,owner,process_route,design_capacity_tpy,diesel_share,normal_load,response_days,operating_days,diesel_share_basis,normal_load_basis,response_days_basis
+ningmei,宁煤400万吨煤间接液化,国家能源集团宁夏煤业,煤间接液化,4000000,0.674481737,0.9,4,330,documented_design_proxy,scenario_anchored_2019_interview,scenario
+shenhua_erdos,神华鄂尔多斯煤直接液化一期一线,国家能源集团,煤直接液化,1080000,0.666666667,0.9,5,330,documented_design_proxy,scenario,scenario
+yitai_hangjin,伊泰杭锦旗120万吨精细化学品,伊泰集团,煤间接液化与精细化学品,1200000,0.000000000,0.95,5,330,unverified_finished_diesel_zero_for_eligibility,scenario,scenario
+yk_future,兖矿未来能源低温费托装置,兖矿能源,煤间接液化,1000000,0.686956522,0.85,3,330,documented_design_proxy,scenario,scenario
+luan,潞安高硫煤油化电热一体化一期,潞安化工集团,煤间接液化,1000000,0.608802787,0.9,4,330,documented_design_proxy,scenario,scenario
+yitai_demo,伊泰16万吨煤间接液化示范,伊泰集团,煤间接液化,160000,0.000000000,0.95,5,330,unverified_finished_diesel_zero_for_eligibility,scenario,scenario
+yc_yulin,延长榆林15万吨合成气制油示范,延长石油,煤间接液化,150000,0.624000000,0.85,3,330,documented_product_capacity_proxy,scenario,scenario

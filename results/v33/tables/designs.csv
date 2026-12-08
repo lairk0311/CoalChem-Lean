@@ -1,0 +1,6 @@
+scenario,price_process,years,n_paths,first_seed,last_seed,reference_support_yuan_per_project_year,expectation_gain,uncertainty
+reference,reference,30,96,330001,330096,1275000,0.15,revision and call draws conditional on fixed prices
+stress_recovery,stress_recovery,30,96,330001,330096,1275000,0.15,revision and call draws conditional on fixed prices
+stochastic,stochastic,30,96,330001,330096,1275000,0.15,"joint price, revision and call draws"
+stochastic_50pct_cost,stochastic,30,96,330001,330096,800000,0.15,"joint price, revision and call draws"
+stochastic_anchored,stochastic,30,96,330001,330096,1275000,0,"joint price, revision and call draws"

@@ -10,3 +10,4 @@ dist/
 *.egg-info/
 experiments/*/trajectory.csv
 experiments/*/welfare_path.csv
+results/v33_local/

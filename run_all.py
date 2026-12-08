@@ -1,4 +1,4 @@
-"""Reproduce the V3.0/V3.1 controls and V3.2 two-type contract experiments."""
+"""Reproduce the V3.0/V3.1 controls, V3.2 two-type and V3.3 stock-flow experiments."""
 from __future__ import annotations
 
 from dataclasses import replace
@@ -8,6 +8,7 @@ from pathlib import Path
 import pandas as pd
 
 from run_v32 import run_v32
+from run_v33 import run_v33
 
 from src.model.parameters import ModelParams, build_matched_policies, build_policies, policy_design_diagnostics
 from src.model.emergency_supply import saturation_threshold
@@ -189,6 +190,7 @@ def main() -> None:
     print(f"\nTables: {results_tables}")
     print(f"Figures: {results_figures}")
     run_v32(params, ROOT / "results" / "v32")
+    run_v33(ROOT / "results" / "v33")
 
 
 if __name__ == "__main__":

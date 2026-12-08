@@ -6,7 +6,7 @@
 
 | 分支 | 研究问题 | 论文图与复现入口 |
 | --- | --- | --- |
-| [v3.5](https://github.com/lairk0311/CoalChem-Lean/tree/v3.5) | 企业自主调产后，补贴还能增加多少合格柴油 | [五幅正文图和一幅附图](https://github.com/lairk0311/CoalChem-Lean/blob/v3.5/results/README.md) |
+| [v3.5](https://github.com/lairk0311/CoalChem-Lean/tree/v3.5) | 企业自主调产后，补贴还能增加多少合格柴油 | [论文图册 · 签约相图、60 年演化与应急交付](https://github.com/lairk0311/CoalChem-Lean/blob/v3.5/results/README.md) |
 | [v3.4](https://github.com/lairk0311/CoalChem-Lean/tree/v3.4) | 项目规模、产品资格和交付窗口 | [规模对照与缺口压力测试](https://github.com/lairk0311/CoalChem-Lean/blob/v3.4/results/README.md) |
 | [v3.3](https://github.com/lairk0311/CoalChem-Lean/tree/v3.3) | 项目的投产、保有与退出 | [年度状态与成对政策效果](https://github.com/lairk0311/CoalChem-Lean/blob/v3.3/results/README.md) |
 | [v3.2](https://github.com/lairk0311/CoalChem-Lean/tree/v3.2) | 项目成本差异和应急调用分配 | [异质成本与调度](https://github.com/lairk0311/CoalChem-Lean/blob/v3.2/results/README.md) |

@@ -140,7 +140,37 @@ def run_song_reproduction(params: SongGameParams) -> None:
 
     sweep["fixation_prob_single_firm"] = [fixation_probability_upgrade(n, b, gap) for b in SONG_BETAS]
     sweep.to_csv(TABLES / "song_beta_sweep.csv", index=False, lineterminator="\n", float_format="%.8g")
-    print("[song] reproduction done: 3 figures, 3 tables")
+    # ---- Figure 7: paired enterprise strategy share x(t) and government support probability y(t).
+    # This is the closest analogue to the requested two-series evolutionary trajectory.
+    # The blue series is a single government's support probability, not a second population share.
+    joint_frame = traj_frames[1]  # beta = 2.0, same 30 runs as Figure 1
+    fig, ax = plt.subplots(figsize=(9.2, 5.0))
+    for _, sim_frame in joint_frame.groupby("sim"):
+        ax.plot(sim_frame["step"], sim_frame["x"], color="crimson",
+                alpha=0.12, linewidth=0.65, zorder=1)
+        ax.plot(sim_frame["step"], sim_frame["support_prob"], color="navy",
+                alpha=0.12, linewidth=0.65, linestyle="--", zorder=1)
+    joint_mean = joint_frame.groupby("step").agg(
+        enterprise=("x", "mean"), government=("support_prob", "mean")
+    )
+    ax.plot(joint_mean.index, joint_mean["enterprise"], color="crimson",
+            linewidth=2.4, label="企业：提升竞争力策略比例 x(t)", zorder=3)
+    ax.plot(joint_mean.index, joint_mean["government"], color="navy",
+            linewidth=2.4, linestyle="--", label="政府：支持策略概率 y(t)", zorder=3)
+    ax.set_xlabel("演化步数")
+    ax.set_ylabel("策略比例 / 支持概率")
+    ax.set_title(f"企业—政府策略互动的随机演化轨迹（N={n}，β=2，{N_SIMS}次重复）")
+    ax.set_xlim(0, STEPS)
+    ax.set_ylim(0.0, 1.0)
+    ax.grid(True, alpha=0.24)
+    ax.legend(loc="best", frameon=True)
+    fig.tight_layout()
+    fig.savefig(FIGURES / "fig07_song_enterprise_government_paths.png", dpi=200)
+    plt.close(fig)
+    joint_frame.to_csv(TABLES / "song_enterprise_government_trajectories.csv",
+                       index=False, lineterminator="\\n", float_format="%.6g")
+
+    print("[song] reproduction done: 4 figures, 3 tables")
 
 
 def run_policy_evolution(params: ModelParams) -> None:

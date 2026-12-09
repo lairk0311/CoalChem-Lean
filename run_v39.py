@@ -278,65 +278,6 @@ def run_policy_evolution(params: ModelParams) -> None:
 
 
 
-def run_bellman_moran_experiment(params: ModelParams) -> None:
-    """Dynamic policy choice nested around Moran strategy evolution.
-
-    The government chooses S0/S1/S2/S12 once per model year by finite-horizon
-    Bellman recursion. Firms then make 100 Moran-Fermi revisions under that
-    year's regime. The Bellman state is (signed-firm count, previous regime).
-    """
-    policies = build_policies(params)
-    config = BellmanMoranConfig(
-        horizon_years=15, moran_steps_per_year=100, discount_rate=0.06,
-        beta_per_yuan=params.fermi_selection_intensity_per_yuan,
-        switch_cost_yuan=250_000.0, fiscal_penalty_per_yuan=0.0,
-        initial_policy="S0", replicates=N_SIMS, seed=SEED + 1,
-    )
-    solution = solve_bellman_moran(params, policies, config)
-    trajectories = simulate_bellman_moran(params, policies, solution)
-    policy_map = bellman_policy_map(solution)
-    trajectories.to_csv(TABLES / "bellman_moran_trajectories.csv", index=False,
-                        lineterminator="\n", float_format="%.8g")
-    policy_map.to_csv(TABLES / "bellman_policy_map.csv", index=False,
-                      lineterminator="\n", float_format="%.8g")
-
-    summary = trajectories.groupby("year").agg(
-        x_start_mean=("x_start", "mean"), x_end_mean=("x_end", "mean"),
-        x_end_sd=("x_end", "std"),
-        welfare_mean=("expected_annual_welfare_yuan", "mean"),
-        spend_mean=("expected_annual_gross_spend_yuan", "mean"),
-    ).reset_index()
-    summary.to_csv(TABLES / "bellman_moran_summary.csv", index=False,
-                   lineterminator="\n", float_format="%.8g")
-
-    # Figure 8: the endogenous policy choice and the induced enterprise path.
-    fig, axes = plt.subplots(1, 2, figsize=(11.6, 4.5))
-    x_se = summary["x_end_sd"].fillna(0) / np.sqrt(N_SIMS)
-    axes[0].plot(summary["year"], summary["x_end_mean"], color="crimson",
-                 marker="o", linewidth=2.0, label="Mean enterprise M share")
-    axes[0].fill_between(summary["year"],
-                         np.clip(summary["x_end_mean"] - 1.96 * x_se, 0, 1),
-                         np.clip(summary["x_end_mean"] + 1.96 * x_se, 0, 1),
-                         color="crimson", alpha=0.15, label="95% Monte Carlo interval")
-    axes[0].set(xlabel="Model year", ylabel="Enterprise M-strategy share",
-                title="Moran evolution under Bellman-selected policy", ylim=(0, 1))
-    axes[0].grid(True, alpha=0.25)
-    policy_share = pd.crosstab(trajectories["year"], trajectories["policy"], normalize="index")
-    for action in policies:
-        if action in policy_share:
-            axes[1].plot(policy_share.index, policy_share[action], marker="o",
-                         linewidth=1.8, label=action)
-    axes[1].set(xlabel="Model year", ylabel="Share of simulations",
-                title="Government's Bellman policy choice", ylim=(0, 1))
-    axes[1].grid(True, alpha=0.25)
-    axes[1].legend(title="Policy regime")
-    fig.suptitle("Nested dynamic game: Bellman policy choice + Moran enterprise evolution")
-    fig.tight_layout()
-    fig.savefig(FIGURES / "fig08_bellman_moran_policy.png", dpi=180)
-    plt.close(fig)
-    print("[bellman-moran] nested dynamic policy experiment done: 1 figure, 3 tables")
-
-
 def run_two_population_game_experiment() -> None:
     """Reproduce the two-population paper figure and its Moran/Bellman extension."""
     game = TwoPopulationGameParams()

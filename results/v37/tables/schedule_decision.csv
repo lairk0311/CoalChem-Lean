@@ -1,0 +1,5 @@
+schedule,selected_design,validation_actual_diesel_t,validation_expected_annual_spend_yuan,validation_expected_welfare_npv_yuan
+table_targets,S0,3977.244466,0,73417722.06
+hami_late,adaptive,4230.96546,867066.9458,73245988.02
+no_rongsheng,S0,3865.498289,0,71709132.64
+no_yili_blending,S0,3948.562363,0,72685749.17

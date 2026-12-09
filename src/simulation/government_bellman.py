@@ -138,6 +138,7 @@ class GovernmentBellman:
             prices["event_margin"][:, year_index],
             panel.called[:, year_index], panel.uniforms[:, year_index, :], action,
             expected_event_margin=prices["expected_event_margin"][:, year_index],
+            opening_margins=prices.get("opening_margins"),
         )
 
     def _accounts(self, result, previous, action):

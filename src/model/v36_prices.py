@@ -75,23 +75,25 @@ def _forecast_map(first_weekday, year_days, process):
     return np.array(transitions), np.array(offsets)
 
 
-def _annual_expectations(start, year, process, margin_basis):
+def _annual_expectations(start, year, process, margin_basis, opening_dates=()):
     first = date(year, 1, 1)
     days = (date(year + 1, 1, 1) - first).days
     matrix, correction = _forecast_map(first.weekday(), days, process)
     event_index = (date(year, 7, 1) - first).days
-    result = np.empty((len(start), 2))
+    result = np.empty((len(start), 2 + len(opening_dates)))
     # Limit peak memory when a large parameter study requests thousands of paths.
     for left in range(0, len(start), 256):
         sl = slice(left, left + 256)
         levels = np.exp(np.einsum("ijk,pk->pij", matrix, start[sl]) + correction)
         margin = unit_contribution(levels[:, :, 0], levels[:, :, 1], margin_basis)
         result[sl, 0], result[sl, 1] = margin.mean(axis=1), margin[:, event_index]
+        for j, opening in enumerate(opening_dates, start=2):
+            result[sl, j] = margin[:, (opening - first).days:].mean(axis=1)
     return result
 
 
 def simulate_prices(years, n_paths, seed, process="anchored", *, keep_daily=False, trace_path=None,
-                    margin_basis=BASE_MARGIN):
+                    margin_basis=BASE_MARGIN, opening_dates=()):
     """Generate policy-independent price paths and annual accounts.
 
     The origin is the last matched historical Friday. All dates thereafter,
@@ -131,20 +133,27 @@ def simulate_prices(years, n_paths, seed, process="anchored", *, keep_daily=Fals
     keys = ("expected_margin", "expected_event_margin", "realized_margin", "event_margin",
             "oil_mean", "coal_mean", "oil_open", "coal_open", "negative_margin_days")
     out = {k: np.empty((n_paths, len(years))) for k in keys}
+    opening_dates = sorted(set(opening_dates))
+    if opening_dates:
+        out["opening_margins"] = {}
     daily_dates, daily_values, traced = [], [], []
     day = previous_day + timedelta(days=1)
     while day < date(years[0], 1, 1):
         advance(day)
         day += timedelta(days=1)
     for col, year in enumerate(years):
-        forecast = _annual_expectations(np.column_stack((friday, current)), year, process, margin_basis)
+        openings = [d for d in opening_dates if d.year == year]
+        forecast = _annual_expectations(np.column_stack((friday, current)), year, process, margin_basis, openings)
         out["expected_margin"][:, col] = forecast[:, 0]
         out["expected_event_margin"][:, col] = forecast[:, 1]
         out["oil_open"][:, col], out["coal_open"][:, col] = np.exp(current).T
         cum_prices, cum_margin = np.zeros((n_paths, 2)), np.zeros(n_paths)
         negative_days = np.zeros(n_paths)
+        before_opening = {}
         n_days = (date(year + 1, 1, 1) - day).days
         while day.year == year:
+            if day in openings:
+                before_opening[day] = cum_margin.copy()
             advance(day)
             daily = np.exp(current)
             margin = unit_contribution(daily[:, 0], daily[:, 1], margin_basis)
@@ -162,6 +171,11 @@ def simulate_prices(years, n_paths, seed, process="anchored", *, keep_daily=Fals
             day += timedelta(days=1)
         out["oil_mean"][:, col], out["coal_mean"][:, col] = (cum_prices / n_days).T
         out["realized_margin"][:, col] = cum_margin / n_days
+        for j, opening in enumerate(openings, start=2):
+            remaining = (day - opening).days
+            out["opening_margins"][opening.isoformat()] = (
+                forecast[:, j], (cum_margin - before_opening[opening]) / remaining,
+            )
         out["negative_margin_days"][:, col] = negative_days
     if keep_daily or trace_path is not None:
         out["daily_dates"] = np.array(daily_dates, dtype="datetime64[D]")

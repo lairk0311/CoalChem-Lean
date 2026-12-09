@@ -102,6 +102,25 @@ class _Fleet:
         self.retire_year = projects.first_unavailable_year.to_numpy(int)
         self.start_year = projects.commission_year.to_numpy(int)
         self.is_pipeline = projects.pipeline.to_numpy(bool)
+        self.openings = {}
+        self.calendars = {}
+        self.review_slots = self.i
+        self.review_period = len(self.i)
+        if "target_date" in projects:
+            from .projects_v37 import opening_calendar
+            for i, value in enumerate(projects.target_date):
+                if pd.notna(value):
+                    stamp = pd.Timestamp(value)
+                    if stamp.year != self.start_year[i]:
+                        raise ValueError("Target date must fall in the commissioning year.")
+                    if (stamp.month, stamp.day) != (1, 1):
+                        self.openings.setdefault(stamp.year, []).append((i, stamp.date().isoformat()))
+            self.calendars = {year: opening_calendar(projects, year) for year in set(self.start_year)}
+            self.review_slots = projects.review_slot.to_numpy(int)
+            self.review_period = int(projects.review_period.iloc[0])
+            if (len(np.unique(self.review_slots)) != len(self.i)
+                    or np.any((self.review_slots < 0) | (self.review_slots >= self.review_period))):
+                raise ValueError("Use distinct positions in the common review rotation.")
         if np.any(self.retire_year <= self.start_year):
             raise ValueError("Retirement must follow commissioning.")
 
@@ -144,7 +163,7 @@ class _Fleet:
         gap[gap < 8 * np.finfo(float).eps * cfg.demand_t] = 0.
         return market, market_gain, extra, unit, activation, gap
 
-    def offer_values(self, book, rivals, rates):
+    def offer_values(self, book, rivals, rates, coverage=1.):
         """Each focal plant considers signing while holding rivals' declarations fixed."""
         _, _, extra, unit, activation, gap = book
         proposed = extra * rivals
@@ -152,9 +171,9 @@ class _Fleet:
         fraction = np.divide(gap[:, None], total, out=np.zeros_like(total), where=total > 0)
         order = extra * np.minimum(fraction, 1.)
         a, s = rates
-        gain = (a * extra / self.cfg.window_days
+        gain = (coverage * a * extra / self.cfg.window_days
                 + self.cfg.call_probability * (order * (unit + s) - (order > 0) * activation)) / self.K
-        return gain - self.cfg.maintenance_cost
+        return gain - coverage * self.cfg.maintenance_cost
 
 
 def _best_load(score, previous):
@@ -274,7 +293,7 @@ _RESULT_FLOWS = (
     "certificate_tpd", "ordinary_cash_yuan", "market_cash_yuan", "contract_cash_yuan",
     "capacity_payment_yuan", "delivery_payment_yuan", "readiness_cost_yuan",
     "adjustment_cost_yuan", "fixed_cost_yuan", "liquidation_cash_yuan",
-    "value_over_exit", "gain_M_minus_N",
+    "value_over_exit", "gain_M_minus_N", "operating_fraction",
 )
 
 
@@ -318,7 +337,7 @@ class _AnnualIndustry:
         return FleetState(alive, signed, np.where(alive, 2, 0), self.first_year)
 
     def step(self, state, year, expected_margin, realized_margin, event_margin, called,
-             uniforms, policy=0, *, expected_event_margin=None):
+             uniforms, policy=0, *, expected_event_margin=None, opening_margins=None):
         """Advance a given state without mutating it.
 
         Prices and calls are [path], uniforms are [path,plant]. A policy index
@@ -345,21 +364,33 @@ class _AnnualIndustry:
         if (choice.shape not in ((), ep.shape) or choice.dtype.kind not in "iu"
                 or np.any(choice < 0) or np.any(choice >= len(self.rates))):
             raise ValueError("Supply one valid integer menu index per path, or a scalar index.")
+        op_ep, op_rp = ep[:, None], rp[:, None]
+        if year in self.fleet.openings:
+            op_ep = np.broadcast_to(op_ep, draws.shape).copy()
+            op_rp = np.broadcast_to(op_rp, draws.shape).copy()
+            for i, start in self.fleet.openings[year]:
+                if opening_margins is None or start not in opening_margins:
+                    raise ValueError(f"Missing post-opening price interval for {start}.")
+                forecast, settled = map(np.asarray, opening_margins[start])
+                if any(v.shape != ep.shape or not np.isfinite(v).all() for v in (forecast, settled)):
+                    raise ValueError("Opening-period margins must match the annual price paths.")
+                op_ep[:, i], op_rp[:, i] = forecast, settled
         if choice.ndim == 0:
-            return self._step_one(state, year, ep, rp, ev, ee, call, draws, int(choice))
+            return self._step_one(state, year, ep, op_ep, op_rp, ev, ee, call, draws, int(choice))
         result = _new_results(draws.shape)
         load_index = np.empty_like(state.load_index)
         for index in np.unique(choice):
             rows = choice == index
             onward, settled = self._step_one(
-                state.take(rows), year, ep[rows], rp[rows], ev[rows], ee[rows], call[rows], draws[rows], index
+                state.take(rows), year, ep[rows], op_ep[rows], op_rp[rows], ev[rows], ee[rows],
+                call[rows], draws[rows], index
             )
             for key, outcome in settled.items():
                 result[key][rows] = outcome
             load_index[rows] = onward.load_index
         return FleetState(result["alive"], result["signed"], load_index, year + 1), result
 
-    def _step_one(self, previous, year, ep, rp, ev, ee, calls, uniforms, policy):
+    def _step_one(self, previous, year, ep, op_ep, op_rp, ev, ee, calls, uniforms, policy):
         f = self.fleet
         cfg = f.cfg
         rates = self.rates[policy]
@@ -372,6 +403,8 @@ class _AnnualIndustry:
         retired = alive & (year >= f.retire_year)
         alive &= ~retired
         entering = np.broadcast_to(f.start_year == year, alive.shape)
+        coverage, by_call = f.calendars.get(year, (np.ones(n), np.ones(n, dtype=bool)))
+        coverage = np.where(year < f.start_year, 0., coverage)
         alive |= entering
         signed &= alive
         r = np.clip(f.retire_year - year, 0, self.horizon)
@@ -379,7 +412,7 @@ class _AnnualIndustry:
         lidx = np.arange(4)[None, :, None]
         prev = f.levels[prev_idx, f.i]
         move = _switch(prev[:, None, :], f.levels, cfg)
-        current = f.ordinary(ep[:, None, None], f.levels) - f.fees - move
+        current = coverage * (f.ordinary(op_ep[:, None, :], f.levels) - f.fees) - move
         before = ordinary_tail[r, state, lidx, f.i]
         idx = _best_load(current + before, prev_idx)
         load = f.levels[idx, f.i]
@@ -389,15 +422,15 @@ class _AnnualIndustry:
         exited = np.zeros_like(alive)
         value_over_exit = np.full(alive.shape, np.nan)
         gain_M_minus_N = np.full(alive.shape, np.nan)
-        book = f.book(ee, load, alive)
+        book = f.book(ee, load, alive & by_call)
         signed &= book[2] > 0
         # Previous declarations stand until revised. Remove an exiting plant's
         # ordinary and reserve quotes before the next project's decision.
-        order = np.roll(f.i, -(int(year) - 2027) % n)
+        order = np.argsort((f.review_slots - (int(year) - 2027)) % f.review_period)
         for i in order:
             if not alive[:, i].any():
                 continue
-            gain = f.offer_values(book, signed, rates)[:, i]
+            gain = f.offer_values(book, signed, rates, coverage)[:, i]
             eligible = book[2][:, i] > 0
             vn = ordinary_value[:, i] + cfg.call_probability * book[1][:, i] / f.K[i]
             vm = np.where(eligible, vn + gain, -np.inf)
@@ -411,12 +444,12 @@ class _AnnualIndustry:
             signed[:, i] = (alive[:, i] & eligible & (vm >= cfg.salvage)
                             & ((vn < cfg.salvage) | (uniforms[:, i] < p_m)))
             if closing.any():
-                changed = f.book(ee[closing], load[closing], alive[closing])
+                changed = f.book(ee[closing], load[closing], alive[closing] & by_call)
                 for field, new in zip(book, changed):
                     field[closing] = new
                 signed &= book[2] > 0
         certified = signed * book[2] / cfg.window_days
-        actual_available = alive.copy()
+        actual_available = alive & by_call
         if cfg.outage_index is not None:
             actual_available[:, cfg.outage_index] = False
         realized_book = (book if cfg.outage_index is None and np.array_equal(ev, ee)
@@ -427,9 +460,9 @@ class _AnnualIndustry:
         contract = _allocate(firm_offer, gap[:, None])
         occurred = calls[:, None]
         live_load = load * alive
-        fixed = f.fees[idx, f.i] * f.K * alive
+        fixed = f.fees[idx, f.i] * f.K * alive * coverage
         move_cost = unit_cost * f.K * alive
-        ordinary_cash = f.ordinary(rp[:, None], live_load) * f.K - fixed - move_cost
+        ordinary_cash = f.ordinary(op_rp, live_load) * f.K * coverage - fixed - move_cost
         result = {
             "alive": alive, "signed": signed, "closed": exited & ~entering, "commissioned": entering,
             "declined_entry": exited & entering, "retired": retired, "eligible": book[2] > 0,
@@ -437,11 +470,12 @@ class _AnnualIndustry:
             "potential_market_t": market, "potential_contract_t": contract, "certificate_tpd": certified,
             "ordinary_cash_yuan": ordinary_cash, "market_cash_yuan": market_gain * occurred,
             "contract_cash_yuan": (contract * unit - (contract > 0) * activation) * occurred,
-            "capacity_payment_yuan": capacity_rate * certified,
+            "capacity_payment_yuan": capacity_rate * certified * coverage,
             "delivery_payment_yuan": delivery_rate * contract * occurred,
-            "readiness_cost_yuan": cfg.maintenance_cost * f.K * signed, "adjustment_cost_yuan": move_cost,
+            "readiness_cost_yuan": cfg.maintenance_cost * f.K * signed * coverage, "adjustment_cost_yuan": move_cost,
             "fixed_cost_yuan": fixed, "liquidation_cash_yuan": cfg.salvage * f.K * (retired | exited),
             "value_over_exit": value_over_exit, "gain_M_minus_N": gain_M_minus_N,
+            "operating_fraction": np.broadcast_to(coverage, alive.shape),
         }
         return FleetState(alive, signed, np.where(alive, idx, 0), year + 1), result
 
@@ -453,7 +487,7 @@ def prepare_industry(projects, first_year, rate_menu, config=IndustryConfig(), *
 
 def simulate_industry(projects, years, expected_margin, realized_margin, event_margin, called,
                       uniforms, capacity_rate, delivery_rate, config=IndustryConfig(), *,
-                      expected_event_margin=None, margin_chain=None, initial_signed=None):
+                      expected_event_margin=None, margin_chain=None, initial_signed=None, opening_margins=None):
     """Process shared annual paths, returning project-level arrays [path,year,plant].
 
     expected_* are beginning-of-year conditional forecasts, realized_margin is
@@ -485,8 +519,9 @@ def simulate_industry(projects, years, expected_margin, realized_margin, event_m
     state = engine.initial_state(len(ep), initial_signed)
     result = _new_results((*ep.shape, n))
     for t, year in enumerate(years):
-        state, entries = engine._step_one(
-            state, year, ep[:, t], rp[:, t], ev[:, t], ee[:, t], calls[:, t], uniforms[:, t], 0
+        state, entries = engine.step(
+            state, year, ep[:, t], rp[:, t], ev[:, t], calls[:, t], uniforms[:, t], 0,
+            expected_event_margin=ee[:, t], opening_margins=opening_margins,
         )
         for k, v in entries.items():
             result[k][:,t] = v

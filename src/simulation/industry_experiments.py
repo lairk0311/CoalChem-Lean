@@ -31,11 +31,11 @@ class Panel:
 
 
 def draw_panel(years, n_paths, seed, n_projects, call_probability, process="anchored", *,
-               margin_basis=BASE_MARGIN):
+               margin_basis=BASE_MARGIN, opening_dates=()):
     """Keep commodity, call and firm revision shocks mutually separate and paired by index."""
     streams = np.random.SeedSequence(seed).spawn(3)
     prices = simulate_prices(years, n_paths, int(streams[0].generate_state(1)[0]),
-                             process=process, margin_basis=margin_basis)
+                             process=process, margin_basis=margin_basis, opening_dates=opening_dates)
     called = np.random.default_rng(streams[1]).random((n_paths, len(years))) < call_probability
     uniforms = np.random.default_rng(streams[2]).random((n_paths, len(years), n_projects))
     return Panel(np.asarray(years), prices, called, uniforms, process, margin_basis)
@@ -47,6 +47,7 @@ def run_panel(panel, projects, rates, config, *, initial_signed=None):
         projects, panel.years, price["expected_margin"], price["realized_margin"],
         price["event_margin"], panel.called, panel.uniforms, *rates, config=config,
         expected_event_margin=price["expected_event_margin"],
+        opening_margins=price.get("opening_margins"),
         margin_chain=margin_chain(process=panel.process, margin_basis=panel.margin_basis),
         initial_signed=initial_signed,
     )
@@ -127,7 +128,8 @@ def plant_arrays(projects, r, first_year):
         "first_productions": first_production, "first_productions_after_wait": first_production & (~entered),
         "retired": r["retired"], "idle_projects": alive & (r["load"] == 0),
         "capacity_mty": alive * capacity, "signed_capacity_mty": signed * capacity,
-        "production_mty": r["load"] * capacity * alive, "market_t": market, "contract_t": contract,
+        "production_mty": r["load"] * capacity * alive * r.get("operating_fraction", 1.),
+        "market_t": market, "contract_t": contract,
         "total_t": market + contract, "potential_total_t": r["potential_market_t"] + r["potential_contract_t"],
         "certificate_tpd": r["certificate_tpd"], "spend_yuan":
         r["capacity_payment_yuan"] + r["delivery_payment_yuan"],

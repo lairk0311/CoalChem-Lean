@@ -1,0 +1,16 @@
+schedule,reference,design,metric,mean,lo,hi,se,n_paths
+hami_late,table_targets,S0,actual_total_t,-37.76921172,-72.20596604,-3.332457399,17.5597066,2048
+hami_late,table_targets,S1,actual_total_t,-54.14049801,-95.34842722,-12.93256881,21.01240842,2048
+hami_late,table_targets,S2,actual_total_t,-43.73183531,-82.4515456,-5.012125017,19.74363629,2048
+hami_late,table_targets,S12,actual_total_t,-44.3152811,-81.10435589,-7.526206318,18.75918251,2048
+hami_late,table_targets,adaptive,actual_total_t,-16.29389009,-90.44969583,57.86191565,37.81291871,2048
+no_rongsheng,table_targets,S0,actual_total_t,-111.746177,-170.3394334,-53.15292051,29.87739153,2048
+no_rongsheng,table_targets,S1,actual_total_t,-39.05136166,-65.17399024,-12.92873308,13.32023597,2048
+no_rongsheng,table_targets,S2,actual_total_t,-46.91795465,-82.96131137,-10.87459794,18.37893208,2048
+no_rongsheng,table_targets,S12,actual_total_t,-46.77786422,-80.35756131,-13.19816713,17.12268303,2048
+no_rongsheng,table_targets,adaptive,actual_total_t,648.0859083,472.5962768,823.5755397,89.48422989,2048
+no_yili_blending,table_targets,S0,actual_total_t,-28.68210255,-55.22756006,-2.136645052,13.53584141,2048
+no_yili_blending,table_targets,S1,actual_total_t,-15.20608963,-31.39356354,0.981384285,8.254183593,2048
+no_yili_blending,table_targets,S2,actual_total_t,-28.68210255,-55.22756006,-2.136645052,13.53584141,2048
+no_yili_blending,table_targets,S12,actual_total_t,-4.300335512,-10.26306631,1.662395285,3.040466658,2048
+no_yili_blending,table_targets,adaptive,actual_total_t,21.72772264,-52.31360098,95.76904626,37.75454292,2048

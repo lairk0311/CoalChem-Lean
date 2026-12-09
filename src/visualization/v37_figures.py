@@ -196,8 +196,53 @@ def figure_welfare_budget(comparison, summary, dest):
     export(fig, dest, "fig04_welfare_budget", version="V3.7")
 
 
+def figure_commissioning(project_annual, schedule_effects, dest):
+    """Gross engineering opportunities, new assets' delivery and paired schedule risk."""
+    data = project_annual.query("design == 'adaptive'").copy()
+    fig = plt.figure(figsize=(8.3, 5.45), layout="constrained")
+    panels = fig.add_gridspec(2, 2, height_ratios=(1.25, .92))
+    stock = fig.add_subplot(panels[0, 0])
+    delivery = fig.add_subplot(panels[0, 1])
+    risk = fig.add_subplot(panels[1, :])
+    first = int(data.year.min())
+    initial = data[(data.year == first) & (data.status == "operating")].design_tpy.sum() / 10000
+    for field, label, style, marker, color in (
+        ("registered_by_year_end", "当年年底已投产", "-", "o", ADAPTIVE),
+        ("registered_by_july_call", "当年7月初已投产", "--", "s", COLORS["S1"]),
+    ):
+        values = (data.design_tpy * data[field] / 10000).groupby(data.year).sum().loc[:2031]
+        stock.step([first - 1, *values.index], [initial, *values], where="post", label=label,
+                   color=color, ls=style, marker=marker, ms=3.7, mfc="white")
+    stock.set(title="(a) 表列目标兑现时的累计公称产能", xlabel="年份", ylabel="万吨/年",
+              xticks=[2026, 2027, 2028, 2029, 2030, 2031], ylim=(700, 2390))
+    stock.legend(loc="lower right", fontsize=8.)
+
+    ids = ["yitai_yili", "hami", "yulin_direct", "ordos_upgrade", "rongsheng"]
+    labels = ["伊泰伊犁", "国能哈密", "国能榆林", "鄂尔多斯升级", "荣盛一期"]
+    totals = data.groupby("project_id")[["market_t", "contract_t"]].sum().loc[ids]
+    positions = np.arange(len(ids))
+    delivery.barh(positions, totals.market_t, height=.58, color="#788189", label="市场增供")
+    delivery.barh(positions, totals.contract_t, left=totals.market_t, height=.58,
+                  color=ADAPTIVE, label="合同增供")
+    delivery.set(title="(b) 五个新项目的全期实际交付", xlabel="柴油（吨/路径）",
+                 yticks=positions, yticklabels=labels, ylim=(len(ids)-.4, -.6))
+    delivery.legend(loc="lower right", fontsize=8.)
+
+    cases = ["hami_late", "no_rongsheng", "no_yili_blending"]
+    names = ["哈密延至2030年初", "荣盛期内未投产", "伊犁无调和核证"]
+    estimates = schedule_effects.query("design == 'adaptive'").set_index("schedule")
+    for pos, case in enumerate(cases):
+        interval_point(risk, pos, estimates.loc[case], "adaptive", 1.)
+    risk.axvline(0, color="#777777", ls=":", lw=.9)
+    risk.set(title="(c) 单项条件变化后，动态采购的全期实际交付差额",
+             xlabel="相对表列目标兑现（吨/路径，配对95%区间）",
+             yticks=range(len(cases)), yticklabels=names, ylim=(2.55, -.55))
+    risk.xaxis.set_major_locator(MaxNLocator(nbins=7))
+    export(fig, dest, "fig05_commissioning", version="V3.7")
+
+
 def plot_v37(tables_dir, figures_dir):
-    """Rebuild the four figures without rerunning the experiments."""
+    """Rebuild the paper figures without rerunning the experiments."""
     paper_style()
     folder = Path(tables_dir)
     annual = pd.read_csv(folder / "annual.csv")
@@ -207,3 +252,5 @@ def plot_v37(tables_dir, figures_dir):
     comparison = pd.read_csv(folder / "comparison.csv")
     figure_emergency_delivery(annual, comparison, figures_dir)
     figure_welfare_budget(comparison, pd.read_csv(folder / "summary.csv"), figures_dir)
+    figure_commissioning(pd.read_csv(folder / "project_annual.csv"),
+                         pd.read_csv(folder / "schedule_effects.csv"), figures_dir)

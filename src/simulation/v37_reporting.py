@@ -18,6 +18,10 @@ def _previous(actions):
 
 def _annual_metrics(panel, projects, result, actions, rates, industry, welfare):
     plant = plant_arrays(projects, result, panel.years[0])
+    coverage = result.get("operating_fraction", 1.)
+    plant["live_year_fraction"] = plant["alive_projects"] * coverage
+    plant["signed_year_fraction"] = plant["signed_projects"] * coverage
+    plant["capacity_year_mty"] = plant["capacity_mty"] * coverage
     previous = _previous(actions)
     terms = rates[actions]
     books = government_accounts(result, previous, actions, (terms[:, :, 0], terms[:, :, 1]),
@@ -63,13 +67,13 @@ def _lifetime(metrics, settings):
         "expected_total_t": metrics["expected_delivery_t"].sum(axis=1),
         "market_t": metrics["market_t"].sum(axis=1),
         "contract_t": metrics["contract_t"].sum(axis=1),
-        "capacity_mty_years": metrics["capacity_mty"].sum(axis=1),
+        "capacity_mty_years": metrics["capacity_year_mty"].sum(axis=1),
         "entries": metrics["entries"].sum(axis=1),
         "first_productions": metrics["first_productions"].sum(axis=1),
         "closed": metrics["closed"].sum(axis=1),
         "retired": metrics["retired"].sum(axis=1),
         "declined_entry": metrics["declined_entry"].sum(axis=1),
-        "signed_project_years": metrics["signed_projects"].sum(axis=1),
+        "signed_project_years": metrics["signed_year_fraction"].sum(axis=1),
         "switch_count": metrics["switched"].sum(axis=1),
         "annual_spend_yuan": metrics["spend_yuan"].mean(axis=1),
         "expected_annual_spend_yuan": metrics["expected_spend_yuan"].mean(axis=1),
@@ -132,14 +136,17 @@ def _project_rows(projects, arrays):
     baseline = arrays["S0"]
     for design, data in arrays.items():
         for i, asset in enumerate(projects.itertuples(index=False)):
-            alive = data["alive_projects"][:, :, i]
-            extra_years = alive.astype(int) - baseline["alive_projects"][:, :, i].astype(int)
+            live_years = data["live_year_fraction"][:, :, i]
+            extra_years = live_years - baseline["live_year_fraction"][:, :, i]
             extra_supply = data["total_t"][:, :, i] - baseline["total_t"][:, :, i]
             rows.append({
                 "design": design, "project_id": asset.project_id,
                 "nameplate_tpy": asset.design_capacity_tpy,
                 "candidate": bool(asset.pipeline),
-                "mean_alive_years": alive.sum(axis=1).mean(),
+                "actual_diesel_t": data["total_t"][:, :, i].sum(axis=1).mean(),
+                "market_t": data["market_t"][:, :, i].sum(axis=1).mean(),
+                "contract_t": data["contract_t"][:, :, i].sum(axis=1).mean(),
+                "mean_alive_years": live_years.sum(axis=1).mean(),
                 "extra_alive_years_vs_S0": extra_years.sum(axis=1).mean(),
                 "extra_diesel_t_vs_S0": extra_supply.sum(axis=1).mean(),
                 "entry_probability": data["entries"][:, :, i].any(axis=1).mean() if asset.pipeline else np.nan,
@@ -147,6 +154,33 @@ def _project_rows(projects, arrays):
                 "closed_probability": data["closed"][:, :, i].any(axis=1).mean(),
                 "retired_probability": data["retired"][:, :, i].any(axis=1).mean(),
             })
+    return rows
+
+
+def _project_calendar_rows(panel, projects, arrays):
+    from src.model.projects_v37 import opening_calendar
+
+    rows = []
+    for t, year in enumerate(panel.years):
+        share, by_call = opening_calendar(projects, year)
+        for design, data in arrays.items():
+            for i, asset in enumerate(projects.itertuples(index=False)):
+                rows.append({
+                    "year": year, "design": design, "project_id": asset.project_id,
+                    "project_name": asset.project_name, "status": asset.status,
+                    "target_date": asset.target_date,
+                    "design_tpy": asset.design_capacity_tpy, "diesel_share": asset.diesel_share,
+                    "diesel_share_basis": asset.diesel_share_basis,
+                    "registered_by_year_end": int(year >= asset.commission_year),
+                    "registered_by_july_call": int(by_call[i]),
+                    "calendar_fraction": share[i],
+                    **{key: data[key][:, t, i].mean() for key in (
+                        "entries", "declined_entry", "alive_projects", "first_productions",
+                        "eligible_projects", "signed_projects", "closed", "retired", "production_mty",
+                        "live_year_fraction", "signed_year_fraction", "capacity_year_mty",
+                        "certificate_tpd", "potential_total_t", "market_t", "contract_t", "total_t", "spend_yuan",
+                    )},
+                })
     return rows
 
 
@@ -173,8 +207,6 @@ def verify_v36_baselines(published, lifetime):
 
 def report_experiments(dest, panel, projects, designs, rates, industry, welfare, *, published_levels=None):
     """Write paired holdout summaries. A path, rather than a year, is the sampling unit."""
-    out = Path(dest)
-    out.mkdir(parents=True, exist_ok=True)
     annual, project_years = {}, {}
     for design in DESIGNS:
         result, actions = designs[design]
@@ -213,7 +245,12 @@ def report_experiments(dest, panel, projects, designs, rates, industry, welfare,
         "choices": choices, "switches": switches, "projects": _project_rows(projects, project_years),
         "trace": trace,
     }
+    if "target_date" in projects:
+        datasets["project_annual"] = _project_calendar_rows(panel, projects, project_years)
     tables = {name: pd.DataFrame(rows) for name, rows in datasets.items()}
-    for name, frame in tables.items():
-        frame.to_csv(out / f"{name}.csv", index=False, float_format="%.10g", lineterminator="\n")
+    if dest is not None:
+        out = Path(dest)
+        out.mkdir(parents=True, exist_ok=True)
+        for name, frame in tables.items():
+            frame.to_csv(out / f"{name}.csv", index=False, float_format="%.10g", lineterminator="\n")
     return tables

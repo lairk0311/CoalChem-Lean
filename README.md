@@ -19,6 +19,12 @@ V3.9 恢复被 V3.8 偏离的演化博弈框架：有限数量企业按 **Moran 
 
 ---
 
+## Bellman 嵌入 Moran 的动态扩展
+
+V3.9 不再让 Bellman 取代企业演化：企业在每个制度下继续按 Moran–Fermi 规则更新 M/N 策略；政府每年观察企业签约数量和上一年制度，通过有限期 Bellman 递推选择 S0/S1/S2/S12。Bellman 的转移核就是企业在该制度下经过若干次 Moran 更新后的状态转移矩阵。默认规划期 15 年、每年 100 次 Moran 更新、6% 贴现率，均为显式数值设定。[递推方程与边界](theory/v39_moran_evolution.md#5-把-bellman-嵌入-moran-演化而不是替换它) · [实现](src/simulation/v39_bellman_moran.py)
+
+运行 `python run_v39.py` 会额外生成 Bellman–Moran 的年度政策选择、企业策略比例和价值函数结果：`results/v39/tables/bellman_moran_trajectories.csv`、`bellman_policy_map.csv`、`bellman_moran_summary.csv` 和 `figures/fig08_bellman_moran_policy.png`。
+
 ## V3.8 存档 · 哪些煤制油项目能经营下去，危机时能交付多少成品油？
 
 以下为 V3.8 的工程与交付结果，其中逐日结算、价格过程与项目日历保留为 V3.9 后续接入的收益证据基础；企业 Bellman 退出与政府 Bellman 选约降为理性决策对照，不再是论文理论主线。

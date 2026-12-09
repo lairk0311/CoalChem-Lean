@@ -1,0 +1,4 @@
+environment,chosen_policy,net_welfare_yuan_per_year,expected_fiscal_outlay_yuan_per_year,crisis_year_fiscal_outlay_yuan,stationary_mean_capacity_share,expected_incremental_t_per_year
+freq_main,S0,1.6972368e+08,0,0,0.9841993,43447.357
+freq_hist,S0,87101947,0,0,0.55497034,22451.039
+freq_v311,S0,16653662,0,,0.22732472,4666.6166

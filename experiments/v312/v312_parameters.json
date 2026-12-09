@@ -1,0 +1,88 @@
+{
+  "basket": {
+    "weights": {
+      "diesel": 0.68,
+      "naphtha": 0.23,
+      "lpg": 0.09
+    },
+    "lpg_discount": 0.87,
+    "naphtha_ratio_median": 1.0798606546601814,
+    "ratio_common_window": [
+      "2022-05-05",
+      "2026-11-11"
+    ],
+    "diesel_window": [
+      "2014-04-23",
+      "2026-11-11"
+    ],
+    "diesel_mean_full": 6267.624197689345,
+    "basket_mean_full": 6332.413707529044,
+    "basket_mean_recent3y": 7115.1920109439125,
+    "basket_p10": 4671.99700411989,
+    "basket_p50": 6431.03568189168,
+    "basket_p90": 7764.783190000001,
+    "reconstructed_share": 0.6386392811296534,
+    "n_obs": 3116
+  },
+  "tax": {
+    "baseline_effective": 1320.0,
+    "statutory_reference": 1320.0,
+    "slate_weights": {
+      "diesel": 0.68,
+      "naphtha": 0.23,
+      "lpg": 0.09
+    },
+    "statutory_slate_weighted": 1444.0,
+    "naphtha_to_chem_alpha": 0.25,
+    "subtax_yuan_per_t": {
+      "diesel": 1411.0,
+      "gasoline": 2110.0,
+      "naphtha": 2105.0,
+      "lpg": 0.0
+    }
+  },
+  "shock_scale": {
+    "q_import_t_per_year": 553000000.0,
+    "refine_yield": 0.56,
+    "phi_buffer": 0.56,
+    "small_theta_grid": [
+      0.05,
+      0.1
+    ],
+    "large_theta": 0.3,
+    "small_window_days": 30,
+    "large_window_days": 90,
+    "national_gap_large_90d_wan_tonnes": 1007.9447671232878,
+    "national_gap_small_30d_5pct_wan_tonnes": 55.9969315068493,
+    "national_gap_small_30d_10pct_wan_tonnes": 111.9938630136986,
+    "v38_anchor_90d_wan_tonnes": 1006.48
+  },
+  "shock_environments": {
+    "freq_main": {
+      "p_none": 0.0,
+      "p_small": 0.8,
+      "p_large": 0.2,
+      "label": "主设定：年年调用（80%小/20%大）"
+    },
+    "freq_hist": {
+      "p_none": 0.5,
+      "p_small": 0.33,
+      "p_large": 0.17,
+      "label": "历史校准：18年3次危机+局部紧张"
+    },
+    "freq_v311": {
+      "p_none": 0.88,
+      "p_small": 0.12,
+      "p_large": 0.0,
+      "label": "V3.11对照：12%年调用"
+    }
+  },
+  "small_demand_gap": 39997.6,
+  "main_beta": 1e-06,
+  "self_sufficiency_thresholds": {
+    "freq_main": 2410.9604203318117,
+    "freq_hist": 2189.50713313458,
+    "freq_v311": 786.9696475521118
+  },
+  "notes": "small_demand_gap keeps the V3.11 crowding ratio (0.692 x fleet); posted contract rates (tau0=15000, s0=2000) unchanged from V3.11."
+}

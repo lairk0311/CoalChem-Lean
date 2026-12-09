@@ -285,9 +285,9 @@ def run_bellman_moran_experiment(params: ModelParams) -> None:
     trajectories = simulate_bellman_moran(params, policies, solution)
     policy_map = bellman_policy_map(solution)
     trajectories.to_csv(TABLES / "bellman_moran_trajectories.csv", index=False,
-                        lineterminator="\\n", float_format="%.8g")
+                        lineterminator="\n", float_format="%.8g")
     policy_map.to_csv(TABLES / "bellman_policy_map.csv", index=False,
-                      lineterminator="\\n", float_format="%.8g")
+                      lineterminator="\n", float_format="%.8g")
 
     summary = trajectories.groupby("year").agg(
         x_start_mean=("x_start", "mean"), x_end_mean=("x_end", "mean"),
@@ -296,7 +296,7 @@ def run_bellman_moran_experiment(params: ModelParams) -> None:
         spend_mean=("expected_annual_gross_spend_yuan", "mean"),
     ).reset_index()
     summary.to_csv(TABLES / "bellman_moran_summary.csv", index=False,
-                   lineterminator="\\n", float_format="%.8g")
+                   lineterminator="\n", float_format="%.8g")
 
     # Figure 8: the endogenous policy choice and the induced enterprise path.
     fig, axes = plt.subplots(1, 2, figsize=(11.6, 4.5))

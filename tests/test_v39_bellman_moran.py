@@ -75,3 +75,9 @@ def test_bellman_policy_map_covers_all_states_and_previous_regimes():
     assert len(mapping) == expected_rows
     assert set(mapping["chosen_policy"]).issubset(set(policies))
     assert set(mapping["previous_policy"]).issubset(set(policies))
+
+
+def test_v39_driver_is_syntactically_valid():
+    from pathlib import Path
+    driver = Path(__file__).resolve().parents[1] / "run_v39.py"
+    compile(driver.read_text(encoding="utf-8"), str(driver), "exec")

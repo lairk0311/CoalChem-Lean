@@ -351,7 +351,7 @@ def run_two_population_game_experiment() -> None:
         game, x0=0.5, y0=0.5, horizon=10.0, points=1001
     )
     deterministic.to_csv(TABLES / "two_population_replicator.csv", index=False,
-                         lineterminator="\\n", float_format="%.10g")
+                         lineterminator="\n", float_format="%.10g")
     fig, ax = plt.subplots(figsize=(9.2, 5.0))
     ax.plot(deterministic["time"], deterministic["x"], color="crimson",
             linewidth=2.4, label="企业：进口石油策略比例 x(t)")
@@ -389,7 +389,7 @@ def run_two_population_game_experiment() -> None:
     plt.close(fig)
     pd.concat(phase_rows, ignore_index=True).to_csv(
         TABLES / "two_population_phase_paths.csv", index=False,
-        lineterminator="\\n", float_format="%.8g"
+        lineterminator="\n", float_format="%.8g"
     )
 
     # Figure 11: Bellman continuation-value payoffs in normal/disruption states.
@@ -406,7 +406,7 @@ def run_two_population_game_experiment() -> None:
                 })
     pd.DataFrame(bellman_rows).to_csv(
         TABLES / "two_population_bellman_payoffs.csv", index=False,
-        lineterminator="\\n", float_format="%.10g"
+        lineterminator="\n", float_format="%.10g"
     )
     bellman_paths = []
     fig, axes = plt.subplots(1, 2, figsize=(11.0, 4.6), sharex=True, sharey=True)
@@ -431,7 +431,7 @@ def run_two_population_game_experiment() -> None:
     plt.close(fig)
     pd.concat(bellman_paths, ignore_index=True).to_csv(
         TABLES / "two_population_bellman_paths.csv", index=False,
-        lineterminator="\\n", float_format="%.10g"
+        lineterminator="\n", float_format="%.10g"
     )
 
     # Figure 12: finite-population Moran-Fermi paths for both populations.
@@ -446,7 +446,7 @@ def run_two_population_game_experiment() -> None:
         game, moran_config, risk, replicates=N_SIMS
     )
     stochastic.to_csv(TABLES / "two_population_moran_trajectories.csv", index=False,
-                       lineterminator="\\n", float_format="%.8g")
+                       lineterminator="\n", float_format="%.8g")
     mean = stochastic.groupby("step").agg(x=("x", "mean"), y=("y", "mean")).reset_index()
     fig, ax = plt.subplots(figsize=(9.2, 5.0))
     for _, sim_path in stochastic.groupby("sim"):

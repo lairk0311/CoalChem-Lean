@@ -1,0 +1,11 @@
+window_days,design,year,event,path_index,project_id,policy,prior_cash_yuan,prior_ordinary_cash_yuan,prior_payment_yuan,S0_prior_cash_yuan,alive,S0_alive,continuation_over_exit_per_tpy
+30,S0,2028,closest_retained_after_loss,91,yk_future,S0,-1092023459,-1092023459,0,-1092023459,True,True,16678.2868
+30,S1,2028,closest_retained_after_loss,91,yk_future,S1,-1092023459,-1092023459,0,-1092023459,True,True,16680.26569
+30,S2,2028,closest_retained_after_loss,91,yk_future,S2,-1092023459,-1092023459,0,-1092023459,True,True,16681.09478
+30,S12,2028,closest_retained_after_loss,91,yk_future,S12,-1092023459,-1092023459,0,-1092023459,True,True,16680.66517
+30,adaptive,2028,closest_retained_after_loss,210,yk_future,S0,-701596621.4,-701596621.4,0,-701596621.4,True,True,16678.2868
+90,S0,2028,closest_retained_after_loss,91,yk_future,S0,-1092023459,-1092023459,0,-1092023459,True,True,16678.2868
+90,S1,2028,closest_retained_after_loss,91,yk_future,S1,-1092023459,-1092023459,0,-1092023459,True,True,16678.49272
+90,S2,2028,closest_retained_after_loss,91,yk_future,S2,-1092023459,-1092023459,0,-1092023459,True,True,16681.0155
+90,S12,2028,closest_retained_after_loss,91,yk_future,S12,-1092023459,-1092023459,0,-1092023459,True,True,16679.67055
+90,adaptive,2028,closest_retained_after_loss,188,yk_future,S0,-23308807,-23308807,0,-23308807,True,True,16678.2868

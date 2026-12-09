@@ -1,4 +1,8 @@
-# V3.8 成品油保供路线图
+# V3.8 成品油保供实验
+
+[查看经济退出、动态选约与实际交付的论文图册](v38/economy/README.md)
+
+## 投产路线图与满产参照
 
 ![按投产时间累计的煤制油产能及90天成品油供给](v38/products/figures/fig01_product_calendar.svg)
 

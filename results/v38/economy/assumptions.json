@@ -1,0 +1,78 @@
+{
+  "years": [
+    2027,
+    2028,
+    2029,
+    2030,
+    2031,
+    2032,
+    2033,
+    2034,
+    2035,
+    2036,
+    2037,
+    2038,
+    2039,
+    2040,
+    2041
+  ],
+  "samples": {
+    "training": [
+      1024,
+      360031
+    ],
+    "calibration": [
+      1024,
+      360117
+    ],
+    "validation": [
+      2048,
+      360079
+    ]
+  },
+  "welfare": {
+    "discount": 0.9433962264150942,
+    "avoided_loss_per_t": 30000.0,
+    "emergency_resource_cost_per_t": 1500.0,
+    "finance_cost_share": 0.2,
+    "switch_cost": 250000.0,
+    "gross_budget_per_year": 8000000.0
+  },
+  "operations": {
+    "product_share": 1.0,
+    "reference_margin": 400.0,
+    "low_factor": 0.7,
+    "switch_cost": 75.0,
+    "restart_cost": 30.0,
+    "cold_restart_days": 12.0,
+    "market_extra_days": 4.0,
+    "event_switch_cost": 1.0,
+    "event_restart_cost": 1.5,
+    "active_fixed_cost": 120.0,
+    "idle_fixed_cost": 60.0,
+    "salvage": 20.0,
+    "discount": 0.9433962264150942,
+    "maintenance_cost": 2.0,
+    "call_probability": 0.12
+  },
+  "annual_gap_t": 40818399.99999996,
+  "window_days": [
+    30,
+    90
+  ],
+  "reserve_calendar": "baseline",
+  "multipliers": [
+    0.0,
+    2.0,
+    8.0,
+    32.0,
+    128.0,
+    512.0
+  ],
+  "regression_ridge": 0.01,
+  "exploration_seed": 381901,
+  "prices": "V3.6 anchored process, historical validation mean and path 0 reconciled.",
+  "common_outcomes": "Shared price and call paths. Physical volumes assume a call in each counterfactual year. Cash and subsequent losses settle only the actual annual Bernoulli draw.",
+  "dynamic": "Ridge fitted finite-horizon Bellman; candidate actions share a common explorer state and realized prices. Each next-action fit uses only information available at its decision. Four fixed and multiple feedback candidates are evaluated on independent calibration paths. The best affordable feedback is reported as adaptive (fallback S0); selected_overall additionally admits fixed commitments.",
+  "welfare_scope": "Planning-weighted value of all domestic product delivered against the gap, less real emergency costs on extra tonnes, readiness cost, financing friction and switching cost. Sectoral emergency-procurement objective; no separate valuation of the entire national economy."
+}

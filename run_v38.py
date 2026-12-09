@@ -1,4 +1,4 @@
-"""Reproduce the V3.8 finished-product calendar, or replay the earlier diesel contracts."""
+"""Run V3.8 finished-product policy experiments or replay the earlier diesel contract study."""
 from argparse import ArgumentParser
 from pathlib import Path
 import sys
@@ -24,8 +24,8 @@ def run_v38(output_dir=None, *, figures_only=False, tables_only=False, training_
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
     if "--legacy-diesel" not in args:
-        from run_v38_products import main as products_main
-        return products_main(args)
+        from run_v38_economy import main as economy_main
+        return economy_main(args)
 
     parser = ArgumentParser(description="Reproduce the earlier incremental-diesel contract experiment.")
     parser.add_argument("--legacy-diesel", action="store_true", help="Use the original diesel experiment.")

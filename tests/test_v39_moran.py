@@ -79,6 +79,20 @@ def test_moran_trajectories_stay_in_range_and_converge_to_theory():
     assert final_share == pytest.approx(theoretical, abs=0.15)
 
 
+def test_joint_enterprise_government_series_are_recorded():
+    params = SongGameParams(gov_revision_period=10, initial_support_prob=0.6)
+    frame = run_moran_trajectories(
+        params, beta=2.0, n_sims=3, steps=100, record_every=10, seed=23
+    )
+    assert {"sim", "step", "x", "support_prob"}.issubset(frame.columns)
+    assert frame["x"].between(0.0, 1.0).all()
+    assert frame["support_prob"].between(0.0, 1.0).all()
+    for _, path in frame.groupby("sim"):
+        assert path.iloc[0]["support_prob"] == pytest.approx(0.6)
+        # Government updates at the first review date, not at every firm step.
+        assert path.loc[path["step"] == 10, "support_prob"].iloc[0] != pytest.approx(0.6)
+
+
 def test_policy_stationary_and_metrics():
     params = ModelParams()
     policies = build_policies(params)

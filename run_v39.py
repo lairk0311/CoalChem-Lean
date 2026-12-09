@@ -166,6 +166,7 @@ def run_song_reproduction(params: SongGameParams) -> None:
     ax.legend(loc="best", frameon=True)
     fig.tight_layout()
     fig.savefig(FIGURES / "fig07_song_enterprise_government_paths.png", dpi=200)
+    fig.savefig(FIGURES / "fig07_song_enterprise_government_paths.svg", bbox_inches="tight")
     plt.close(fig)
     joint_frame.to_csv(TABLES / "song_enterprise_government_trajectories.csv",
                        index=False, lineterminator="\n", float_format="%.6g")

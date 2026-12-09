@@ -2,41 +2,46 @@
 
 Run `python run_v39.py` to regenerate the numerical tables and figures.
 
-## Song (2025), Chapter 6 reproduction
+## A. Song (2025), thesis Chapter 6 reproduction
 
 | Output | Description |
 |---|---|
-| `figures/fig01_song_trajectories.png` | Finite-population Moran trajectories for three selection intensities |
-| `figures/fig02_song_stationary.png` | Detailed-balance stationary distributions and the beta sweep |
+| `figures/fig01_song_trajectories.png` | Finite-population enterprise Moran trajectories for three selection intensities |
+| `figures/fig02_song_stationary.png` | Detailed-balance stationary distributions |
 | `figures/fig03_song_beta_sweep.png` | Stationary expected strategy share versus selection intensity |
-| `figures/fig07_song_enterprise_government_paths.png` | Paired enterprise strategy share x(t) and government support probability y(t), matching the requested two-series trajectory style |
-| `figures/fig07_song_enterprise_government_paths.svg` | Vector export of the paired two-series trajectory |
+| `figures/fig07_song_enterprise_government_paths.png` | Enterprise strategy share x(t) and the single government's support probability y(t) |
 | `tables/song_trajectories.csv` | Individual enterprise paths for beta = 0.5, 2, 5 |
 | `tables/song_enterprise_government_trajectories.csv` | Paired x(t), y(t) paths for beta = 2 |
 | `tables/song_stationary_distributions.csv` | Detailed-balance stationary distributions |
 | `tables/song_beta_sweep.csv` | Theory and Monte Carlo comparison across beta |
 
-## CoalChem emergency-retention evolutionary game
+In the Song reproduction, y(t) is the support probability of a single government decision-maker. It is not a second finite government population.
+
+## B. Primary CoalChem two-population game
 
 | Output | Description |
 |---|---|
-| `figures/fig04_policy_trajectories.png` | Moran trajectories under S0/S1/S2/S12 |
+| `figures/fig09_two_population_replicator.png` | Source-paper G1 deterministic time trajectory: enterprise x(t), government y(t) |
+| `figures/fig10_two_population_phase_portrait.png` | 81 initial conditions in the x-y phase plane |
+| `figures/fig11_two_population_bellman_replicator.png` | Bellman continuation-value payoffs under normal and disruption states |
+| `figures/fig12_two_population_moran_paths.png` | Two finite populations evolving under Moran-Fermi updates |
+| `tables/two_population_replicator.csv` | Deterministic G1 time series |
+| `tables/two_population_phase_paths.csv` | Full phase paths for the 9x9 initial-condition grid |
+| `tables/two_population_bellman_payoffs.csv` | Annualized Bellman values for the four strategy profiles in each risk state |
+| `tables/two_population_bellman_paths.csv` | Replicator paths using Bellman continuation-value payoff matrices |
+| `tables/two_population_moran_trajectories.csv` | Replicated finite-population enterprise and government trajectories |
+
+Here x is the enterprise share choosing imported oil, while y is the government share choosing support for CTL. The finite government population and its update interval are an explicit stochastic extension of the source two-population model.
+
+## C. Supplementary one-population emergency-retention model
+
+| Output | Description |
+|---|---|
+| `figures/fig04_policy_trajectories.png` | Enterprise Moran trajectories under S0/S1/S2/S12 |
 | `figures/fig05_policy_stationary.png` | Stationary distribution of signed projects under each regime |
 | `figures/fig06_policy_metrics.png` | Stationary policy outcome comparison |
 | `tables/policy_trajectories.csv` | Individual project-population trajectories |
 | `tables/policy_stationary.csv` | Policy-induced stationary distributions |
 | `tables/policy_beta_sweep.csv` | Selection-intensity sensitivity and policy metrics |
 
-The paired Song figure's blue series is the single government's probability of choosing support, not a second government population. The CoalChem main model keeps government as the Stackelberg regime chooser across S0/S1/S2/S12, while the finite enterprise population evolves through Moran-Fermi strategy revision.
-
-
-## Bellman–Moran nested dynamic extension
-
-| Output | Description |
-|---|---|
-| `figures/fig08_bellman_moran_policy.png` | Enterprise Moran strategy share and government Bellman regime choice over the 15-year horizon |
-| `tables/bellman_moran_trajectories.csv` | Replicated annual enterprise states, government actions, welfare and spending |
-| `tables/bellman_policy_map.csv` | Optimal government regime by year, current M count and previous regime |
-| `tables/bellman_moran_summary.csv` | Across-path annual strategy shares, welfare and spending |
-
-The Bellman recursion chooses the government's annual policy regime. The within-year transition remains the finite-population Moran–Fermi process. The current extension uses fixed baseline payoff parameters; it does not yet incorporate stochastic oil/coal price states into the Bellman state space.
+This is a separate policy-retention submodel; it is not a replacement for the two-population enterprise-government game.

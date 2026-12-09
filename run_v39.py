@@ -18,6 +18,7 @@ one-population policy extension.
 """
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
@@ -377,10 +378,10 @@ def run_two_population_game_experiment() -> None:
 
     # Figure 12: finite-population Moran-Fermi paths for both populations.
     moran_config = TwoPopulationMoranConfig(
-        enterprise_population=50, government_population=50, steps=10_000,
+        enterprise_population=50, government_population=50, steps=STEPS,
         beta_enterprise=2.0, beta_government=2.0,
         government_update_interval=5, risk_update_interval=100,
-        initial_x=0.5, initial_y=0.5, record_every=20,
+        initial_x=0.5, initial_y=0.5, record_every=max(1, STEPS // 500),
         use_bellman_payoffs=True, seed=SEED + 2,
     )
     stochastic = run_two_population_moran_replicates(
@@ -408,7 +409,16 @@ def run_two_population_game_experiment() -> None:
     plt.close(fig)
     print("[two-pop] two-population replicator + Bellman payoffs + Moran-Fermi done: 4 figures, 5 tables")
 
-def main() -> None:
+def main(argv=None) -> None:
+    global N_SIMS, STEPS
+    parser = argparse.ArgumentParser(description="Run V3.9 evolutionary-game experiments.")
+    parser.add_argument("--quick", action="store_true",
+                        help="Run a short smoke test with fewer Monte Carlo paths and steps.")
+    args = parser.parse_args(argv)
+    if args.quick:
+        N_SIMS = 3
+        STEPS = 1_000
+
     song_params = SongGameParams()
     (TABLES.parent / "song_parameters_used.json").write_text(
         json.dumps(song_params.as_dict(), ensure_ascii=False, indent=2), encoding="utf-8")

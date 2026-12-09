@@ -214,8 +214,8 @@ def bellman_replicator_rhs(t: float, state, params: TwoPopulationGameParams,
     """
     if risk_state not in (0, 1):
         raise ValueError("risk_state must be 0 (normal) or 1 (disruption).")
-    a = values.enterprise_annualized[:, :, risk_state]
-    b = values.government_annualized[:, :, risk_state]
+    a = values.enterprise_annualized[risk_state, :, :]
+    b = values.government_annualized[risk_state, :, :]
     return replicator_rhs(t, state, params, a, b)
 
 

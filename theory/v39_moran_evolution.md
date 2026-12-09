@@ -147,3 +147,54 @@ $$
 | `tests/test_v39_moran.py` | 8 项单元测试（行随机性、Bin(N,½)、两解法一致、固定概率单调、收益公式手算对拍、政策排序） |
 | `experiments/v39/song_parameters.json` | 6.4 节参数与假设存档 |
 | `results/v39/tables/`、`results/v39/figures/` | 全部数值结果 |
+
+
+## 5．把 Bellman 嵌入 Moran 演化，而不是替换它
+
+V3.9 的动态扩展将政府的年度制度选择写成有限状态 Bellman 问题，企业仍然通过 Moran–Fermi 过程随机调整 M/N 策略。两层的职责不同：
+
+- **企业层**：给定当年制度 \(j\in\{S0,S1,S2,S12\}\)，企业群体状态 \(i\in\{0,\ldots,N\}\) 按收益差 \(\Delta U(i/N,j)\) 形成 Moran 转移核 \(P_j\)；
+- **政府层**：年初观察当前企业策略数量 \(i\) 和上一年制度 \(j_{-1}\)，在四种制度中选择当年制度；
+- **年度内部**：政府当年不改制，企业连续进行 \(m\) 次 Moran 更新；年末形成下一年的企业群体状态。
+
+令 \(w_j(i)\) 为状态 \(i\) 和制度 \(j\) 下的年度社会净收益，\(g_j(i)\) 为年度毛财政支出。\(P_j\) 是由企业收益差与 Fermi 规则构成的一步 Moran 转移矩阵。年度内经过 \(m\) 次企业策略更新后，状态转移为
+
+\[
+P_j^{(m)}=P_j^m.
+\]
+
+年度平均收益与支出按年度内各步的状态分布计算：
+
+\[
+\bar w_j=\frac1m\sum_{r=0}^{m-1}P_j^r w_j,\qquad
+\bar g_j=\frac1m\sum_{r=0}^{m-1}P_j^r g_j.
+\]
+
+因此政府 Bellman 方程为
+
+\[
+V_t(i,j_{-1})=\max_{j\in\{S0,S1,S2,S12\}}
+\left\{
+\bar w_j(i)-c_{sw}\mathbf 1(j\ne j_{-1})
+-\lambda\bar g_j(i)
++\delta\sum_{i'}P_j^{(m)}(i,i')V_{t+1}(i',j)
+\right\},
+\]
+
+其中 \(\delta=(1+r)^{-1}\)，\(c_{sw}\) 为年度改制成本，\(\lambda\) 为可选财政支出惩罚系数。当前实现默认 \(\lambda=0\)，因为 \(w_j\) 已使用 welfare_components 中包含的财政筹资影子成本；如需额外预算约束，可通过正的 \(\lambda\) 进行拉格朗日惩罚，不能把财政转移本金再次当成社会资源成本重复扣除。终端条件为 \(V_{T+1}=0\)。
+
+这不是“企业求解 Bellman 后直接选择最优策略”。企业策略更新概率仍然是 Moran–Fermi 转移概率；Bellman 只决定政府在年度层面选择哪一种制度。政府改变制度后，企业的收益差、转移核和平稳分布随之改变，因而形成“政府动态制度选择—企业有限总体随机演化—下一期政府状态更新”的闭环。
+
+### 数值设定与边界
+
+首版使用 15 年规划期、每年 100 次企业 Moran 更新、6% 年贴现率、25 万元改制成本、企业选择强度 \(\beta=10^{-6}\) 元\(^{-1}\)。这些是当前数值实验的明确设定，不是已由企业微观数据估计的结构参数。年度收益暂沿用 ModelParams 与 welfare_components 的基准情景；本版尚未把 V3.6 油煤 VAR 价格状态映射进应急产品单位边际，因此不能将该 Bellman 结果解释为油煤价格随机冲击下的最优政策。
+
+代码与结果：
+
+- src/simulation/v39_bellman_moran.py：有限状态 Bellman 递推、年度 Moran 转移核和向前模拟；
+- run_v39.py：运行 Bellman–Moran 动态扩展；
+- results/v39/tables/bellman_moran_trajectories.csv：30 条路径的年度企业状态与政府制度选择；
+- results/v39/tables/bellman_policy_map.csv：每个年份、企业签约数量和上一期制度对应的最优制度；
+- results/v39/figures/fig08_bellman_moran_policy.png：企业策略比例与政府制度选择的动态结果。
+
+这一结构保留了 V3.7 的年度政府 Bellman 逻辑，又把企业层明确换回有限总体 Moran 演化。下一步接入价格风险时，应把价格状态加入 Bellman 状态空间，而不是把企业 Moran 状态从 Bellman 中删掉。

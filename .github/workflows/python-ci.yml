@@ -22,3 +22,5 @@ jobs:
         run: python -m pytest -q
       - name: Run experiments
         run: python run_all.py
+      - name: Smoke-test V3.9 evolutionary pipeline
+        run: python run_v39.py --quick

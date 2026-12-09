@@ -1,21 +1,13 @@
-# V3.8　霍尔木兹中断压力测试图册
+# V3.8 成品油保供路线图
 
-每个年份用当年实际可用的煤制油项目、负荷、柴油比例和响应时滞重新清算。2,048 条验证路径独立于政府训练和预算校准样本。结果按每次封锁计。企业按市场条件自发销售，以及按合同交付的合格柴油，都计入超出常规业务的增供。[情景及统计口径](../theory/v38_hormuz.md) · [实际项目日历](../theory/v37_project_calendar.md)
+![按投产时间累计的煤制油产能及90天成品油供给](v38/products/figures/fig01_product_calendar.svg)
 
-## 图 01　核证能力能兑现多少柴油
+年末规模反映该年 12 月 31 日已有多少装置投产。90 天供给从该年 7 月 1 日逐日计算，年底才完成的装置对本次窗口贡献为零。2034 年末基准规模达到 2,975 万吨/年，首次以这一规模完整经历 7 月窗口是在 2035 年。同期成品油缺口为 1,006.48 万吨，全部装置按名义规模均匀供油时可覆盖 72.88%。[高清 PNG](v38/products/figures/fig01_product_calendar.png) · [矢量图](v38/products/figures/fig01_product_calendar.svg)
 
-![窗口核证能力与两种渠道的实际增供](v38/figures/fig01_capacity_delivery.svg)
+- [逐项目投产时间表](v38/products/project_calendar.csv) 将在产、在建或已核准、储备分列。没有官方投产日的储备项目使用给定情景。
+- [逐年装置规模与全年折算](v38/products/annual_capacity.csv) 列出年初规模、年内新增、年末规模和按投产天数折算的全年供给。
+- [逐年 30 天与 90 天窗口](v38/products/window_supply.csv) 列出窗口内可供吨数、全国净缺口、剩余缺口和覆盖率。
+- [基准逐厂交付明细](v38/products/baseline_project_windows.csv) 列出每条线在当次窗口内已投产的天数，可以逐厂加回总量。
+- [供需核算与证据](../theory/v38_product_balance.md) 说明原油暴露、炼油收率及煤制油总供给的关系。
 
-菱形为签约项目核证日能力乘窗口天数，以便与实物吨数同轴比较。灰色和绿色分别为超过正常生产的自发商业交付与合同追加交付。只将绿色与核证吨数比较，可以看出当次合同兑现量。总交付还包括市场增供。既有 S1 在 90 天保留与 30 天相同的核证日能力。重订 S2 的核证日能力由两种任务分别形成。[600 dpi PNG](v38/figures/fig01_capacity_delivery.png) · [逐制度核证日能力、窗口吨数与实物交付](v38/tables/summary.csv)
-
-## 图 02　与 S0 相比多供多少，占全国缺口多少
-
-![同任务同阶段的政策增供和全国柴油缺口覆盖率](v38/figures/fig02_extra_coverage.svg)
-
-上排对每条路径逐年扣除本阶段本窗口的 S0，然后按整条路径构造配对 95% 蒙特卡洛区间。下排覆盖率的分子为各制度全部应急增供，分母在 30 天和 90 天分别为 244.24 和 732.72 万吨。30 天重订的 S2 实际交付 6.134 万吨，其中相对 S0 可归因的增量为 3.463 万吨。90 天分别为 27.223 和 9.365 万吨。两阶段的 S0 保留同一零费率，企业所预期的订单环境不同，可以产生不同的签约、核证及交付。[600 dpi PNG](v38/figures/fig02_extra_coverage.png) · [同路径任意两制度的比较](v38/tables/paired.csv) · [各制度预算与费率](v38/tables/calibration.csv)
-
-## 图 03　如果封锁发生在不同年份
-
-![各年封锁条件下的行业交付轨迹](v38/figures/fig03_annual_delivery.svg)
-
-每一点表示该年发生一次封锁时的路径平均供给，保留 7 家在产企业和 5 个有投产时间项目各自的存续状态。以重订 S2 为例，2027 年的 30 天交付约 0.13 万吨，2030 年约 3.97 万吨。日期、期初市场状态、正常负荷和签约同时变化，不能把年度差额全部归因于投产。90 天为一段持续中断，以同一事件日报价结算，含一次响应和冷启动。[600 dpi PNG](v38/figures/fig03_annual_delivery.png) · [年度轨迹](v38/tables/annual.csv) · [逐厂结果](v38/tables/project_annual.csv) · [逐年动态选约](v38/tables/choices.csv)
+原 V3.8 的合格柴油增供结果可按其原始提交复现。[历史柴油实验图册](https://github.com/lairk0311/CoalChem-Lean/blob/3007552aa64cc97a662b33d2baaa26bf3a50afd6/results/README.md)

@@ -1,6 +1,7 @@
-"""Reproduce the V3.8 Hormuz shortage experiments and figures."""
+"""Reproduce the V3.8 finished-product calendar, or replay the earlier diesel contracts."""
 from argparse import ArgumentParser
 from pathlib import Path
+import sys
 
 from src.simulation.industry_experiments import TRAINING_PATHS, VALIDATION_PATHS
 
@@ -20,8 +21,14 @@ def run_v38(output_dir=None, *, figures_only=False, tables_only=False, training_
     print(f"V3.8 output: {dest}")
 
 
-def main():
-    parser = ArgumentParser(description=__doc__)
+def main(argv=None):
+    args = list(sys.argv[1:] if argv is None else argv)
+    if "--legacy-diesel" not in args:
+        from run_v38_products import main as products_main
+        return products_main(args)
+
+    parser = ArgumentParser(description="Reproduce the earlier incremental-diesel contract experiment.")
+    parser.add_argument("--legacy-diesel", action="store_true", help="Use the original diesel experiment.")
     parser.add_argument("--output-dir", type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--figures-only", action="store_true")
@@ -29,7 +36,9 @@ def main():
     parser.add_argument("--training-paths", type=int, default=TRAINING_PATHS)
     parser.add_argument("--calibration-paths", type=int, default=TRAINING_PATHS)
     parser.add_argument("--validation-paths", type=int, default=VALIDATION_PATHS)
-    run_v38(**vars(parser.parse_args()))
+    options = vars(parser.parse_args(args))
+    options.pop("legacy_diesel")
+    run_v38(**options)
 
 
 if __name__ == "__main__":

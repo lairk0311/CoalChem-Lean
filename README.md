@@ -6,6 +6,7 @@
 
 | 分支 | 研究问题 | 论文图与复现入口 |
 | --- | --- | --- |
+| [v3.8](https://github.com/lairk0311/CoalChem-Lean/tree/v3.8) | 霍尔木兹中断 30 天与 90 天时，既有合同和等预算重订合同能追加交付多少柴油 | [核证能力、实际交付与缺口覆盖率](https://github.com/lairk0311/CoalChem-Lean/blob/v3.8/results/README.md) |
 | [v3.7](https://github.com/lairk0311/CoalChem-Lean/tree/v3.7) | 政府按年度选择保供合同，比较预算、企业进出和实际柴油供给 | [政府反馈实验与论文图](https://github.com/lairk0311/CoalChem-Lean/blob/v3.7/results/README.md) |
 | [v3.6](https://github.com/lairk0311/CoalChem-Lean/tree/v3.6) | 在建线投产、经济退出与应急合同在随机油煤价格下的作用 | [论文图册 · 项目进出、去留临界线与政策增供](https://github.com/lairk0311/CoalChem-Lean/blob/v3.6/results/README.md) |
 | [v3.5](https://github.com/lairk0311/CoalChem-Lean/tree/v3.5) | 企业自主调产后，补贴还能增加多少合格柴油 | [论文图册 · 签约相图、60 年演化与应急交付](https://github.com/lairk0311/CoalChem-Lean/blob/v3.5/results/README.md) |

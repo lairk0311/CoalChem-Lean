@@ -121,7 +121,14 @@ def simulate_two_population_moran(
 
         i = _draw_moran_update(i, ne, config.beta_enterprise, float(delta_e), rng)
         if step % config.government_update_interval == 0:
-            j = _draw_moran_update(j, ng, config.beta_government, float(delta_g), rng)
+            # Government revises after observing the enterprise's latest state.
+            x_after = i / ne
+            y_current = j / ng
+            delta_g_after = (
+                x_after * (b[0, 0] - b[0, 1])
+                + (1.0 - x_after) * (b[1, 0] - b[1, 1])
+            )
+            j = _draw_moran_update(j, ng, config.beta_government, float(delta_g_after), rng)
 
         if step % config.record_every == 0 or step == config.steps:
             record(step)

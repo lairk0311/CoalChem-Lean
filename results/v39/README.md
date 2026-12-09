@@ -28,3 +28,15 @@ Run `python run_v39.py` to regenerate the numerical tables and figures.
 | `tables/policy_beta_sweep.csv` | Selection-intensity sensitivity and policy metrics |
 
 The paired Song figure's blue series is the single government's probability of choosing support, not a second government population. The CoalChem main model keeps government as the Stackelberg regime chooser across S0/S1/S2/S12, while the finite enterprise population evolves through Moran-Fermi strategy revision.
+
+
+## Bellman–Moran nested dynamic extension
+
+| Output | Description |
+|---|---|
+| `figures/fig08_bellman_moran_policy.png` | Enterprise Moran strategy share and government Bellman regime choice over the 15-year horizon |
+| `tables/bellman_moran_trajectories.csv` | Replicated annual enterprise states, government actions, welfare and spending |
+| `tables/bellman_policy_map.csv` | Optimal government regime by year, current M count and previous regime |
+| `tables/bellman_moran_summary.csv` | Across-path annual strategy shares, welfare and spending |
+
+The Bellman recursion chooses the government's annual policy regime. The within-year transition remains the finite-population Moran–Fermi process. The current extension uses fixed baseline payoff parameters; it does not yet incorporate stochastic oil/coal price states into the Bellman state space.

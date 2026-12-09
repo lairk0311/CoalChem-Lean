@@ -1,13 +1,20 @@
-"""V3.9 driver: Moran-process stochastic strategy evolution.
+"""V3.9 driver: restore the two-population enterprise-government game.
 
-Block 1 reproduces the thesis-chapter-6 protocol (Song 2025): an
-enterprise-government competition game with N=50 firms, Fermi-rule Moran
-updating, a selection-intensity sweep and the eq. (6-19) stationary
-distribution cross-checked against Monte Carlo.
+Block 1 reproduces Song (2025), thesis Chapter 6: finite-population
+Moran-Fermi updating for the enterprise strategy and the government's
+lower-frequency Fermi response.
 
-Block 2 runs the repo's emergency-retention game under the four regimes
-S0/S1/S2/S12 with the same finite-population machinery: the government is
-the Stackelberg regime chooser comparing induced stationary outcomes.
+Block 2 restores the two-population enterprise-government replicator game
+from China Soft Science (2022), pp. 156-158, equations (1)-(9):
+x = import-oil enterprise share; y = government support-strategy share.
+
+Block 3 extends both populations to finite-population Moran-Fermi dynamics.
+A two-state Bellman value layer converts disruption-contingent government
+payoffs into continuation-value payoffs; it feeds the same evolutionary
+dynamics and does not replace them.
+
+The S0/S1/S2/S12 emergency-retention model is retained as a separate
+one-population policy extension.
 """
 from __future__ import annotations
 
@@ -34,11 +41,15 @@ from src.simulation.v39_policy_evolution import (
     policy_stationary_distribution,
     run_policy_trajectories,
 )
-from src.simulation.v39_bellman_moran import (
-    BellmanMoranConfig,
-    bellman_policy_map,
-    simulate_bellman_moran,
-    solve_bellman_moran,
+from src.model.v39_two_population_game import (
+    TwoPopulationGameParams,
+    TwoStateRiskConfig,
+    simulate_replicator as simulate_two_population_replicator,
+    solve_bellman_payoff_values,
+)
+from src.simulation.v39_two_population_moran import (
+    TwoPopulationMoranConfig,
+    run_two_population_moran_replicates,
 )
 
 plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
@@ -325,14 +336,145 @@ def run_bellman_moran_experiment(params: ModelParams) -> None:
     plt.close(fig)
     print("[bellman-moran] nested dynamic policy experiment done: 1 figure, 3 tables")
 
+
+def run_two_population_game_experiment() -> None:
+    """Reproduce the two-population paper figure and its Moran/Bellman extension."""
+    game = TwoPopulationGameParams()
+    risk = TwoStateRiskConfig(
+        stationary_disruption_probability=game.pi,
+        recovery_probability=0.5,
+        discount_rate=0.06,
+    )
+
+    # Figure 9: source-paper two-population replicator trajectory, G1(0,1).
+    deterministic = simulate_two_population_replicator(
+        game, x0=0.5, y0=0.5, horizon=10.0, points=1001
+    )
+    deterministic.to_csv(TABLES / "two_population_replicator.csv", index=False,
+                         lineterminator="\\n", float_format="%.10g")
+    fig, ax = plt.subplots(figsize=(9.2, 5.0))
+    ax.plot(deterministic["time"], deterministic["x"], color="crimson",
+            linewidth=2.4, label="企业：进口石油策略比例 x(t)")
+    ax.plot(deterministic["time"], deterministic["y"], color="navy",
+            linewidth=2.4, linestyle="--", label="政府：支持策略比例 y(t)")
+    ax.set(xlabel="演化时间 t", ylabel="策略比例",
+           title="企业—政府双群体复制动态（G1：生产煤制油、政府支持）",
+           xlim=(0, 10), ylim=(0, 1))
+    ax.grid(True, alpha=0.24)
+    ax.legend(loc="best", frameon=True)
+    fig.tight_layout()
+    fig.savefig(FIGURES / "fig09_two_population_replicator.png", dpi=200)
+    plt.close(fig)
+
+    # Figure 10: phase portrait from the 9x9 initial-condition grid.
+    phase_rows = []
+    fig, ax = plt.subplots(figsize=(6.8, 6.0))
+    for x0 in np.arange(0.1, 1.0, 0.1):
+        for y0 in np.arange(0.1, 1.0, 0.1):
+            path = simulate_two_population_replicator(
+                game, x0=float(x0), y0=float(y0), horizon=10.0, points=501
+            )
+            phase_rows.append(pd.DataFrame({
+                "x0": x0, "y0": y0, "time": path["time"],
+                "x": path["x"], "y": path["y"],
+            }))
+            ax.plot(path["x"], path["y"], color="0.35", alpha=0.32, linewidth=0.7)
+    ax.scatter([0], [1], color="crimson", s=45, zorder=5, label="G1 equilibrium (0,1)")
+    ax.set(xlabel="企业进口石油策略比例 x", ylabel="政府支持策略比例 y",
+           title="双群体演化相轨迹（81 组初始条件）", xlim=(0, 1), ylim=(0, 1))
+    ax.grid(True, alpha=0.22)
+    ax.legend(loc="best")
+    fig.tight_layout()
+    fig.savefig(FIGURES / "fig10_two_population_phase_portrait.png", dpi=200)
+    plt.close(fig)
+    pd.concat(phase_rows, ignore_index=True).to_csv(
+        TABLES / "two_population_phase_paths.csv", index=False,
+        lineterminator="\\n", float_format="%.8g"
+    )
+
+    # Figure 11: Bellman continuation-value payoffs in normal/disruption states.
+    values = solve_bellman_payoff_values(game, risk)
+    bellman_rows = []
+    for z, risk_name in ((0, "normal"), (1, "disruption")):
+        for i, enterprise_name in enumerate(("import_oil", "produce_ctl")):
+            for j, government_name in enumerate(("support", "no_support")):
+                bellman_rows.append({
+                    "risk_state": risk_name, "enterprise_strategy": enterprise_name,
+                    "government_strategy": government_name,
+                    "enterprise_annualized_value": values.enterprise_annualized[z, i, j],
+                    "government_annualized_value": values.government_annualized[z, i, j],
+                })
+    pd.DataFrame(bellman_rows).to_csv(
+        TABLES / "two_population_bellman_payoffs.csv", index=False,
+        lineterminator="\\n", float_format="%.10g"
+    )
+    bellman_paths = []
+    fig, axes = plt.subplots(1, 2, figsize=(11.0, 4.6), sharex=True, sharey=True)
+    for z, risk_name, ax in ((0, "normal", axes[0]), (1, "disruption", axes[1])):
+        path = simulate_two_population_replicator(
+            game, x0=0.5, y0=0.5, horizon=10.0, points=1001,
+            enterprise_matrix=values.enterprise_annualized[z],
+            government_matrix=values.government_annualized[z],
+        )
+        path["risk_state"] = risk_name
+        bellman_paths.append(path)
+        ax.plot(path["time"], path["x"], color="crimson", linewidth=2.1, label="企业 x(t)")
+        ax.plot(path["time"], path["y"], color="navy", linewidth=2.1,
+                linestyle="--", label="政府 y(t)")
+        ax.set(title=f"Bellman payoff：{risk_name}", xlabel="演化时间 t", ylim=(0, 1))
+        ax.grid(True, alpha=0.22)
+    axes[0].set_ylabel("策略比例")
+    axes[1].legend(loc="best")
+    fig.suptitle("Bellman 延续价值进入双群体策略收益")
+    fig.tight_layout()
+    fig.savefig(FIGURES / "fig11_two_population_bellman_replicator.png", dpi=200)
+    plt.close(fig)
+    pd.concat(bellman_paths, ignore_index=True).to_csv(
+        TABLES / "two_population_bellman_paths.csv", index=False,
+        lineterminator="\\n", float_format="%.10g"
+    )
+
+    # Figure 12: finite-population Moran-Fermi paths for both populations.
+    moran_config = TwoPopulationMoranConfig(
+        enterprise_population=50, government_population=50, steps=10_000,
+        beta_enterprise=0.5, beta_government=0.5,
+        government_update_interval=5, risk_update_interval=100,
+        initial_x=0.5, initial_y=0.5, record_every=20,
+        use_bellman_payoffs=True, seed=SEED + 2,
+    )
+    stochastic = run_two_population_moran_replicates(
+        game, moran_config, risk, replicates=N_SIMS
+    )
+    stochastic.to_csv(TABLES / "two_population_moran_trajectories.csv", index=False,
+                       lineterminator="\\n", float_format="%.8g")
+    mean = stochastic.groupby("step").agg(x=("x", "mean"), y=("y", "mean")).reset_index()
+    fig, ax = plt.subplots(figsize=(9.2, 5.0))
+    for _, sim_path in stochastic.groupby("sim"):
+        ax.plot(sim_path["step"], sim_path["x"], color="crimson", alpha=0.10, linewidth=0.65)
+        ax.plot(sim_path["step"], sim_path["y"], color="navy", alpha=0.10,
+                linewidth=0.65, linestyle="--")
+    ax.plot(mean["step"], mean["x"], color="crimson", linewidth=2.4,
+            label="企业：进口石油策略比例 x(t)")
+    ax.plot(mean["step"], mean["y"], color="navy", linewidth=2.4,
+            linestyle="--", label="政府：支持策略比例 y(t)")
+    ax.set(xlabel="Moran-Fermi 演化步数", ylabel="有限群体策略比例",
+           title="双群体随机演化（N企业=50，N政府=50，30次重复）",
+           xlim=(0, moran_config.steps), ylim=(0, 1))
+    ax.grid(True, alpha=0.24)
+    ax.legend(loc="best", frameon=True)
+    fig.tight_layout()
+    fig.savefig(FIGURES / "fig12_two_population_moran_paths.png", dpi=200)
+    plt.close(fig)
+    print("[two-pop] two-population replicator + Bellman payoffs + Moran-Fermi done: 4 figures, 5 tables")
+
 def main() -> None:
     song_params = SongGameParams()
     (TABLES.parent / "song_parameters_used.json").write_text(
         json.dumps(song_params.as_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
     run_song_reproduction(song_params)
+    run_two_population_game_experiment()
     model_params = ModelParams()
     run_policy_evolution(model_params)
-    run_bellman_moran_experiment(model_params)
     print(f"[done] results under {TABLES.parent}")
 
 

@@ -1,0 +1,17 @@
+{
+  "n_firms": 50,
+  "delta_R": 0.15,
+  "alpha": 0.3,
+  "S1": 0.25,
+  "P1": 0.1,
+  "delta_C": 0.2,
+  "delta_V": 0.18,
+  "I1": 0.12,
+  "C2": 0.15,
+  "E2": 0.08,
+  "L1": 0.2,
+  "beta_gov": 5.0,
+  "gov_revision_period": 100,
+  "initial_upgrade_share": 0.5,
+  "initial_support_prob": 0.6
+}

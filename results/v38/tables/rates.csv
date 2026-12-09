@@ -1,0 +1,17 @@
+stage,window_days,design,capacity_rate,delivery_rate
+frozen,30,S0,0,0
+frozen,30,S1,4792.96875,0
+frozen,30,S2,0,40519.53125
+frozen,30,S12,2289.707422,19357.07831
+redesigned,30,S0,0,0
+redesigned,30,S1,5910.15625,0
+redesigned,30,S2,0,1829.696655
+redesigned,30,S12,2949.667215,913.1731903
+frozen,90,S0,0,0
+frozen,90,S1,4792.96875,0
+frozen,90,S2,0,40519.53125
+frozen,90,S12,2289.707422,19357.07831
+redesigned,90,S0,0,0
+redesigned,90,S1,6370.117188,0
+redesigned,90,S2,0,713.2644653
+redesigned,90,S12,3168.145746,354.7384946

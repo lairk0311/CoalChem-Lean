@@ -437,7 +437,7 @@ def run_two_population_game_experiment() -> None:
     # Figure 12: finite-population Moran-Fermi paths for both populations.
     moran_config = TwoPopulationMoranConfig(
         enterprise_population=50, government_population=50, steps=10_000,
-        beta_enterprise=0.5, beta_government=0.5,
+        beta_enterprise=2.0, beta_government=2.0,
         government_update_interval=5, risk_update_interval=100,
         initial_x=0.5, initial_y=0.5, record_every=20,
         use_bellman_payoffs=True, seed=SEED + 2,

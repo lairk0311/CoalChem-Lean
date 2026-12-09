@@ -168,7 +168,7 @@ def run_song_reproduction(params: SongGameParams) -> None:
     fig.savefig(FIGURES / "fig07_song_enterprise_government_paths.png", dpi=200)
     plt.close(fig)
     joint_frame.to_csv(TABLES / "song_enterprise_government_trajectories.csv",
-                       index=False, lineterminator="\\n", float_format="%.6g")
+                       index=False, lineterminator="\n", float_format="%.6g")
 
     print("[song] reproduction done: 4 figures, 3 tables")
 

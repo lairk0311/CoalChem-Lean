@@ -81,10 +81,15 @@ def regime_metrics(
     if not regime.contract_settlement and env.crisis_premium > 0.0:
         s0_premium = env.p_net_yuan_per_t * env.crisis_premium * pi_c * q_crisis
     forgone_tax = max(t_ref - excise_tax, 0.0) * q_annual
+    # Symmetric fiscal account (turn-44 audit fix): S0 buys crisis-year
+    # deliveries at the crisis-market premium -- that cash outlay must enter
+    # the fiscal account just like contract-regime subsidies do.  Zero when
+    # pi_L = 0, so every published pi_L = 0 result is unchanged.
     fiscal_outlay = (
         regime.capacity_budget_yuan
         + subsidy_outlay
         + regime.admin_cost_yuan
+        + s0_premium
     )
     fiscal_with_tax = fiscal_outlay + forgone_tax
 

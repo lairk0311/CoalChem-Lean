@@ -1,0 +1,6 @@
+﻿period,year,n_projects,fleet_capacity_t_year,first_year_effective_t_year,entered
+T0,2026.9,7,8590000.0,8590000.0,-
+T1,2027.5,8,9590000.0,9290000.0,yitai_yili
+T2,2028.0,9,13590000.0,12390000.0,hami
+T3,2029.5,10,15750000.0,15102000.0,yulin_direct
+T4,2029.75,11,18750000.0,17850000.0,ordos_upgrade

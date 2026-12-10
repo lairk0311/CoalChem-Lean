@@ -1,0 +1,19 @@
+[v313] lambda_F = 0.2, b_cap = 12.8 M yuan/yr, fleet = 959 Mt/yr
+C:\Users\24848\anaconda3\Lib\site-packages\openpyxl\styles\stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+[v313] E1 p_c = 1/   300.0 solved
+[v313] E1 p_c = 1/   200.0 solved
+[v313] E1 p_c = 1/   100.0 solved
+[v313] E1 p_c = 1/    50.0 solved
+[v313] E1 p_c = 1/    24.0 solved
+[v313] E1 p_c = 1/    12.0 solved
+[v313] E1 p_c = 1/     6.0 solved
+[v313] E1 p_c = 1/     4.0 solved
+[v313] E1 p_c = 1/     3.0 solved
+[v313] E1 break-even return period ~ 260 years
+[v313] E2 invariance check: max |rerun - main_regimes.csv| = 1.110e-16
+[v313] E3 gap = 0.972 yi/yr, analytic = 0.999, B/C = 7.42, per-crisis-year = 6.80 yi
+[v313] E4 pi_L = 0.00 solved
+[v313] E4 pi_L = 0.10 solved
+[v313] E4 pi_L = 0.20 solved
+[v313] all extra experiments done.

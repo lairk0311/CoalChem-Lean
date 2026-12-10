@@ -436,8 +436,23 @@ def fig13_6_project_level(params, cohort, regimes, env_base, annual_matrix, est)
     ax1, ax2, ax3 = axes
     x = np.arange(cohort.n_projects)
     width = 0.2
-    short_names = ["宁煤400", "伊泰杭锦120", "神华鄂direct108", "兖矿100",
-                   "潞安100", "伊泰伊犁100", "伊泰示范16", "延长榆林15"]
+    short_labels = {
+        "ningmei": "宁煤400",
+        "yitai_hangjin": "伊泰杭锦120",
+        "shenhua_erdos": "神华鄂direct108",
+        "yk_future": "兖矿100",
+        "luan": "潞安100",
+        "yitai_yili": "伊泰伊犁100",
+        "yitai_demo": "伊泰示范16",
+        "yc_yulin": "延长榆林15",
+        "hami": "国能哈密400",
+        "yulin_direct": "国能榆林216",
+        "ordos_upgrade": "鄂尔多斯升级300",
+    }
+    short_names = [
+        short_labels.get(pid, name)
+        for pid, name in zip(cohort.project_ids, cohort.project_names)
+    ]
     for k, rid in enumerate(["S0", "S1", "S2", "S12"]):
         pi = joint_stationary(cohort, regimes[rid], env_base, annual_matrix,
                               MAIN_BETA, TAX_BASE, C_E_BASE)
@@ -576,7 +591,9 @@ def fig13_8_stationary_shapes(params, cohort, regimes, env_base, annual_matrix) 
         hist, _ = np.histogram(shares, bins=bins, weights=probs)
         ax.bar(centers + (k - 1.5) * width / 4, hist, width / 4,
                color=COLORS[rid], alpha=0.85, label=rid)
-    ax.set_xlabel("签约产能份额 K(A)/959 万吨")
+    ax.set_xlabel(
+        f"签约产能份额 K(A)/{cohort.total_capacity / 1e4:.0f} 万吨"
+    )
     ax.set_ylabel("稳态概率")
     ax.set_title(f"图13-8 签约产能份额的平稳分布（β={MAIN_BETA:g}，η={ETA_BASE:g}）")
     ax.legend(fontsize=9)

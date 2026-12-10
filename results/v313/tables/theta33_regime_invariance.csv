@@ -1,0 +1,5 @@
+﻿regime,mean_capacity_share,crisis_year_capacity_share,net_welfare_yuan_per_year,theta_dependence
+S0,0.2493228375183965,0.9433232958989195,3552207118.417068,none (theta never enters chain/payoffs/welfare)
+S1,0.7602112500851301,0.9818957646443216,3649381069.5935287,none (theta never enters chain/payoffs/welfare)
+S2,0.2493228375183965,0.9433232958989195,3474625943.494177,none (theta never enters chain/payoffs/welfare)
+S12,0.7602112500851301,0.9818957646443216,3568639237.7397656,none (theta never enters chain/payoffs/welfare)

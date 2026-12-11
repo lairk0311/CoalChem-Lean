@@ -1,0 +1,39 @@
+[extra2] setup: N=7 K_tot=859万t B_cap=1120万 P_net=5546.57 c_soc=3700.0 e_em=100.0 lambda_F=0.2
+[extra2] guard homogeneous-eta solver: max|pi_a - pi_b| = 0.000e+00
+[extra2] EA: project-heterogeneous mobilisation rates (product-slip scenario)
+[extra2]   eta_i = 神华宁煤煤间接液化:0.80, 伊泰杭锦旗120万吨:0.15, 神华鄂尔多斯直接液化一期:0.70, 兖矿煤间接液化示范:0.60, 潞安油化电热一体化一期:0.55, 伊泰16万吨示范:0.20, 延长石油榆林合成气制油:0.45
+[extra2]   mobilisation margin (1-eta_i)*K_i: 神华宁煤煤间接液化:80万t, 伊泰杭锦旗120万吨:102万t, 神华鄂尔多斯直接液化一期:32万t, 兖矿煤间接液化示范:40万t, 潞安油化电热一体化一期:45万t, 伊泰16万吨示范:13万t, 延长石油榆林合成气制油:8万t
+[extra2]   A1 (tau ∝ K_i): q_crisis S0=843.9万t S1=853.3万t  dW_corrected=0.2793亿
+[extra2]   A2 (tau ∝ (1-eta_i)K_i): q_crisis=853.1万t dW_corrected=0.2903亿  (vs A1 0.2793亿)
+[extra2]   sensitivity eta-0.15: dW_corrected=0.4416亿
+[extra2]   sensitivity eta+0.15: dW_corrected=0.1108亿
+[extra2]   homogeneous eta=0.3 reference: dW_corrected=0.7048亿
+[extra2] EB: break-even anchors nu* and p_c* (corrected account)
+[extra2]   analytic nu* = 4080.7 yuan/t (numeric line crosses near it)
+[extra2]   welfare-zero p_c*: between 1/60 and 1/100 -> p_c* = 1/60
+[extra2]   BCR(net)=1 p_c*: between 1/60 and 1/100 -> p_c* = 1/60
+[extra2]   BCR(gross)=1 p_c*: no crossing on the grid
+[extra2] EC: counterfactual rule comparison (current-base vs true-entry)
+[extra2]   S0: share A=0.2434 B=0.2434 | dW-basis W A=31.9573 B=31.9573亿
+[extra2]   S1: share A=0.7618 B=0.6403 | dW-basis W A=32.6621 B=32.4914亿
+[extra2]   S12: share A=0.7618 B=0.6403 | dW-basis W A=31.9370 B=31.7722亿
+[extra2]   dW(S1-S0) under A_current_base: 0.7048亿
+[extra2]   dW(S1-S0) under B_true_entry: 0.5341亿
+[extra2] ED: fixed component in maintenance cost F_i = alpha*mean + (1-alpha)*proportional
+[extra2]   S1(fixed-component): share=0.7843 crisis=0.9859 W_corr=32.6979亿
+[extra2] EE: proposition-D3 approximation error table (from e2 results)
+[extra2]   lambda=10: numeric=68.85% theory=62.50% error=+6.35pp
+[extra2]   lambda=25: numeric=83.45% theory=80.65% error=+2.80pp
+[extra2]   lambda=50: numeric=90.71% theory=89.29% error=+1.42pp
+[extra2]   lambda=100: numeric=95.05% theory=94.34% error=+0.71pp
+[extra2]   lambda=200: numeric=97.44% theory=97.09% error=+0.35pp
+[extra2]   lambda=400: numeric=98.70% theory=98.52% error=+0.18pp
+[extra2] EF: general identity P_i = (1-pi_C) sigma_i + pi_C * sigma_C,i with saturation bound
+[extra2]   神华宁煤煤间接液化: beta*gap_C=1469.2 1-sigma_C<= 0.00e+00 residual=+5.02e-15
+[extra2]   伊泰杭锦旗120万吨: beta*gap_C=440.8 1-sigma_C<= 3.83e-192 residual=+4.33e-15
+[extra2]   神华鄂尔多斯直接液化一期: beta*gap_C=396.7 1-sigma_C<= 5.30e-173 residual=+4.16e-15
+[extra2]   兖矿煤间接液化示范: beta*gap_C=367.3 1-sigma_C<= 3.06e-160 residual=+4.00e-15
+[extra2]   潞安油化电热一体化一期: beta*gap_C=367.3 1-sigma_C<= 3.06e-160 residual=+4.05e-15
+[extra2]   伊泰16万吨示范: beta*gap_C=58.8 1-sigma_C<= 3.00e-26 residual=+3.11e-15
+[extra2]   延长石油榆林合成气制油: beta*gap_C=55.1 1-sigma_C<= 1.18e-24 residual=+3.55e-15
+[extra2] all blocks done in 1.4s

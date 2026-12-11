@@ -248,7 +248,7 @@ def fig13_2_price_states(est) -> None:
                                    gridspec_kw={"width_ratios": [1.5, 1.0]})
     frame = est.monthly
     ax1.plot(frame["month"], frame["p_net_yuan_per_t"], color="navy",
-             linewidth=1.1, label="柴油净价（现货/1.13，月均）")
+             linewidth=1.1, label="组合净价（产品谱加权/1.13，月均）")
     loss_line = est.c_e + est.t_e
     healthy_line = loss_line + 300.0
     ax1.axhline(loss_line, color="firebrick", linestyle="--", linewidth=1.2,
@@ -267,7 +267,7 @@ def fig13_2_price_states(est) -> None:
     if start is not None:
         ax1.axvspan(start, frame["month"].iloc[-1], color="crimson", alpha=0.12)
     freq_data = float((frame["state"] == STATE_L).mean())
-    ax1.set_title("月度柴油净价与三态划分（红色 = 亏损态）\n"
+    ax1.set_title("月度组合净价与三态划分（红色 = 亏损态）\n"
                   f"样本亏损态月度频率 = {freq_data:.1%}")
     ax1.set_ylabel("元/吨")
     ax1.legend(fontsize=8, loc="upper right")
@@ -286,7 +286,7 @@ def fig13_2_price_states(est) -> None:
     ax2.set_title("月度转移矩阵（Jeffreys 平滑 MLE）\n"
                   + "  ".join(f"π({lbl})={stat[i]:.2f}" for i, lbl in enumerate(labels)))
     fig.colorbar(im, ax=ax2, fraction=0.046)
-    fig.suptitle("图13-2 价格态过程的实证估计（2014–2026 柴油净价）", fontsize=12)
+    fig.suptitle("图13-2 价格态过程的实证估计（2014–2026 产品组合净价）", fontsize=12)
     fig.tight_layout()
     fig.savefig(FIGURES / "fig13_2_price_states.png", dpi=200)
     plt.close(fig)

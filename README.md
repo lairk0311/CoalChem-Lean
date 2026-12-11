@@ -1,224 +1,186 @@
-# CoalChem-Lean — V3 Python Prototype
+# CoalChem-Lean V3.14.1 · 产品谱组合净价口径（方案 A）+ V3.14 审稿回应
 
-## 研究版本与论文图
+**当前主口径（收入端与税负端篮子对齐）**：`P_basket = 0.68×柴油 + 0.23×石脑油 + 0.09×真实液化气`（国家统计局旬频序列，2013/12 起；LPG/石脑油真实比率 0.663，弃用 0.87 折价代理），÷1.13 剥增值税 → **P_net = 5496.20 元/吨**（旧纯柴油口径 5546.57）。石脑油 2022/05 前按价差率 1.0799 重建（占 63.9%）。组合价经双重独立验证：百川盈孚石脑油市场均价（12 个月重叠偏差 1–2%、相关 0.97+）与煤制石脑油出厂价（43 个月重叠价差 3.5%、逐年收敛至 2024 年 +0.9%）；石脑油出口 FOB 经税费还原较国内净价低 49.6%，已排除。[组合价脚本](experiments/v3141/build_basket_price_v2.py) · [三口径对照](results/v3141_basket/comparison_scenarios.csv) · [全套结果](results/v3141_basket)
 
-本页保留 V3.0 原型。各研究分支的结果目录展示该版论文图，整理前的完整快照可从对应分支的说明页进入。
+**V3.14 审稿回应（三份意见合并处理，实验已入库）**：
 
-| 分支 | 研究问题 | 论文图与复现入口 |
-| --- | --- | --- |
-| [v3.8](https://github.com/lairk0311/CoalChem-Lean/tree/v3.8) | 按路线图投产、年末亏损与经济退出，比较五种采购制度下的成品油交付和相对 S0 的增供 | [11 张论文图与逐厂核算](https://github.com/lairk0311/CoalChem-Lean/blob/v3.8/results/v38/economy/README.md) |
-| [v3.7](https://github.com/lairk0311/CoalChem-Lean/tree/v3.7) | 政府按年度选择保供合同，比较预算、企业进出和实际柴油供给 | [政府反馈实验与论文图](https://github.com/lairk0311/CoalChem-Lean/blob/v3.7/results/README.md) |
-| [v3.6](https://github.com/lairk0311/CoalChem-Lean/tree/v3.6) | 在建线投产、经济退出与应急合同在随机油煤价格下的作用 | [论文图册 · 项目进出、去留临界线与政策增供](https://github.com/lairk0311/CoalChem-Lean/blob/v3.6/results/README.md) |
-| [v3.5](https://github.com/lairk0311/CoalChem-Lean/tree/v3.5) | 企业自主调产后，补贴还能增加多少合格柴油 | [论文图册 · 签约相图、60 年演化与应急交付](https://github.com/lairk0311/CoalChem-Lean/blob/v3.5/results/README.md) |
-| [v3.4](https://github.com/lairk0311/CoalChem-Lean/tree/v3.4) | 项目规模、产品资格和交付窗口 | [规模对照与缺口压力测试](https://github.com/lairk0311/CoalChem-Lean/blob/v3.4/results/README.md) |
-| [v3.3](https://github.com/lairk0311/CoalChem-Lean/tree/v3.3) | 项目的投产、保有与退出 | [年度状态与成对政策效果](https://github.com/lairk0311/CoalChem-Lean/blob/v3.3/results/README.md) |
-| [v3.2](https://github.com/lairk0311/CoalChem-Lean/tree/v3.2) | 项目成本差异和应急调用分配 | [异质成本与调度](https://github.com/lairk0311/CoalChem-Lean/blob/v3.2/results/README.md) |
-| [v3.1](https://github.com/lairk0311/CoalChem-Lean/tree/v3.1) | 合同定价与应急能力保有 | [保有轨迹与福利](https://github.com/lairk0311/CoalChem-Lean/blob/v3.1/results/README.md) |
+- **三表对账自洽并升格为精确恒等式命题**：S0 下项目签约概率 `P_i=(1−π_C)σ(−βF_i)+π_C`（机器精度，RKX 命题 D2 / SSM 命题 3）；危机条件签约率 94.4–96.9% 由危机驻留几何分布决定（"危机=100%"的审稿推断被精确否定）。
+- **λ（年修订频率）显式化 + 敏感性**：ΔW 从 λ=10 的 4.81 亿单调降至 λ=400 的 0.13 亿——头条改为区间结论，现实节奏（λ≈14–84）对应 1.2–3.4 亿，基准 λ=100 的 0.705 亿偏保守。
+- **修正福利口径**：维护资源成本入账（审稿第 6 条成立），ΔW(S1−S0) 0.763→**0.705 亿/年**、η\* 0.98→**0.93**、BCR 双口径（净福利增量/财政支出 6.1、毛安全价值口径 6.8）。
+- **稳健性体系**：进入反事实规则 [0.53, 0.70] 亿、η_i 项目异质 [0.11, 0.44] 亿（动员率标定是首要不确定来源）、盈亏平衡锚 ν\*=4081 元/吨、p_c\* 三临界（ΔW=0 @1/60、BCR(net)=1 @1/27、BCR(gross)=1 @1/49）——p_c=1/6 是决策者风险权重，actuarial 口径（1/30）下 BCR(net)=0.78。
+- **政策边界（命题 6）**：t\* = 5496.20−4700 = **796.20 元/吨**（危机毛利零点）、S12 门槛 1224.77；c_e=4700 且 t_e≥847 网格点 S12 反超 S1（替代价值渠道，领先 0.23 亿）——高成本情景下减税与按量补贴在危机边际可替代。
+- **β 极限**：S0 精确收敛 π_C=1/7、S1 饱和约 90%（弱占优 + 全签约处中性 Fermi 漂移）；κ 预算网格：保障率 59.6%→86.8% 而单位财政效率 8.2→4.9（政策强度与财政效率的权衡）。
 
-## V3.0 原型
+**两版期刊论文已编译交付**（`CoalChem_V3131_Overleaf/`）：`CoalChem_V314_RKX`（《中国软科学》版 41 页，政策叙事+煤电容量电价比较）与 `CoalChem_V314_SSM`（《系统科学与数学》版 24 页，命题 1–6 及证明、机制分解、稳健性体系），含假说 H1–H3 检验汇总。**论文引用数字以 V3.14.1 组合价口径为准。**
 
-**Version:** 3.0.0  
-**Purpose:** A reproducible computational prototype for comparing four policy regimes that affect the retention of emergency coal-to-liquids (CTL) capacity.
+**主表（组合净价口径，7 家 859 万吨，β=1e-6，η=0.3，t_e=1320）——结构性结论对价格口径完全稳健（β 饱和机制，三口径福利逐位相同）**：
 
-> **Important:** The numerical values in `src/model/parameters.py` are illustrative demonstration values. They are not empirical estimates, official compensation standards, or policy recommendations. Replace them with documented project-level data before using results in a paper.
+| 制度 | 稳态保障率 | 危机条件保障率 | 财政（亿元/年） | 净福利 W（亿元/年） |
+| --- | ---: | ---: | ---: | ---: |
+| S0 无政策 | 0.2434 | 0.9505 | 0 | 31.957 |
+| **S1 容量补偿** | **0.7618** | **0.9844** | **0.115** | **32.662（最优，ΔW=+0.705）** |
+| S2 按量补贴 | 0.2434 | 0.9505 | 3.501 | 31.257 |
+| S12 组合 | 0.7618 | 0.9844 | 3.741 | 31.937 |
 
-## 1. Model scope
+复跑：`python run_v3141_basket.py`（21 秒，V3.14 全套电池 + 三口径对照）· V3.14 电池 `run_v314_review.py` · 二轮补充 `run_v314_extra2.py`。
 
-The government is the central government and chooses one policy regime for the evaluation period:
+---
 
-| Regime | Capacity payment | Emergency-output subsidy |
-|---|---:|---:|
-| S0 | No | No |
-| S1 | Yes | No |
-| S2 | No | Yes |
-| S12 | Yes | Yes |
+## V3.13.1 存档 · 项目日历修正版（7 家在产 + 建设时间表）
 
-The enterprise population has two strategies:
+V3.13.1 修复 turn-49 审计错误：V3.11–V3.13 把**伊泰伊犁 100 万吨（在建，2027H1 投料）误列为在产第 8 家**（`v311_payoff.py:34` 硬编码；V3.6 工程层一直正确标注其在建属性，错误只在演化层）。正确口径：**在产 7 家 859 万吨/年**、B_cap = ΣF_i = 1120 万/年（Σr_i=n 恒等式）；在建 4 家按公开时间表分段进入博弈（伊犁 2027H1 → 哈密 400 @2027底[长江证券提示延迟风险] → 榆林 216 @2029.6 → 鄂尔多斯 300 @2029H2）；储备 3 家（荣盛 300 / 陕西时代 200 / 哈密储备 600）不进博弈，只进覆盖压力测试。日历分段稳态 T0–T4（859→959→1359→1575→1875 万吨），每期精确解；**T1 期（8 家 959）复现 V3.13 已发布数字逐位一致**——分段方法退化对拍锚。附带修复：s0_premium 进 S0 财政账户（turn-44 承诺）、图 13-6/13-8 硬编码标签参数化。[理论文档](theory/v3131_project_calendar.md) · [全部结果](results/v3131)
 
-- $`\mathrm{M}`$: retain and maintain contracted emergency capacity;
-- $`\mathrm{N}`$: do not undertake the additional emergency-capacity retention obligation. This does **not** mean the project exits the CTL market.
+![保障率随建设日历演化](results/v3131/figures/fig13_11_calendar_path.png)
 
-The state variable is $`x(t)`$, the share of projects choosing $`\mathrm{M}`$.
+**核心结果（7 家基准 T0）——结论结构不变，数字全面更新**：S1 容量补偿以 0.115 亿/年财政把保障率 24.3%→76.2%（W 差 +0.763 亿/年，B/C≈6.6），政府最优；S2 与 S0 稳态逐位相同（危机暴利饱和机制不变）；**稳态保障率对舰队规模基本无关**（T0–T4 全期 S0∈[0.241,0.249]、S1∈[0.757,0.763]——B_cap=ΣF_i 重标定使临界锚随项目集等比缩放），而 W(S1) 从 32.75 亿升至 71.00 亿（T4）：越早以容量费锁定存量，后续投产的每一吨新产能都被纳入同一保障结构；哈密延迟三档（乐观/基准/保守）稳态不变——**容量补偿的价值不依赖在建项目如期投产**；覆盖率 θ=30%：在产 28.1% → +在建 61.3% → +储备 97.3%（θ=33%：21.3%/46.5%/73.9%）。11 项新测试全过（含 8 家退化对拍），V3.13 旧测试 21 项回归无损。（本节福利数字为 V3.13.1 当时口径：ΔW=+0.763 亿、B/C≈6.6；V3.14 修正福利口径后为 0.705 亿、6.1，见置顶节。）
 
-## 2. Model equations implemented
+---
 
-### Emergency supply
+## V3.13 存档 · 常备防范基准下的产能保有滞后与容量补偿必要性边界
 
-For one qualified project:
+V3.13 按用户三点核心逻辑重构需求与价格层，演化博弈骨架（Fermi 修订 + 身份组合 + 精确稳态 + 理性 Stackelberg 政府）不动：**①缺口升级为常备防范基准**——满打满算霍尔木兹封闭口径 D(θ) = 3.78 − [5.7773(1−θ)+2.16]×0.56 亿吨/年（无缓冲调节），临界中断率 **θ\* = 20.5%** 即成品油自给安全边际，主设定 θ=30% 给出年缺口 3,057 万吨（煤制油产能的 3.2 倍），危机年每一吨产出一对一替代战略储备动用（"多多益善"，无满额目标线），交付口径相应从应急净增能力升级为**全年名义产能**；**②价格态进链**——柴油净价（现货/1.13）按单位经营毛利分为 {L 亏损, M 微利, H 良好} 三态（m<0 / <300 / ≥300），2014–2026 月度序列 MLE+Jeffreys 平滑估计转移矩阵（P_norm = P_m^12），**亏损态历史频率 34.9%**（t_e=1320 口径）成为"低油价常态化"的实证锚，危机态为年度独立事件 p_c = 1/6（π_C = 1/7）；**③产能保有滞后 η**——未保有权在危机年按复产率 η 复产，容量补偿 = 让产能带着维护状态穿越低油价常态存活到危机日。频率依赖经**预算封顶分摊** τ_i(A) = B_cap·K_i/K(A)（Στ ≡ B_cap 恒等；B_cap = ΣF_i = 1280 万/年使全签时 τ_i = F_i 恰在盈亏平衡临界）内生恢复；政府福利换**储备替代价值锚 ν**，S0 危机溢价采购流出进财政账户（对称化），(A,S) 联合链 1024 态精确稳态。[理论推导](theory/v313_hysteresis.md) · [全部结果](results/v313)
 
-```math
-q_e=K\theta\max(d-\tau,0).
-```
+![缺口标尺](results/v313/figures/fig13_1_gap_scale.png)
 
-For the project population:
+**核心结果（β=1e-6，η=0.3，ν=6500，t_e=1320）——政府最优 = S1 容量补偿**：
 
-```math
-Q(x)=\min(D,Nxq_e).
-```
+| 制度 | 稳态保障率 | 危机年条件保障率 | 危机年产出（百万吨） | 财政（亿元/年） | 净福利 W（亿元/年） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| S0 无政策 | 0.249 | 0.943 | 9.21 | 0 | 35.52 |
+| **S1 容量补偿** | **0.760** | **0.982** | **9.47** | **0.13** | **36.49（最优）** |
+| S2 按量补贴 | 0.249 | 0.943 | 9.21 | 3.88 | 34.75 |
+| S12 组合 | 0.760 | 0.982 | 9.47 | 4.17 | 35.69 |
 
-The expected call volume allocated to one project that chooses $`\mathrm{M}`$ is:
+三个结构性发现（都是模型内生的，不是参数凑的）：
 
-```math
-q(x)=
-\begin{cases}
-0,&D=0\text{ or }q_e=0,\\[0pt]
-q_e,&x=0,\ D>0,\\[0pt]
-\min\{q_e,\frac{D}{Nx}\},&x>0.
-\end{cases}
-```
+1. **容量补偿有效且超高效**：S1 以 0.13 亿/年财政把稳态保障率从 24.9% 抬到 76.0%、危机条件保障率到 98.2%，净福利差 +0.97 亿/年——财政死重仅占福利增量的 1.4%。
+2. **危机暴利饱和 ⇒ 按量补贴与税收流量通道失效**：危机态商业激励（0.7×K_i×526.6 元，宁煤 14.7 亿/年）远超 β 的敏感窗，危机态本就近似全签——S2 与 S0 的稳态**完全相同**（补贴支出纯浪费），t_e 从 0 提到 1320 对签约稳态零影响。政策工具中只有作用于常态的容量补偿有效；税的真实杠杆走**废弛渠道**（亏损态频率 3.3%→34.9% 决定 η 的现实标定，进而移动必要性边界）。
+3. **命题 3 数值验证**：W_S1−W_S0 随 η 严格线性递减，**η\* ≈ 0.98**——只要存在一点废弛（η<0.98）容量补偿就优于无政策，政策必要区间极宽；c_e 跨过危机毛利零点（4700 情景，毛利 −473）时最优制度从 S1 翻转为 **S12**（按量补贴从无效变必要）——成本结构决定工具组合。
 
-At $`x=0`$, $`q(0)=q_e`$ is the payoff to a rare potential entrant; aggregate supply remains $`Q(0)=0`$.
+![四制度稳态指标](results/v313/figures/fig13_4_regime_metrics.png)
 
-### Enterprise payoffs
+![必要性边界](results/v313/figures/fig13_5_eta_boundary.png)
 
-Let
+![价格态实证](results/v313/figures/fig13_2_price_states.png)
 
-```math
-A=\pi_M^0-\pi_N^0-F_m,\qquad
-m_e=P_e-c_e-t_e.
-```
+诚实标注：ν（储备替代锚）与 η 是关键假设参数（ν 区间 {5000,6500,8000}、η 网格扫描已覆盖）；危机与油价态独立是简化；β=1e-6 下常态敏感/危机饱和的"两态分离"结构是结果成立的前提，β 扫描见 beta_sweep.csv。21 项单元测试全过（`tests/test_v313_hysteresis.py`），V3.9/V3.11/V3.12 旧测试 28 项回归无损。
 
-For policy $`j`$:
+---
 
-```math
-\Pi_M^j(x)=\pi_M^0-F_m+a_jK\theta+
-p q(x)(m_e+s_j),
-```
+## V3.12 存档 · 双态应急冲击下的身份组合演化（参数实证化版）
 
-```math
-\Pi_N^j=\pi_N^0,
-```
+V3.12 在方案 C 冻结架构（企业 Moran/Fermi 身份组合演化 + 理性政府枚举）不动的前提下，把 V3.11 的三个"拍脑袋"参数结构性替换为实证校准：**产品组合价**由 Wind 三序列实测（柴油 68%+石脑油 23%+LPG 9%，石脑油按稳定价比 1.080 重建回 2014，全期均值 6,332、P10–P90 4,672–7,765 元/吨）；**缺口与调用概率**升级为双态冲击过程——小冲击（30 天窗口、θ=5–10% 进口中断）保持拥挤分摊、大冲击（90 天、θ=30%，霍尔木兹 45–47% 份额的 2/3 受阻）满额动员无拥挤，物理链条 D = 5.53 亿吨 × θ × 56% 收率 × W/365 × (1−56% 缓冲) 与 V3.8 工程层 90 天缺口 1,006.48 万吨锚定互证；**消费税**按产品谱子目加权（法定 1,444、石脑油去化工 25% 后有效 1,320 元/吨），且被放弃的税收 (t_ref−t_e)·Q 进入 λ_F 加权财政账户（修复 displaced_excise_revenue=0 的致命遗漏）。主模型为 (A,S) 联合链（768 态精确稳态），期望混合链作 V3.11 退化对照——四制度稳态逐态对拍到 1e-8（11 项单元测试全过）。[理论推导](theory/v312_shock_states.md) · [全部结果](results/v312)
 
-and
+![政策必要性随冲击频率衰减](results/v312/figures/fig12_2_shock_frequency.png)
 
-```math
-\Delta\Pi_j(x)=A+a_jK\theta+p q(x)(m_e+s_j).
-```
+**核心结构结果——商业自持门槛 t*_e = P̄−c_e−F̄/(P(call)·q_e) 跨越法定税率**：
 
-The policy parameters are:
+| 冲击环境 | 年调用概率 | t*_e（元/吨） | vs 法定 1,320 | 模拟 S0 签约份额 |
+| --- | ---: | ---: | --- | ---: |
+| V3.11 对照 | 12% | 787 | 不自持 → 需政策 | 0.227 |
+| 历史校准（18 年 3 次危机） | 50% | 2,189 | 商业自持 | 0.555 |
+| 主设定（年年调用） | 100% | 2,411 | 自持（近满签） | 0.984 |
 
-| Regime | $`a_j`$ | $`s_j`$ |
-|---|---:|---:|
-| S0 | 0 | 0 |
-| S1 | $`a`$ | 0 |
-| S2 | 0 | $`s`$ |
-| S12 | $`a`$ | $`s`$ |
+三个环境下政府最优均为 **S0**（短缺损失 8,000 元/吨口径）：组合价实测上涨把应急保有的商业激励从 V3.11 的薄边际（m_e=400）抬到 m_e=1,312，政策空间被压缩到低价格/低频率/高成本的组合里——图 12-5 显示组合价 P10 情景下 S0 份额崩至 0.03 而 S2 全签（翻转开关）、应急可变成本 c_e 升至 4,700 时 S0 降至 0.70（结论的开关，最大未标定参数）、λ_F 在 0.1–0.5 区间内无盈亏平衡。论文叙事从"证明补贴有效"转为"政策必要性边界的完整刻画"。冲击标尺与组合价序列：
 
-$`a`$ is an annual payment per reliable tonne/day of contracted capacity. $`s`$ is an extra payment per tonne of verified emergency output. Product sales revenue is included in $`m_e`$ in every regime; $`s`$ is additional to sales revenue.
+![实测组合价与冲击标尺](results/v312/figures/fig12_1_basket_and_scale.png)
 
-The model assumes at most one emergency call per year. Therefore $`p`$ is an annual call probability. If multiple calls per year are possible, reinterpret $`p`$ as expected annual call frequency and revise the stochastic interpretation.
+---
 
-### Replicator dynamics
+## V3.11 存档 · 身份组合稳态与理性政府（方案C冻结版）
 
-```math
-\dot{x}_j=\kappa x_j(1-x_j)\Delta\Pi_j(x_j).
-```
+V3.11 把 V3.9 的签约计数链升级为**身份组合链**：状态是"哪些项目签约"（2^8=256 个组合，产能按真实项目比例异质——宁煤 3.34 倍于均值、小厂 0.13 倍），调用订单按签约产能比例分摊使拥挤效应显式落在身份层面；异质组合上详细平衡递推失效，稳态改解超立方体上的稀疏线性系统 πP=π（同质极限与 V3.9 生灭链精确对拍到 1e-6，九项单元测试全过）。价格冻结为确定性基准（精确稳态只在时不变转移矩阵下存在；随机价格列为独立 MC 稳健性层），消费税 t_e 成为显式政策杠杆（与补贴在应急边际上一比一对冲），政府福利函数显式分账户并含筹资影子成本 λ_F，S12 以预算约束下的 9 点费率网格枚举取代人为 50:50。[理论推导](theory/v311_identity_stationary.md) · [全部结果](results/v311)
 
-### Government welfare
+![四制度身份组合精确稳态对比](results/v311/figures/fig11_2_stationary.png)
 
-The code uses a **reduced-form incremental welfare account**:
+主结果（β=1e-6 每元、确定性价格、t_e=100 元/吨）：
 
-```math
-\begin{aligned}
-w_j(x)&=B_s(Q)-C_{\mathrm{maint}}(x)-C_{\mathrm{prod}}(Q)\\[0pt]
-&\quad-D_{\mathrm{env}}(x,Q)-C_{\mathrm{admin},j}
--\lambda_F G^{\mathrm{net}}_j(x).
-\end{aligned}
-```
+| 制度 | 签约家数 | 签约产能份额 | 应急交付（吨/年） | 财政（万元/年） | 净福利 W（万元/年） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| S0 无补贴 | 2.18 | 0.158 | 1,093 | 0 | 254.8 |
+| S1 容量付费 | 4.02 | 0.504 | 3,292 | 544.6 | 619.9 |
+| **S2 按量付费** | **4.64** | **0.643** | **4,068** | **833.6** | **708.3（最优）** |
+| S12 全额组合 | 5.92 | 0.853 | 4,760 | 1,867.3 | 519.8 |
 
-It is not a full general-equilibrium social-surplus model. In particular, it treats the avoided-shortage-loss function as the social value of incremental emergency supply and treats $`\lambda_F`$ as the shadow cost of net public financing. Do not add product sales revenue again to this welfare function: the avoided-shortage-loss term is intended to represent the social value of avoiding shortage.
+显式 λ_F 改变制度排序：S12 全额签约产能最高（0.853）但财政死重压过边际安全收益，净福利反而第四；预算内 9 个 S12 网格点无一超越纯 S2。身份化给出计数模型看不到的政策信息：S0 下小厂签约概率（0.46）反高于宁煤（0.01），S12 全额下宁煤 0.988——容量费的作用是把大厂拉进保有行列；S0 的签约启动时滞随选择强度恶化（β=1e-5 时约 21 步），付费制度反向。消费税杠杆量化：t_e 从 0 提到 1411 元/吨，S2 签约产能份额 0.664→0.253。有限种群稳态显著偏离确定性复制动态吸引子（x*≈0.90 vs 均值 4.64 家）——这正是必须用有限总体方法的定量理由。
 
-The net fiscal requirement is modeled as gross policy outlays less incremental excise revenue from emergency sales. This is a budget-accounting convention for the prototype and should be revisited when the product mix, taxable share, tax remittance timing, and full public-finance incidence are calibrated.
+---
 
-## 3. A mathematical feature to watch
+## V3.9 存档 · 演化博弈主线：Moran 过程随机策略演化
 
-The per-project call quantity is constant while aggregate emergency capacity is below demand, and falls as $`1/x`$ after demand is saturated. Consequently, the payoff difference is piecewise smooth and has a kink at:
+V3.9 恢复被 V3.8 偏离的演化博弈框架：有限数量企业按 **Moran 过程 + Fermi 规则**随机修订「签约保有应急能力 / 仅正常经营」策略，政府作为 Stackelberg 领导者比较四种制度诱导的稳态，而不是与企业一起做最优决策。本版同时完整复现宋美慧（2025，北京科技大学博士论文）第 6 章方法协议——N=50、Fermi 转换概率（式 6-12/6-13）、详细平衡平稳分布（式 6-19）、选择强度 β 扫描——并给出解析约化：6.4 节参数下收益差恒为 0.05，平稳分布为 Bin(N, σ(β·0.05))。[数学文档](theory/v39_moran_evolution.md) · [全部结果](results/v39)
 
-```math
-x_c=\frac{D}{Nq_e}.
-```
+![四种制度下签约策略的 Moran 演化轨迹](results/v39/figures/fig04_policy_trajectories.png)
 
-The equilibrium solver explicitly handles:
-- boundary equilibria $`x=0`$ and $`x=1`$;
-- an isolated interior root in the saturated region;
-- a continuum of stationary points if the payoff difference is exactly zero on the unsaturated segment;
-- neutral / non-hyperbolic cases.
+四种制度诱导的稳态（β=1e-6 每元、N=8、30 次 × 10000 步）：
 
-Do not assume that every policy produces an interior equilibrium. Under the illustrative parameter set, S0 converges to zero retention, S1 and S2 have stable interior equilibria, and S12 converges toward full retention.
+| 制度 | 稳态签约（家/8） | 期望政策增供（吨/年） | 财政支出（万元/年） | 每吨增供财政成本（元） |
+| --- | ---: | ---: | ---: | ---: |
+| S0 无补贴 | 1.78 | 1,540 | 0 | — |
+| S1 容量付费 | 4.03 | 3,403 | 544 | 1,599 |
+| S2 按量付费 | 4.80 | 3,958 | 812 | 2,050 |
+| S12 组合付费 | 6.46 | 4,694 | 1,808 | 3,851 |
 
-## 4. Install
+签约越密集、单次调用每家分到的订单越少：收益差在中段签约比例为正、高段转负（拥挤效应），稳态因此内生地落在内部而非全签约。S0 下收益差全程为负——市场化经营本身无法补偿应急保有成本；β 提高到 1e-5 时 S0 签约趋近于零而付费制度仍守住签约窗口。单元测试 8 项全过（`tests/test_v39_moran.py`）。
 
-Recommended environment for Windows 11 / Anaconda:
+---
 
-```powershell
-conda create -n coalchem-egt python=3.11 -y
-conda activate coalchem-egt
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
+## V3.8 存档 · 哪些煤制油项目能经营下去，危机时能交付多少成品油？
 
-Optional EGTtools support:
+以下为 V3.8 的工程与交付结果，其中逐日结算、价格过程与项目日历保留为 V3.9 后续接入的收益证据基础；企业 Bellman 退出与政府 Bellman 选约降为理性决策对照，不再是论文理论主线。
 
-```powershell
-pip install -r requirements-egttools.txt
-```
+基准投产路线包括七家在产项目、四个在建或已核准项目和三项储备。企业按日结算经营毛利，年末可以维持生产、改变负荷或暂时停产。只有已经实际亏损，而且普通经营与当前合同下的生产或等待价值都低于清算残值时，才永久退出。投产年龄和模拟末年均不触发关闭。[经济规则与公式](theory/v38_product_economy.md) · [11 张论文图](results/v38/economy/README.md) · [逐厂逐年结果](results/v38/economy/projects.csv)
 
-The core prototype does not require EGTtools. The exact state-dependent payoff function is not a fixed $`2\times 2`$ matrix game, so the main continuous-population results are computed directly with SciPy. `finite_population.py` includes a native Fermi pairwise-comparison simulator for the exact state-dependent payoffs and an optional EGTtools 0.2.1 benchmark for a conventional fixed $`2\times 2`$ matrix game. The EGTtools benchmark is deliberately not presented as an exact implementation of the nonlinear CTL payoff function.
+![成品油存续与实际交付十一图总览](results/v38/economy/figures/economy_preview.png)
 
-## 5. Run
+## 政策能保住哪些厂，多供多少成品油？
 
-From the repository root:
+在 2,048 条样本外油煤价格路径中，企业发生过亏损和暂时停产，五种制度下均无永久退出。因此该样本能识别政策增加了多少交付，尚无某家因补贴避免永久关闭的案例。退出规则在持续亏损与高低补贴的独立测试中可以触发。例如，30 天 S0 的第 91 号模拟路径上，陕西未来能源在 2027 年亏损约 10.92 亿元，2028 年评估时仍有等待市场恢复的价值。它在无补贴时也继续存续。价格的长期均值回归及可停产待机的设定对这个结论很重要。[退出核对示例](results/v38/economy/exit_example.csv) · [受控退出与复产测试](tests/test_v38_product_operations.py)
 
-```powershell
+下表取 2027–2041 年每一年分别发生一次封锁时的模拟交付，再按年和验证路径取均值。单位为**万吨/次封锁**，包括平时本来就会供应的成品油。与 S0 的差额逐条路径配对计算。30 天、90 天的全国缺口分别为 335.49 和 1,006.48 万吨。[验证汇总与配对区间](results/v38/economy/summary.csv) · [逐年交付与覆盖率](results/v38/economy/annual.csv)
+
+| 制度 | 30 天总交付 | 比 S0 多供 | 90 天总交付 | 比 S0 多供 |
+| --- | ---: | ---: | ---: | ---: |
+| S0 无补贴 | 164.99 | 0 | 506.82 | 0 |
+| S1 容量付费 | 170.30 | 5.31 | 518.22 | 11.40 |
+| S2 按量付费 | 171.43 | 6.44 | 522.37 | 15.55 |
+| S12 组合付费 | 170.88 | 5.90 | 520.10 | 13.28 |
+| 年度动态选约 | 171.40 | 6.42 | 522.37 | 15.55 |
+
+**远期与全期平均应分开读。** 在项目全部投产后的 2035–2041 年，90 天 S0 平均交付 **606.77 万吨**，S2 **630.20 万吨**，相对 S0 多供 **23.44 万吨**。S2 的平均缺口覆盖率为 **62.61%**。同一时期同一窗口的满产上限为 **733.56 万吨、72.88%**。以上均采用全部名义产品可计入国内成品油的情景口径，实际经营负荷与动员时滞决定可交付量。模拟结果不能替代企业实际出货记录。
+
+政府事前采购预算为年均期望毛支出 800 万元。30 天和 90 天任务分别校准费率，S2 在独立校准中的预期支出均约 800 万元/年，独立验证为 **757.03 和 710.48 万元/年**。S0 支出为零。动态政府每年在四种合同间选择，使用有限期拟合 Bellman 递推；独立校准集选择预算内的反馈规则。应急净收益按短缺避免价值、动员资源、待命准备、换制和筹资成本计算。规划调用权重 12% 用于收支和决策；条件实物交付不乘该权重。[合同与政府规则比较](results/v38/economy/budget.csv) · [年际选约比例](results/v38/economy/choices.csv) · [参数和样本](results/v38/economy/assumptions.json)
+
+七家在产项目共 **859 万吨/年**。四个在建或已核准项目按路线图增加 **1,016 万吨/年**。再按情景计入荣盛一期、陕西时代一期和哈密储备的 **1,100 万吨/年**，远期累计 **2,975 万吨/年**。本版按每个项目从投产日起在窗口内可运行的天数，计算可供国内的成品油总量，包括正常产出。缺口采用讨论稿的 **4,081.84 万吨/年**。[项目时间表](results/v38/products/project_calendar.csv) · [计量与来源](theory/v38_product_balance.md)
+
+![项目累计投产及国内成品油缺口覆盖](results/v38/products/figures/fig01_product_calendar.svg)
+
+## 建成产能与满产供给上限
+
+每个年份分别假设国内原油到货从 **7 月 1 日**起减少。缺口在 30 天为 **335.49 万吨**，90 天为 **1,006.48 万吨**。按年均匀满产、名义规模可全部兑现为国内成品油的上限情景测算。下表的供给和剩余缺口单位均为万吨。
+
+| 年份 | 年内投产 | 年末规模（万吨/年） | 30 天可供 | 90 天可供 | 90 天还缺 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 2027 | 6 月伊犁 +100，12 月哈密一期 +400 | 1,359 | 78.82 | 236.47 | 770.02 |
+| 2028 | | 1,359 | 111.70 | 335.10 | 671.39 |
+| 2029 | 6 月国能榆林 +216，12 月鄂尔多斯升级 +300、荣盛一期 +300 | 2,175 | 129.45 | 388.36 | 618.12 |
+| 2030–2032 | | 2,175 | 178.77 | 536.30 | 470.18 |
+| 2033 | 12 月陕西时代一期 +200 | 2,375 | 178.77 | 536.30 | 470.18 |
+| 2034 | 12 月哈密储备 +600 | 2,975 | 195.21 | 585.62 | 420.86 |
+| 2035–2041 | | 2,975 | 244.52 | 733.56 | 272.92 |
+
+以 2029 年为例，年初有 1,359 万吨/年，6 月 30 日榆林投产后达到 1,575。两条年底投产的 300 万吨生产线到下一年才能参加 7 月窗口。因此 2029 年的 90 天供给为 **1,575 × 90/365 = 388.36 万吨**。所有项目都投产后的同一窗口可供 **733.56 万吨**，占全国缺口的 **72.88%**。要承担一半缺口，届时至少要把 **68.60%** 的同期名义产能转化为国内可交付的成品油。[各年完整结果](results/v38/products/window_supply.csv) · [年初与年末产能](results/v38/products/annual_capacity.csv)
+
+储备项目采用给定的乐观、基准与保守时间表，只有年份的投产节点统一落在当年 12 月 31 日。荣盛基准 2029 年、陕西时代 2033 年、哈密储备 2034 年均为条件情景，后者以 2030 年开工为前提。哈密在建一期与哈密储备按指定口径分别入账。每个项目自投产起持续可用。实际交付及合同的额外作用，还取决于届时的运行负荷、产品用途和企业行为。[主图与读图说明](results/README.md)
+
+## 复算
+
+```shell
+python -m pip install -r requirements.txt -r requirements-history.txt
+python -m pytest -q
 python run_all.py
+python run_v38_economy.py --figures-only
+python run_v38_products.py --tables-only
 ```
 
-Run tests:
-
-```powershell
-pytest -q
-```
-
-Outputs are written to:
-
-- `results/tables/`
-- `results/figures/`
-- `experiments/S0/`, `experiments/S1/`, `experiments/S2/`, `experiments/S12/`
-
-## 6. Main outputs
-
-The pipeline creates:
-
-1. `equilibrium_summary.csv`
-2. `policy_summary.csv`
-3. `welfare_summary.csv`
-4. `parameter_summary.csv`
-5. `capacity_sensitivity.csv`
-6. `output_subsidy_sensitivity.csv`
-7. policy trajectories, payoff-difference plots, phase-line plots, and policy-comparison figures.
-
-## 7. Reproducibility and limitations
-
-- All scenarios use the same initial retention share.
-- The default parameter set is illustrative and is deliberately chosen to make the four policy regimes visibly different.
-- The baseline assumes homogeneous projects and proportional allocation of emergency call volume among qualified projects.
-- The model treats the verified emergency increment $`q_e`$ as exogenous; it does not model engineering conversion from nameplate capacity to emergency capability.
-- `S1` capacity payments are paid for verified availability, whether or not a call occurs.
-- `S2` output subsidies are paid only on verified emergency incremental output.
-- `S12` combines both mechanisms. It is not assumed to be socially optimal.
-- The finite-population Fermi process is a behavioral robustness extension, not a direct proof of the replicator equation.
-- The Lean files are an initial formalization scaffold. They have not yet been compiled against a pinned Lean/Mathlib toolchain in this delivery.
-
-## 8. Suggested next empirical inputs
-
-Replace the demonstration values using documented sources for:
-- project-level net emergency incremental capacity;
-- normal operating profit differences under the two strategies;
-- incremental annual maintenance cost attributable to emergency readiness;
-- emergency sale price, variable production cost, and effective excise tax per tonne;
-- annual emergency-call probability / expected call frequency;
-- shortage-loss function;
-- capacity-payment and emergency-output-subsidy standards;
-- fiscal shadow cost and environmental damages.
-
-Keep units consistent. In particular, convert excise tax from yuan/litre to an effective yuan/tonne using the actual product mix and density assumptions before entering `effective_excise_tax_yuan_per_tonne`.
+早期 V3.8 的柴油实验按 S0、S1、S2、S12 和政府年度选约比较正常负荷以上的增供。可用 `python run_v38.py --legacy-diesel` 重现。历史费率及福利排序仅适用于当时的合格柴油合同。[历史实验及当时的图表](https://github.com/lairk0311/CoalChem-Lean/tree/3007552aa64cc97a662b33d2baaa26bf3a50afd6)

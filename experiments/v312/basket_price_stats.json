@@ -1,0 +1,25 @@
+{
+  "weights": {
+    "diesel": 0.68,
+    "naphtha": 0.23,
+    "lpg": 0.09
+  },
+  "lpg_discount": 0.87,
+  "naphtha_ratio_median": 1.0798606546601814,
+  "ratio_common_window": [
+    "2022-05-05",
+    "2026-11-11"
+  ],
+  "diesel_window": [
+    "2014-04-23",
+    "2026-11-11"
+  ],
+  "diesel_mean_full": 6267.624197689345,
+  "basket_mean_full": 6332.413707529044,
+  "basket_mean_recent3y": 7115.1920109439125,
+  "basket_p10": 4671.99700411989,
+  "basket_p50": 6431.03568189168,
+  "basket_p90": 7764.783190000001,
+  "reconstructed_share": 0.6386392811296534,
+  "n_obs": 3116
+}

@@ -1,18 +1,13 @@
-"""Analytical equilibrium candidates and one-sided stability classification.
+"""Stationary sets, one-sided stability and reachable limits of the V3 replicator."""
 
-The payoff difference is piecewise smooth because emergency demand is capped.
-The solver handles the unsaturated constant-payoff segment, the saturated
-1/x segment, boundary equilibria, and degenerate continua.
-"""
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import List, Optional
 import math
+from dataclasses import dataclass
+from typing import Optional
 
+from src.model.emergency_supply import call_quantity_per_active_project, saturation_threshold
 from src.model.parameters import ModelParams, PolicySpec
-from src.model.emergency_supply import saturation_threshold
-from src.model.enterprise_payoffs import payoff_difference
 
 
 @dataclass
@@ -25,101 +20,82 @@ class Equilibrium:
     interval_end: Optional[float] = None
 
 
-def _boundary_stability(boundary, params, policy, tol):
-    xc = saturation_threshold(params)
-    if boundary == 0.0:
-        eps = 1e-7
-        if math.isfinite(xc) and xc > 0:
-            eps = min(eps, max(xc / 10.0, 1e-10))
-        delta = payoff_difference(eps, params, policy)
-    else:
-        eps = 1e-7
-        if math.isfinite(xc) and 0 < xc < 1:
-            eps = min(eps, max((1.0 - xc) / 10.0, 1e-10))
-        delta = payoff_difference(1.0 - eps, params, policy)
-    if boundary == 0.0:
-        if delta < -tol:
-            return "asymptotically stable"
-        if delta > tol:
-            return "unstable"
-    else:
-        if delta > tol:
-            return "asymptotically stable"
-        if delta < -tol:
-            return "unstable"
-    return "neutral / non-hyperbolic"
+_ATTRACTING = "asymptotically stable"
 
 
-def _interior_stability(root, params, policy, tol):
-    xc = saturation_threshold(params)
-    eps = min(1e-6, root / 10.0, (1.0 - root) / 10.0)
-    if math.isfinite(xc):
-        distance = abs(root - xc)
-        if distance > 0:
-            eps = min(eps, distance / 3.0)
-    eps = max(eps, 1e-10)
-    left = payoff_difference(max(root - eps, 0.0), params, policy)
-    right = payoff_difference(min(root + eps, 1.0), params, policy)
-    if left > tol and right < -tol:
-        return "asymptotically stable"
-    if left < -tol and right > tol:
-        return "unstable"
-    if left * right > 0:
-        return "semi-stable / higher-order"
-    return "non-hyperbolic / kink"
+def _gap_sign(fixed: float, call_income: float, tol: float) -> int:
+    """Only snap cancellation at floating-point precision, in payoff units."""
+    gap = fixed + call_income
+    if (fixed < 0 < call_income) or (call_income < 0 < fixed):
+        roundoff = math.ulp(max(abs(fixed), abs(call_income)))
+        if abs(gap) <= min(tol, roundoff):
+            return 0
+    return int(gap > 0) - int(gap < 0)
 
 
-def find_equilibria(params: ModelParams, policy: PolicySpec, tol: float = 1e-8) -> List[Equilibrium]:
-    """Find all stationary points in [0,1], including degenerate intervals."""
-    A = params.base_payoff_advantage_yuan_per_year
-    A_j = A + policy.capacity_payment_rate * params.reliable_daily_capacity_t_per_day
-    v_j = params.emergency_unit_margin_yuan_per_tonne + policy.output_subsidy_rate
-    p = params.annual_call_probability
-    D = params.demand_gap_tonnes_per_event
-    N = float(params.n_projects)
-    q_e = params.emergency_quantity_tonnes_per_event
-    xc = saturation_threshold(params)
+def find_equilibria(params: ModelParams, policy: PolicySpec, tol: float = 1e-8) -> list[Equilibrium]:
+    """Return the stationary sets in ascending order, including their endpoints."""
+    if tol < 0 or not math.isfinite(tol):
+        raise ValueError("tol must be finite and non-negative.")
+    fixed = (params.base_payoff_advantage_yuan_per_year
+             + policy.capacity_payment_rate * params.reliable_daily_capacity_t_per_day)
+    call_margin = params.annual_call_probability * (
+        params.emergency_unit_margin_yuan_per_tonne + policy.output_subsidy_rate
+    )
+    rare_volume = call_quantity_per_active_project(0.0, params)
+    full_volume = call_quantity_per_active_project(1.0, params)
+    low_sign = _gap_sign(fixed, call_margin * rare_volume, tol)
+    high_sign = _gap_sign(fixed, call_margin * full_volume, tol)
+    constant_gap = call_margin == 0 or full_volume == rare_volume
+    if constant_gap and low_sign == 0:
+        return [Equilibrium(None, "continuum", "neutral / non-hyperbolic",
+                            "Every share is stationary.", 0.0, 1.0)]
 
-    if D <= 0.0 or q_e <= 0.0:
-        if abs(A_j) <= tol:
-            return [Equilibrium(None, "continuum", "neutral / non-hyperbolic",
-                                 "Every x in [0,1] is stationary.", 0.0, 1.0)]
-        return [
-            Equilibrium(0.0, "boundary", _boundary_stability(0.0, params, policy, tol)),
-            Equilibrium(1.0, "boundary", _boundary_stability(1.0, params, policy, tol)),
-        ]
-
-    low_delta = A_j + p * v_j * q_e
-    if xc >= 1.0:
-        if abs(low_delta) <= tol:
-            return [Equilibrium(None, "continuum", "neutral / non-hyperbolic",
-                                "Every x in [0,1] is stationary.", 0.0, 1.0)]
-        return [
-            Equilibrium(0.0, "boundary", _boundary_stability(0.0, params, policy, tol)),
-            Equilibrium(1.0, "boundary", _boundary_stability(1.0, params, policy, tol)),
-        ]
-
-    points: List[Equilibrium] = []
-    if abs(low_delta) <= tol and xc > 0:
+    points = []
+    if low_sign == 0:
         points.append(Equilibrium(None, "continuum", "neutral / non-hyperbolic",
-                                  "Every x in the unsaturated interval is stationary.",
-                                  0.0, min(xc, 1.0)))
+                                  "Every share through demand saturation is stationary.",
+                                  0.0, saturation_threshold(params)))
     else:
-        points.append(Equilibrium(0.0, "boundary", _boundary_stability(0.0, params, policy, tol)))
+        points.append(Equilibrium(0.0, "boundary", _ATTRACTING if low_sign < 0 else "unstable"))
 
-    if abs(A_j) > tol and xc < 1.0:
-        root = -(p * v_j * D) / (N * A_j)
-        if xc + tol < root < 1.0 - tol:
-            points.append(Equilibrium(float(root), "interior",
-                                      _interior_stability(float(root), params, policy, tol),
-                                      "Root in the demand-saturated region."))
+    # A strictly monotone saturated branch crosses zero once iff its signs differ.
+    if low_sign * high_sign < 0:
+        root = -(call_margin * full_volume) / fixed
+        stability = _ATTRACTING if call_margin > 0 else "unstable"
+        points.append(Equilibrium(root, "interior", stability, "Root in the saturated branch."))
 
-    points.append(Equilibrium(1.0, "boundary", _boundary_stability(1.0, params, policy, tol)))
+    # At equality at x=1, q(x)>q(1) immediately to its left.
+    left_of_one = high_sign if high_sign else (1 if call_margin > 0 else -1)
+    note = "" if high_sign else "Non-hyperbolic endpoint; stability is one-sided."
+    points.append(Equilibrium(1.0, "boundary", _ATTRACTING if left_of_one > 0 else "unstable", note))
     return points
 
 
-def stable_isolated_equilibria(params: ModelParams, policy: PolicySpec) -> List[Equilibrium]:
-    return [
-        eq for eq in find_equilibria(params, policy)
-        if eq.x is not None and eq.stability == "asymptotically stable"
-    ]
+def stable_isolated_equilibria(params: ModelParams, policy: PolicySpec) -> list[Equilibrium]:
+    return [eq for eq in find_equilibria(params, policy)
+            if eq.x is not None and eq.stability == _ATTRACTING]
+
+
+def long_run_from_initial(params: ModelParams, policy: PolicySpec, x0: float | None = None) -> float:
+    """Limit reached from x0 under the deterministic one-dimensional dynamics."""
+    initial = float(params.initial_retention_share if x0 is None else x0)
+    if not 0.0 <= initial <= 1.0:
+        raise ValueError("x0 must lie in [0,1].")
+    if initial == 0.0 or initial == 1.0:
+        return initial
+
+    previous_end = 0.0
+    for eq in find_equilibria(params, policy):
+        if eq.x is None:
+            left, right = eq.interval_start, eq.interval_end
+        else:
+            left = right = eq.x
+        if left <= initial <= right:
+            return initial
+        if initial < left:
+            # No stationary point lies in this open interval. Its right endpoint
+            # is isolated because any stationary interval begins at zero.
+            return left if eq.stability == _ATTRACTING else previous_end
+        previous_end = right
+    raise RuntimeError("The stationary set must contain the boundary x=1.")

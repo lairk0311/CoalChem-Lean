@@ -1,0 +1,12 @@
+candidate,multiplier,expected_welfare_npv_yuan,annual_expected_gross_spend_yuan,mean_switches,feasible,selected
+fitted,0,75792516.37,892946.5231,6.052734375,True,True
+fitted,0.05,75773918.6,378936.4225,5.9296875,True,False
+fitted,0.12,75656043.88,232584.8982,5.864257812,True,False
+fitted,0.25,75702617.56,47910.59205,5.97265625,True,False
+fitted,0.45,75649561.91,2193.44006,6.19921875,True,False
+fitted,0.75,75634611.29,21.18171733,6.427734375,True,False
+fitted,1.25,75575614.41,0,6.745117188,True,False
+S0,,76716989.89,0,0,True,False
+S1,,48794227.43,11878401.32,0,False,False
+S2,,64454412.13,8057178.107,0,False,False
+S12,,63428493.09,9312209.144,0,False,False

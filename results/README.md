@@ -1,35 +1,17 @@
-# First computational run — illustrative calibration
+# V3.8 成品油保供实验
 
-The default run completed with eight unit tests passing. The values below are generated from the demonstration parameter set in `src/model/parameters.py`; they are not empirical findings.
+[查看经济退出、动态选约与实际交付的论文图册](v38/economy/README.md)
 
-| Policy | Long-run retention share | Emergency supply (tonnes/event) | Gross support outlay (million yuan/year) | Annual welfare at long-run state (million yuan/year) |
-|---|---:|---:|---:|---:|
-| S0 | 0.000 | 0 | 0.000 | 0.000 |
-| S1 | 0.738 | 40,000 | 7.532 | 18.479 |
-| S2 | 0.900 | 40,000 | 9.600 | 16.072 |
-| S12 | 1.000 | 40,000 | 19.800 | 12.486 |
+## 投产路线图与满产参照
 
-## What the illustrative run demonstrates
+![按投产时间累计的煤制油产能及90天成品油供给](v38/products/figures/fig01_product_calendar.svg)
 
-1. S0: the baseline private payoff difference is negative, so the retention share converges to zero.
-2. S1: the capacity payment shifts the payoff difference upward and produces a stable interior share of approximately 0.738.
-3. S2: the output subsidy also produces a stable interior share, approximately 0.900, under the chosen call probability and margin.
-4. S12: the combined support makes retention attractive across the full share interval, so the system converges toward full retention.
-5. At all three supported long-run states, the aggregate emergency supply reaches the 40,000-tonne demand gap. S2 and S12 therefore create more retained capacity than is needed to meet the modeled gap; this has a maintenance and fiscal cost in the welfare account.
-6. The annual welfare ranking at the long-run state is $`\mathrm{S1}\gt \mathrm{S2}\gt \mathrm{S12}\gt \mathrm{S0}`$ for this particular calibration. However, discounted welfare over the 30-year transition path is $`\mathrm{S2}\gt \mathrm{S1}\gt \mathrm{S12}\gt \mathrm{S0}`$ because S2 moves the population toward its long-run state faster under the selected adjustment parameter. Thus, transition-path welfare and steady-state welfare need not produce the same policy ranking.
+年末规模反映该年 12 月 31 日已有多少装置投产。90 天供给从该年 7 月 1 日逐日计算，年底才完成的装置对本次窗口贡献为零。2034 年末基准规模达到 2,975 万吨/年，首次以这一规模完整经历 7 月窗口是在 2035 年。同期成品油缺口为 1,006.48 万吨，全部装置按名义规模均匀供油时可覆盖 72.88%。[高清 PNG](v38/products/figures/fig01_product_calendar.png) · [矢量图](v38/products/figures/fig01_product_calendar.svg)
 
-## Critical model limitation
+- [逐项目投产时间表](v38/products/project_calendar.csv) 将在产、在建或已核准、储备分列。没有官方投产日的储备项目使用给定情景。
+- [逐年装置规模与全年折算](v38/products/annual_capacity.csv) 列出年初规模、年内新增、年末规模和按投产天数折算的全年供给。
+- [逐年 30 天与 90 天窗口](v38/products/window_supply.csv) 列出窗口内可供吨数、全国净缺口、剩余缺口和覆盖率。
+- [基准逐厂交付明细](v38/products/baseline_project_windows.csv) 列出每条线在当次窗口内已投产的天数，可以逐厂加回总量。
+- [供需核算与证据](../theory/v38_product_balance.md) 说明原油暴露、炼油收率及煤制油总供给的关系。
 
-With homogeneous projects and proportional call allocation, a stable interior equilibrium under positive emergency unit margin occurs on the demand-saturated branch and therefore supplies the full modeled emergency gap. This structure may be too restrictive. The next model revision should test alternative call allocation rules, heterogeneous project capacities/costs, or a smooth dispatch-share function before drawing substantive conclusions.
-
-## Files
-
-- `figures/figure_01_trajectories.png`
-- `figures/figure_02_payoff_differences.png`
-- `figures/figure_03_phase_lines.png`
-- `figures/figure_04_policy_comparison.png`
-- `figures/figure_05_sensitivity.png`
-- `tables/equilibrium_summary.csv`
-- `tables/policy_summary.csv`
-- `tables/welfare_summary.csv`
-- `tables/parameter_summary.csv`
+原 V3.8 的合格柴油增供结果可按其原始提交复现。[历史柴油实验图册](https://github.com/lairk0311/CoalChem-Lean/blob/3007552aa64cc97a662b33d2baaa26bf3a50afd6/results/README.md)

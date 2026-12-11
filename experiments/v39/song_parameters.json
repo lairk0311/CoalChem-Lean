@@ -1,0 +1,27 @@
+{
+  "source": "Song Meihui (2025), chapter 6, section 6.4 calibration, USTB doctoral thesis",
+  "n_firms": 50,
+  "delta_R": 0.15,
+  "alpha": 0.3,
+  "S1": 0.25,
+  "P1": 0.1,
+  "delta_C": 0.2,
+  "delta_V": 0.18,
+  "I1": 0.12,
+  "C2": 0.15,
+  "E2": 0.08,
+  "L1": 0.2,
+  "beta_gov_assumed": 5.0,
+  "gov_revision_period_assumed": 100,
+  "initial_upgrade_share": 0.5,
+  "initial_support_prob_levels": [0.6, 0.7],
+  "protocol": {
+    "steps_per_sim": 10000,
+    "independent_sims_per_beta": 30,
+    "beta_grid": [0.1, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0],
+    "transition_rule": "thesis eq. (6-12)/(6-13): uniform updater + Fermi probability",
+    "stationary_solution": "thesis eq. (6-19) detailed-balance recursion, cross-checked with principal eigenvector"
+  },
+  "derived_constant_payoff_gap": "delta_U = delta_R - delta_C + P1 = 0.05 (y-coefficient vanishes: (1-alpha)S1 - alpha*S1 - P1 = 0)",
+  "notes": "beta_gov and gov_revision_period are not published in the retrieved text; they are implementation assumptions flagged in theory/v39_moran_evolution.md."
+}

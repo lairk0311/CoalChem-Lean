@@ -1,0 +1,5 @@
+policy,avoided_shortage_value_yuan_per_year,real_resource_cost_yuan_per_year,environmental_damage_yuan_per_year,funding_deadweight_yuan_per_year,expected_fiscal_outlay_yuan_per_year,net_welfare_without_funding_shadow_yuan_per_year,net_welfare_yuan_per_year
+S0,8747321.8,6065166.9,134585.65,0,0,2547569.3,2547569.3
+S1,26334774,18637148,409901.12,1089134.6,5445673.2,7287724.6,6198590
+S2,32542152,23281900,509666.33,1667107.6,8335538.1,8750586.4,7083478.8
+S12,38077708,28532709,612493.46,3734542.3,18672712,8932505.5,5197963.2

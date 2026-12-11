@@ -1,0 +1,33 @@
+project_id,period,metric,value_low,value_high,unit,denominator_or_basis,evidence_type,publisher_or_attribution,source_url,interpretation
+ningmei,采访时（2019-03-18刊发）,在线平均负荷,90,90,%,停产检修期剔除；负荷的具体测点未披露,近似运行均值,宁煤集团董事长接受《中国能源报》采访,https://paper.people.com.cn/zgnyb/html/2019-03/18/content_1914682.htm,约数；采访未给出平均区间起止。
+ningmei,2018-09-16,大修复产负荷,27,27,%,400万吨项目油品装置,复产节点,宁夏回族自治区工信厅,https://gxt.nx.gov.cn/xwzx/gzdt/201809/t20180918_3622726.html,两个系列投运时；原文后续50%及满负荷是计划。
+ningmei,2026-07-02 至 2026-07-07,首次合格油品至全装置满负荷,5,5,日,两个报道节点间的日历日差,复产节点间隔,国家能源集团报,https://epaper.ceic.com/pc/content/202607/20/content_23045.html,大修后节点；不对应运行中接令到合格柴油出库。
+shenhua_erdos,2011–2018,历史运行负荷,85,85,%,108万吨煤直接液化装置；原文未给出负荷测点,近似运行水平,《煤炭科学技术》中国现代煤化工近25年发展回顾·反思·展望,https://www.mtkxjs.com.cn/fileMTKXJS/journal/article/mtkxjs/html/2020/8/437807.html,综述以约数描述持续运行水平。
+shenhua_erdos,2023（单月纪录）,单月投煤负荷,92.7,92.7,%,该分公司报道采用的投煤负荷口径；未披露公式,观测峰值,国家能源集团报,https://epaper.ceic.com/pc/content/202407/19/content_5714.html,单月最高纪录，不是全年的运行均值。
+shenhua_erdos,2026（2026-01披露）,煤浆加工负荷,90,90,%,油煤浆加工量/设计加工量,管理层预测,中国神华重组披露（上交所）,https://static.sse.com.cn/stock/disclosure/announcement/c/202601/601088_20260130_LR1Y.pdf#page=1173,改造后预测的正常水平。
+shenhua_erdos,2027（2026-01披露）,煤浆加工负荷,95,95,%,油煤浆加工量/设计加工量,管理层预测,中国神华重组披露（上交所）,https://static.sse.com.cn/stock/disclosure/announcement/c/202601/601088_20260130_LR1Y.pdf#page=1173,预测条件包括全年无检修。
+yitai_hangjin,2019-11（连续72小时）,考核负荷,108.7,108.7,%,120万吨精细化学品项目；相对装置设计值,短期性能考核,伊泰化工股权资产评估报告（证券公告镜像）,https://stockmc.xueqiu.com/202512/900948_20260101_HROD.pdf#page=11,只验证考核条件下的可达水平。
+yk_future,2026-11-02,当日开工率,70,70,%,100万吨间接液化装置；快讯未披露进料或产量算法,市场快讯点值,隆众资讯（我的钢铁网发布）,https://www.mysteel.com/oilchem/a/26110212/69D80E09E7D9A831.html,行业机构单日报价附带装置数据。
+yk_future,2026-03-21报道,动态调整进料量并分流负荷,,,,成品反应器；未披露全厂比例,企业运行纪实,兖矿能源煤制油分公司报道,https://ykny.shandong-energy.com/77891/78937/2026/03/42976355.html,因反应器压差调整；缺少逐日负荷及价格弹性数据。
+luan,2020-07 至 2021-05,检修、保安全运行与恢复生产,,,,100万吨项目；原文未报期间在运负荷,企业运行纪实,中国金融信息网现场报道,https://www.cnfin.com/cy-lb/detail/20241225/4163921_1.html,报道说明复产前进行了产品价格和经济性评估。
+yitai_demo,截至2015年讲话所述五年运行期,历史装置运行范围,90,110,%,16万吨示范装置；讲话未给出逐日测点,历史运行区间,中国石油和化学工业联合会常务副会长在2015年煤化工论坛的讲话,https://paper.people.com.cn/zgnyb/html/2015-10/19/content_1624321.htm,反映当时技术和产品方案。
+yc_yulin,2017,投产爬坡负荷,40,40,%,15万吨钴基浆态床示范装置设计负荷,试车记录,中科院大连化物所存档的项目技术鉴定报道,https://www.dicp.ac.cn/xwdt/mtcf/202205/W020220525499713772423.pdf#page=1,阶段负荷；公开记录未给出日常在线均值。
+yc_yulin,2019,投产爬坡负荷,85,85,%,15万吨钴基浆态床示范装置设计负荷,试车记录,中科院大连化物所存档的项目技术鉴定报道,https://www.dicp.ac.cn/xwdt/mtcf/202205/W020220525499713772423.pdf#page=1,阶段负荷；公开记录未给出日常在线均值。
+yc_yulin,2020-07,投产爬坡负荷,100,100,%,15万吨钴基浆态床示范装置设计负荷,试车记录,中科院大连化物所存档的项目技术鉴定报道,https://www.dicp.ac.cn/xwdt/mtcf/202205/W020220525499713772423.pdf#page=1,阶段负荷；公开记录未给出日常在线均值。
+yc_yulin,2020-08-08 至 2020-08-11,72小时标定负荷,103,103,%,15万吨钴基浆态床示范装置设计负荷,短期性能考核,中科院大连化物所存档的项目技术鉴定报道,https://www.dicp.ac.cn/xwdt/mtcf/202205/W020220525499713772423.pdf#page=1,阶段负荷；公开记录未给出日常在线均值。
+ningmei,2020,年产能利用率,80,80,%,报告列示年产量/公称年产能400万吨,年产量口径,中科合成油审核问询回复（上交所）,https://static.sse.com.cn/stock/disclosure/announcement/c/202307/001430_20230731_T498.pdf#page=142,该表年产量为320万吨。
+ningmei,2021,年产能利用率,105,105,%,报告列示年产量/公称年产能400万吨,年产量口径,中科合成油审核问询回复（上交所）,https://static.sse.com.cn/stock/disclosure/announcement/c/202307/001430_20230731_T498.pdf#page=142,该表年产量为420万吨。
+ningmei,2022,年产能利用率,105,105,%,报告列示年产量/公称年产能400万吨,年产量口径,中科合成油审核问询回复（上交所）,https://static.sse.com.cn/stock/disclosure/announcement/c/202307/001430_20230731_T498.pdf#page=142,该表年产量为420万吨。
+yitai_hangjin,2020,年产能利用率,94.19,94.19,%,报告列示年产量/公称年产能120万吨,年产量口径,中科合成油审核问询回复（上交所）,https://static.sse.com.cn/stock/disclosure/announcement/c/202307/001430_20230731_T498.pdf#page=142,该表年产量为113.03万吨。
+yitai_hangjin,2021,年产能利用率,102.75,102.75,%,报告列示年产量/公称年产能120万吨,年产量口径,中科合成油审核问询回复（上交所）,https://static.sse.com.cn/stock/disclosure/announcement/c/202307/001430_20230731_T498.pdf#page=142,该表年产量为123.3万吨。
+yitai_hangjin,2022,年产能利用率,99.22,99.22,%,报告列示年产量/公称年产能120万吨,年产量口径,中科合成油审核问询回复（上交所）,https://static.sse.com.cn/stock/disclosure/announcement/c/202307/001430_20230731_T498.pdf#page=142,该表年产量为119.06万吨。
+luan,2020,年产能利用率,40,40,%,报告列示年产量/公称年产能100万吨,年产量口径,中科合成油审核问询回复（上交所）,https://static.sse.com.cn/stock/disclosure/announcement/c/202307/001430_20230731_T498.pdf#page=142,该表年产量为40万吨。
+luan,2021,年产能利用率,63,63,%,报告列示年产量/公称年产能100万吨,年产量口径,中科合成油审核问询回复（上交所）,https://static.sse.com.cn/stock/disclosure/announcement/c/202307/001430_20230731_T498.pdf#page=142,该表年产量为63万吨。
+luan,2022,年产能利用率,100.27,100.27,%,报告列示年产量/公称年产能100万吨,年产量口径,中科合成油审核问询回复（上交所）,https://static.sse.com.cn/stock/disclosure/announcement/c/202307/001430_20230731_T498.pdf#page=142,该表年产量为100.27万吨。
+yitai_demo,2020,年产能利用率,125.75,125.75,%,报告列示年产量/公称年产能16万吨,年产量口径,中科合成油审核问询回复（上交所）,https://static.sse.com.cn/stock/disclosure/announcement/c/202307/001430_20230731_T498.pdf#page=142,该表年产量为20.12万吨。
+yitai_demo,2021,年产能利用率,100.75,100.75,%,报告列示年产量/公称年产能16万吨,年产量口径,中科合成油审核问询回复（上交所）,https://static.sse.com.cn/stock/disclosure/announcement/c/202307/001430_20230731_T498.pdf#page=142,该表年产量为16.12万吨。
+yitai_demo,2022,年产能利用率,131.25,131.25,%,报告列示年产量/公称年产能16万吨,年产量口径,中科合成油审核问询回复（上交所）,https://static.sse.com.cn/stock/disclosure/announcement/c/202307/001430_20230731_T498.pdf#page=142,该表年产量为21万吨。
+luan,2022,合格产品年产量,99.5,99.5,万吨,公司合格产品统计；不做负荷率转换,年产量口径,中国金融信息网现场报道,https://www.cnfin.com/cy-lb/detail/20241225/4163921_1.html,与技术供应商披露的总产量保留各自口径。
+luan,2023,合格产品年产量,96.13,96.13,万吨,公司合格产品统计；不做负荷率转换,年产量口径,中国金融信息网现场报道,https://www.cnfin.com/cy-lb/detail/20241225/4163921_1.html,与技术供应商披露的总产量保留各自口径。
+national,2022,行业年产能利用率,89,89,%,同一行业产量732.8万吨/名义产能823万吨/年,年产量口径,中国石化联合会煤化工专委会统计（中国金融信息网）,https://www.cnfin.com/dz-lb/detail/20230325/3830090_1.html,用于比对分母；不计入七家样本。
+national,2022,行业年产能利用率,98.5,98.5,%,同一行业产量732.8万吨/有效产能744万吨/年,年产量口径,中国石化联合会煤化工专委会统计（中国金融信息网）,https://www.cnfin.com/dz-lb/detail/20230325/3830090_1.html,用于比对分母；不计入七家样本。

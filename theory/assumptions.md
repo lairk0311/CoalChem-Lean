@@ -1,4 +1,4 @@
-# Model assumptions — V3.0
+# Model assumptions — V3.1
 
 ## A. Decision makers and timing
 
@@ -10,9 +10,9 @@
 
 ## B. Enterprise strategies
 
-- $`\mathrm{M}`$: undertake the additional obligation to retain verified emergency capacity.
-- $`\mathrm{N}`$: do not undertake that additional obligation; the project may continue ordinary market production.
-- $`\mathrm{N}`$ does not mean plant closure or exit from the CTL market.
+- $`M`$: undertake the additional obligation to retain verified emergency capacity.
+- $`N`$: do not undertake that additional obligation; the project may continue ordinary market production.
+- $`N`$ does not mean plant closure or exit from the CTL market.
 
 ## C. Emergency supply
 
@@ -20,7 +20,8 @@
 2. The model does not estimate the engineering conversion from nameplate capacity to $`q_e`$.
 3. The government allocates emergency calls proportionally across qualified projects.
 4. Aggregate emergency output cannot exceed the emergency demand gap.
-5. The baseline permits at most one emergency call per year; $`p`$ is the annual probability of a call.
+5. Verified M-projects are contractually obliged to deliver dispatched increments. The illustrative settlement covers variable production costs. Optional refusal or uncertain delivery would require a separate fulfillment model.
+6. The baseline permits at most one emergency call per year; $`p`$ is the annual probability of a call.
 
 ## D. Policies
 
@@ -28,6 +29,8 @@
 - S1: annual payment for verified availability; no additional output subsidy.
 - S2: no capacity payment; subsidy only on verified emergency incremental output.
 - S12: both capacity payment and output subsidy.
+
+The main comparison holds the expected annual support per enrolled project fixed at a common reference state. S12 splits this support between capacity and output. An additional run reproduces the full V3.0 rates. See [contract design](contract_design.md).
 
 Actual product sales revenue is available in every regime when a project is called. The output subsidy is an additional payment, not ordinary sales revenue.
 

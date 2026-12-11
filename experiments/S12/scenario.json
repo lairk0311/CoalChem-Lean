@@ -1,6 +1,6 @@
 {
   "policy_id": "S12",
-  "capacity_payment_rate": 15000.0,
-  "output_subsidy_rate": 2000.0,
+  "capacity_payment_rate": 7500.0,
+  "output_subsidy_rate": 735.2941176470588,
   "annual_admin_cost_yuan": 450000.0
 }

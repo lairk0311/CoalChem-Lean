@@ -1,0 +1,30 @@
+{
+  "base_commit": "41030ba703aaa25240e5e6a549305a4a4f6cc315",
+  "schedule": "table_targets",
+  "product": "qualified_incremental_diesel",
+  "windows": [
+    {
+      "days": 30,
+      "diesel_shortfall_t": 2442400
+    },
+    {
+      "days": 90,
+      "diesel_shortfall_t": 7327200
+    }
+  ],
+  "stress_origin": "first loss of arrivals or refinery feed; represented by July 1 of each simulated year",
+  "national_balance": {
+    "unit": "10,000 tonnes per year",
+    "crude_imports": 57773,
+    "exposed_imports": 19162,
+    "domestic_crude": 21600,
+    "product_yield": 0.56,
+    "diesel_share_of_products": 0.48426150121065376,
+    "diesel_apparent_consumption": 19300,
+    "inventory_release": 0,
+    "replacement_imports": 0,
+    "demand_reduction": 0
+  },
+  "extension": "one uninterrupted call; same contracted verified daily capacity remains available throughout the 90 days; response and mobilization once, annual capacity fee once",
+  "finance": "V3.7 annual planning weight 0.12, not an estimated blockade probability"
+}

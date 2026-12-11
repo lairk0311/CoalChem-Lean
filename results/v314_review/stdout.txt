@@ -1,0 +1,58 @@
+C:\Users\24848\anaconda3\Lib\site-packages\openpyxl\styles\stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+[v314] setup: fleet=859 万吨, B_cap=1120 万, P_net=5546.57, loss_freq=0.3505
+[v314] E1 reconciliation: three-column decomposition, regime and project level
+[v314]   S0: piC=0.142857 (analytic 0.142857) overall=0.2434 crisis=0.9505 regular=0.1256
+[v314]   S1: piC=0.142857 (analytic 0.142857) overall=0.7618 crisis=0.9844 regular=0.7247
+[v314]   S2: piC=0.142857 (analytic 0.142857) overall=0.2434 crisis=0.9505 regular=0.1256
+[v314]   S12: piC=0.142857 (analytic 0.142857) overall=0.7618 crisis=0.9844 regular=0.7247
+[v314] E2 lambda sensitivity (steps_per_year)
+[v314]   lambda=10: S0 crisis=0.6885 (theory 0.6250), S1 crisis=0.8993, dW_corr=4.8093 亿/年
+[v314]   lambda=25: S0 crisis=0.8345 (theory 0.8065), S1 crisis=0.9473, dW_corr=2.5346 亿/年
+[v314]   lambda=50: S0 crisis=0.9071 (theory 0.8929), S1 crisis=0.9706, dW_corr=1.3920 亿/年
+[v314]   lambda=100: S0 crisis=0.9505 (theory 0.9434), S1 crisis=0.9844, dW_corr=0.7048 亿/年
+[v314]   lambda=200: S0 crisis=0.9744 (theory 0.9709), S1 crisis=0.9920, dW_corr=0.3252 亿/年
+[v314]   lambda=400: S0 crisis=0.9870 (theory 0.9852), S1 crisis=0.9959, dW_corr=0.1253 亿/年
+[v314] E3 budget-strength grid kappa * sum(F_i)
+[v314]   kappa=0.5: S1 share=0.5959, crisis=0.9736, W_corr=32.440 亿
+[v314]   kappa=0.75: S1 share=0.6815, crisis=0.9792, W_corr=32.555 亿
+[v314]   kappa=1.0: S1 share=0.7618, crisis=0.9844, W_corr=32.662 亿
+[v314]   kappa=1.5: S1 share=0.8678, crisis=0.9914, W_corr=32.800 亿
+[v314] E3b beta sweep toward the saturated limit
+[v314]   beta=1e-07: S0=0.5054, S1=0.6428
+[v314]   beta=1e-06: S0=0.2434, S1=0.7618
+[v314]   beta=0.0001: S0=0.1429, S1=0.9139
+[v314]   beta=1: S0=0.1429, S1=0.9039
+[v314]   theory limit: S0 -> pi_C = 0.1429, S1 -> 1.0
+[v314] E4 policy boundary over (c_e, t_e): argmax_k welfare per cell
+[v314]   c_e=3700, t_e=0: loss_freq=0.042, k* = S1 (W=10.020 亿)
+[v314]   c_e=3700, t_e=500: loss_freq=0.132, k* = S1 (W=18.596 亿)
+[v314]   c_e=3700, t_e=847: loss_freq=0.260, k* = S1 (W=24.549 亿)
+[v314]   c_e=3700, t_e=952: loss_freq=0.267, k* = S1 (W=26.350 亿)
+[v314]   c_e=3700, t_e=1320: loss_freq=0.350, k* = S1 (W=32.662 亿)
+[v314]   c_e=4200, t_e=0: loss_freq=0.132, k* = S1 (W=10.020 亿)
+[v314]   c_e=4200, t_e=500: loss_freq=0.273, k* = S1 (W=18.596 亿)
+[v314]   c_e=4200, t_e=847: loss_freq=0.350, k* = S1 (W=24.549 亿)
+[v314]   c_e=4200, t_e=952: loss_freq=0.376, k* = S1 (W=26.350 亿)
+[v314]   c_e=4200, t_e=1320: loss_freq=0.447, k* = S1 (W=32.620 亿)
+[v314]   c_e=4700, t_e=0: loss_freq=0.273, k* = S1 (W=10.020 亿)
+[v314]   c_e=4700, t_e=500: loss_freq=0.389, k* = S1 (W=18.596 亿)
+[v314]   c_e=4700, t_e=847: loss_freq=0.460, k* = S12 (W=23.824 亿)
+[v314]   c_e=4700, t_e=952: loss_freq=0.505, k* = S12 (W=25.625 亿)
+[v314]   c_e=4700, t_e=1320: loss_freq=0.621, k* = S12 (W=13.604 亿)
+[v314] E5 corrected-account main table + dual benefit-cost ratios
+[v314]   S0: W_corr=31.957 亿, dW=0.0000 亿, maint_res=273 万
+[v314]   S1: W_corr=32.662 亿, dW=0.7048 亿, maint_res=853 万
+[v314]   S2: W_corr=31.257 亿, dW=-0.7002 亿, maint_res=273 万
+[v314]   S12: W_corr=31.937 亿, dW=-0.0203 亿, maint_res=853 万
+[v314] E6 welfare gap and net/fiscal ratio vs eta
+[v314]   eta=0.00: dW_corr=1.0419 亿, ratio=9.060
+[v314]   eta=0.30: dW_corr=0.7048 亿, ratio=6.129
+[v314]   eta=0.60: dW_corr=0.3677 亿, ratio=3.197
+[v314]   eta=0.80: dW_corr=0.1430 亿, ratio=1.243
+[v314]   eta=1.00: dW_corr=-0.0917 亿, ratio=-0.798
+[v314]   eta* (corrected account) = 0.9250054832463637
+[v314] E7 trajectory resimulation at lambda=100 (beta=1e-6, 30 paths, 60 years)
+[v314]   fig14_5 saved
+[v314] figures saved (fig14_1..fig14_4)
+[v314] ALL DONE in 21s

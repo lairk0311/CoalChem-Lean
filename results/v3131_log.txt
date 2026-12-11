@@ -1,0 +1,22 @@
+[v3131] V3.13.1: corrected 7-plant baseline + construction calendar
+C:\Users\24848\anaconda3\Lib\site-packages\openpyxl\styles\stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+[v3131] E0 fleet 859.00 Mt/yr (7 plants), B_cap = 11.2 M/yr, P_net = 5547, loss share = 0.350
+[v3131] registry audit tables saved (operating / comparison / calendar / reserve)
+C:\Users\24848\anaconda3\Lib\site-packages\openpyxl\styles\stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+[v3131] E0 baseline suite done
+[v3131] E1 T0 (2026.90, 859.00 Mt, 7 plants): S0 share=0.243, S1 share=0.762, S1 W=32.75 yi
+[v3131] E1 T1 (2027.50, 959.00 Mt, 8 plants): S0 share=0.249, S1 share=0.760, S1 W=36.49 yi
+[v3131] E1 T2 (2028.00, 1359.00 Mt, 9 plants): S0 share=0.241, S1 share=0.763, S1 W=51.64 yi
+[v3131] E1 T3 (2029.50, 1575.00 Mt, 10 plants): S0 share=0.243, S1 share=0.760, S1 W=59.74 yi
+[v3131] E1 T4 (2029.75, 1875.00 Mt, 11 plants): S0 share=0.242, S1 share=0.757, S1 W=71.00 yi
+[v3131] fig13_11 calendar path saved
+[v3131] E2 hami 乐观 @2027.75: T2 arrives 2027.75, S1 share=0.763 (membership fixed -> steady state invariant)
+[v3131] E2 hami 基准 @2028.0: T2 arrives 2028.00, S1 share=0.763 (membership fixed -> steady state invariant)
+[v3131] E2 hami 保守 @2028.5: T2 arrives 2028.50, S1 share=0.763 (membership fixed -> steady state invariant)
+[v3131] E3 coverage @theta=30% (gap 3057万吨): 在产（7家）=28.1%, 在产+在建（T4）=61.3%, 在产+在建+储备（全口径）=97.3%
+[v3131] E4 pi_L=0.00: W_S0=31.985 yi, gap=0.763 yi
+[v3131] E4 pi_L=0.10: W_S0=30.670 yi, gap=2.077 yi
+[v3131] E4 pi_L=0.20: W_S0=29.356 yi, gap=3.388 yi
+[v3131] done in 81s

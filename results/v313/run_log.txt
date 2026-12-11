@@ -1,0 +1,7 @@
+[v313] price-state estimation (real diesel data) ...
+C:\Users\24848\anaconda3\Lib\site-packages\openpyxl\styles\stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+[v313] fleet 959 Mt/yr, B_cap = 12.8 M yuan/yr, P_net mean = 5547 yuan/t, loss-state share = 0.350
+C:\Users\24848\anaconda3\Lib\site-packages\openpyxl\styles\stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+[v313] done.

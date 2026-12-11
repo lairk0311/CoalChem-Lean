@@ -1,0 +1,2 @@
+validation_path,price_seed,validation_paths,policy,year,project_id,alive,load,calendar_days,negative_cash_days,max_drawdown_yuan,fixed_cost_yuan,adjustment_cost_yuan,ledger_ordinary_cash_yuan,engine_ordinary_cash_yuan,reconciliation_gap_yuan
+0,2181738960,2048,S0,2027,yk_future,True,1.00000000,365,72,92863982.85271838,120000000.00000000,11250000.00000000,1270648545.05240464,1270648545.05240440,0.00000024

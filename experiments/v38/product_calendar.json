@@ -1,0 +1,40 @@
+{
+  "first_year": 2027,
+  "last_year": 2041,
+  "national_balance_wan_tpy": {
+    "refined_product_consumption": 37800,
+    "domestic_crude": 21600,
+    "crude_imports": 57773,
+    "route_exposed_crude": 19162,
+    "refined_product_yield": 0.56
+  },
+  "source_accounting": {
+    "route_exposure": "33.17% is exposure estimated using the given route shares. The original table's 1,235 wan tonnes for Iran is a scenario estimate without verified origin accounting.",
+    "price": "Diesel prices may proxy revenues but do not scale the physical product balance."
+  },
+  "reserve_opening_years": {
+    "optimistic": {
+      "rongsheng": 2028,
+      "shaanxi_times": 2032,
+      "hami_reserve": 2033
+    },
+    "baseline": {
+      "rongsheng": 2029,
+      "shaanxi_times": 2033,
+      "hami_reserve": 2034
+    },
+    "conservative_early": {
+      "rongsheng": 2030,
+      "shaanxi_times": 2034,
+      "hami_reserve": 2035
+    },
+    "conservative_late": {
+      "rongsheng": 2031,
+      "shaanxi_times": null,
+      "hami_reserve": 2036
+    }
+  },
+  "opening_convention": "The 7 incumbents start online. The four construction/approved projects use the dated V3.7 register in all scenarios. Reserve years are conditional model inputs; use December 31 of that year. Hami reserve assumes a 2030 start, separate from the Hami 400 phase. Null means absent through 2041 and illustrates Shaanxi's open-ended 2034+ assumption.",
+  "accounting_convention": "All calendar dates from an opening onward count. Every 365 calendar days realizes one year of nameplate at uniform full load; leap-year calendar totals use 366 days. Normal production is included. No extra diesel fraction or crude refinery yield applies to CTL nameplate.",
+  "dispatch": "July 1 is day one for both 30- and 90-day windows. Use actual calendar overlap with each project's in-service dates."
+}

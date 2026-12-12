@@ -1,4 +1,4 @@
-"""Run the current release; retain the historical evaluation API for existing callers."""
+"""Run the V3.8 experiments and retain the historical evaluation API. See run_v3151.py for V3.15.1."""
 import json
 import pandas as pd
 

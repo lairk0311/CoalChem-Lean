@@ -23,6 +23,7 @@ run_cmd do
     ``fee_budget,
     ``jeffreys_row,
     ``microstep_preserves,
+    ``joint_transition_row_sum,
     ``regular_block_probability,
     ``stationary_projection,
     ``crisis_mass,

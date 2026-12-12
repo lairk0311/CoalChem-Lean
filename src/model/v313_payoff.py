@@ -1,20 +1,18 @@
 """V3.13 identity-level payoffs for the capacity-retention game.
 
-Upgrades from the V3.11/V3.12 emergency-increment capacity (t/day) to the
-FULL ANNUAL NAMEPLATE CAPACITY (t/year) of the eight operating projects:
-under the all-out Hormuz benchmark (theta = 30%, D(30%) ~ 30.6 Mt/yr >> the
-9.59 Mt fleet) every tonne of crisis-year CTL output substitutes strategic
-reserve use one-for-one ("the more the better" -- no saturation target),
-so the mobilised quantity of a signed project is its annual capacity K_i.
+Capacity is annual nameplate capacity in t/year. V3.13 used eight
+projects (9.59 Mt/year). The corrected V3.13.1 cohort used in V3.15.1
+has seven (8.59 Mt/year). The benchmark shortage exceeds either total,
+so each tonne delivered displaces a tonne of reserve use.
 
 Regimes (budget-capped capacity fee = the frequency-dependence carrier):
 
     tau_i(A) = B_cap * K_i / K(A)      (K(A) = 0 -> the first signer takes all)
 
-so sum_i tau_i = B_cap identically for every composition A.  With
-B_cap = sum_i F_i the FULL-SIGNATURE fee exactly equals each project's
-maintenance cost F_i, which places the internal steady state at the
-break-even boundary (crowding self-dilution).
+Actual payments sum to B_cap over signed projects for nonempty A.
+An outsider estimates its fee using the current denominator. With
+proportional costs and B_cap = sum_i F_i, the fee at full signature
+exactly equals each project's maintenance cost F_i.
 
 Crisis-state payoff gap (the hysteresis economics):
 
@@ -111,7 +109,7 @@ class V313Regime:
 class V313Env:
     """Price environment and hysteresis parameters of one experiment run."""
 
-    p_net_yuan_per_t: float            # P_net anchor (diesel spot / 1.13, mean)
+    p_net_yuan_per_t: float            # mean net price (product basket in V3.15.1)
     crisis_premium: float = 0.0        # pi_L on the crisis market price
     restart_rate: float = 0.3          # eta: crisis-year restart rate of unsigned capacity
     crisis_probability: float = 1.0 / 6.0   # p_c (user decision)

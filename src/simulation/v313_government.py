@@ -1,25 +1,26 @@
 """V3.13 government layer: rational Stackelberg leader with the reserve-substitution anchor.
 
-Welfare accounts (per year, yuan):
+V3.13 welfare accounts (per year, yuan). For V3.15.1, run_v3151.solve
+also deducts expected real maintenance expenditure from this result.
 
-    W_k = nu * Q_crisis_k                         (reserve-substitution value)
-        - c_soc * Q_crisis_k                      (real resource cost)
-        - e_em * Q_crisis_k                       (crisis-year emissions)
+    W_k = nu * pi_C * Q_crisis_k                  (reserve-substitution value)
+        - c_soc * pi_C * Q_crisis_k               (real resource cost)
+        - e_em * pi_C * Q_crisis_k                (crisis-year emissions)
         - E[sum_{i in A} env_maint_i]             (maintenance activity)
         - lambda_F * Phi_k                        (fiscal deadweight)
 
     Q_crisis_k = eta * K_total + (1 - eta) * E[K(A) | C]     (crisis-year output)
     Q_annual   = (1 - pi_C) * K_total + pi_C * Q_crisis_k    (all-year output)
 
-Fiscal account Phi_k (symmetric across regimes -- the turn-34 commitment):
+Fiscal account Phi_k:
 
-    Phi_k = B_cap * 1{k != S0}                       (capped capacity fee)
+    Phi_k = B_cap * 1{k in S1, S12}                  (capped capacity fee)
           + pi_C * s * E[K(A) | C] * 1{s > 0}        (output subsidy on crisis deliveries)
           + admin_k
-          + (t_ref - t_e) * Q_annual                 (forgone excise on full output)
+          + max(t_ref - t_e, 0) * Q_annual         (forgone excise on full output)
           + P_net * pi_L * pi_C * Q_crisis_S0 * 1{k = S0}   (S0 crisis-market premium)
 
-The policy value lives ONLY in the crisis-year output difference:
+Difference between V3.13 welfare totals:
     W_k - W_S0 = (1 - eta) * pi_C * (nu - c_soc - e_em) * dE[K|C]
                  - lambda_F * (Phi_k - Phi_S0) - dEnv_maint,
 so the survival value of a signed tonne of capacity is

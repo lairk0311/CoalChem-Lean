@@ -1,17 +1,14 @@
 """V3.13 joint Markov chain over (signed set A, price-crisis state S).
 
-State space 2^N x 4 = 1024 for N = 8.  One chain step = one strategy-update
-attempt: the price state switches with the spread-out ANNUAL transition
-(I + (T - I)/m keeps the stationary state marginal exactly equal to that of
-the annual matrix -- the V3.12 column rule), then one uniform project
-updates its strategy with a Fermi probability conditional on the NEW state.
-The chain is homogeneous; the stationary law pi(A, S) is exact (trap-2
-compatible: the price states are the only stochastic driver and they live
-INSIDE the chain, so no external stochastic prices are needed).
+The state count is 2^N x 4. The seven operating projects used since
+V3.13.1 give 512 states. The original eight-project case gives 1024.
+Each microstep draws a new price state from I + (T - I)/m, then selects
+one project uniformly for a Fermi revision conditional on that new state.
+Project identities remain fixed. There is no Moran birth-death step.
 
-Regular states carry identical payoffs, so the L/M/H internal structure
-affects the law only through crisis-roundtrip timing; the crisis state
-carries the hysteresis gap (restart friction eta).
+The three regular states share both the payoff gap and the crisis-entry
+probability. Their internal transitions can therefore be aggregated when
+computing the stationary law of the signed set and crisis indicator.
 """
 from __future__ import annotations
 

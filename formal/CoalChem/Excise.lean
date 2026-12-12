@@ -1,7 +1,8 @@
 import CoalChem.Stationary
 
 /-!
-Exact upper bounds for uniform all-year relief (S5), without gridding tax.
+Exact bounds for S0 at varying tax (Appendix D in V3.15.1).
+The V3.15 supplement calls this uniform all-year relief scenario S5.
 Assumptions: the seven operating capacities of v3131_projects, β=10⁻⁶,
 Fᵢ proportional to capacity with total 11.2 million yuan, N=7, λ=100,
 p=1/6, η=0.3, zero premium, social cost 3700 and environmental damage

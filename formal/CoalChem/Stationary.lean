@@ -33,6 +33,24 @@ theorem microstep_preserves {X : Type} [Fintype X] [DecidableEq X]
     ← Finset.sum_mul, Finset.sum_sub_distrib, hπ]
   simp
 
+/-- Section 3.3. After the price move to z', project i redraws its status.
+The two target maps correspond to inserting or erasing i in the signed set.
+Neither must change A, and distinct projects may lead to the same target.
+Normalization needs no bounds on q, since q and 1-q sum to one. -/
+theorem joint_transition_row_sum {X Z I : Type}
+    [Fintype X] [DecidableEq X] [Fintype Z] [Fintype I] [Nonempty I]
+    (T : Z → Z → ℝ) (q : X → Z → I → ℝ) (sign leave : X → I → X)
+    (hT : ∀ z, (∑ z', T z z') = 1) (A : X) (z : Z) :
+    (∑ z', ∑ A', T z z' / Fintype.card I *
+      ∑ i, (q A z' i * (if A' = sign A i then 1 else 0) +
+        (1 - q A z' i) * (if A' = leave A i then 1 else 0))) = 1 := by
+  have hn : (Fintype.card I : ℝ) ≠ 0 := by positivity
+  refine Eq.trans ?_ (hT z)
+  apply Finset.sum_congr rfl
+  intro z' _
+  rw [← Finset.mul_sum, Finset.sum_comm]
+  simp [Finset.sum_add_distrib, mul_ite, div_mul_cancel₀ _ hn]
+
 /-- D1. For a fixed strategy transition let U be its probability conditional
 on a new regular price. The total probability of reaching that regular block
 is independent of the source regular price and its internal transition row.

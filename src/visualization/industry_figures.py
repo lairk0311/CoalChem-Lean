@@ -26,7 +26,8 @@ NAMES = {"ningmei": "宁煤", "shenhua_erdos": "鄂尔多斯一期", "yitai_hang
 
 def paper_style():
     families = set(font_manager.get_font_names())
-    choices = ("Noto Sans CJK SC", "Microsoft YaHei", "Noto Sans SC", "SimHei", "WenQuanYi Zen Hei")
+    choices = ("Noto Sans CJK SC", "Microsoft YaHei", "Noto Sans SC", "SimHei", "WenQuanYi Zen Hei",
+               "Noto Sans CJK JP")  # Some Matplotlib versions see only the first face in the TTC.
     face = next((name for name in choices if name in families), None)
     if face is None:
         raise RuntimeError("Install Noto Sans CJK SC or Microsoft YaHei for the figures.")

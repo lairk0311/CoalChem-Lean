@@ -1,4 +1,3 @@
-import Mathlib
 import CoalChem.Parameters
 
 namespace CoalChem
@@ -25,11 +24,11 @@ def outputSubsidy (s : ℝ) (policy : Policy) : ℝ :=
   | Policy.S12 => s
 
 /-- Payoff to a rare potential entrant is qEmergency; aggregate supply at x=0 is zero. -/
-def callPerProject (p : ModelParams) (x : ℝ) : ℝ :=
+noncomputable def callPerProject (p : ModelParams) (x : ℝ) : ℝ :=
   if x ≤ 0 then p.qEmergency
   else min p.qEmergency (p.demandGap / (p.nProjects * x))
 
-def payoffGap
+noncomputable def payoffGap
     (p : ModelParams) (policy : Policy)
     (baseMargin a s reliableDailyCapacity emergencyMargin x : ℝ) : ℝ :=
   baseMargin

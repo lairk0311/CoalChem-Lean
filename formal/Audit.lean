@@ -38,7 +38,23 @@ run_cmd do
     ``crisis_redraw_cap,
     ``uniform_relief_bounds,
     ``baseline_saturation_error,
-    ``positive_cut_lowers_welfare]
+    ``positive_cut_lowers_welfare,
+    ``duration_mass,
+    ``duration_rates,
+    ``crisis_carryover,
+    ``duration_constants,
+    ``budget_split,
+    ``spending_growth,
+    ``cash_ceiling,
+    ``equal_budget_difference,
+    ``value_break_even,
+    ``additional_tonnes,
+    ``reference_redraw_tail,
+    ``delivery_redraw_bound,
+    ``delivery_share_bound,
+    ``delivery_below_zero,
+    ``carryover_value,
+    ``delivery_service_cap]
   let mut used : NameSet := {}
   for name in results do
     for axiomName in ← collectAxioms name do

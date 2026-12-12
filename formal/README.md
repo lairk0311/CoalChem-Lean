@@ -1,10 +1,10 @@
-# V3.15.1 数学核验
+# V3.16 数学核验
 
-本目录使用 Lean 4.24.0 与 Mathlib v4.24.0（提交 `f897ebcf72cd16f89ab4577d0c826cd14afaafc7`）。`lake-manifest.json` 固定全部依赖。有限群体模型位于 `CoalChem.Finite` 命名空间。
+本目录采用 Lean 4.24.0 与 Mathlib v4.24.0（提交 `f897ebcf72cd16f89ab4577d0c826cd14afaafc7`）。[论文](../paper/V3.16/CoalChem_V316_RKX.pdf)中的推导、[有限状态求解器](../src/simulation/v316.py)和[数值测试](../tests/test_v316.py)分别承担不同的核验任务。
 
-## 复现
+## 运行
 
-安装 elan 后，在仓库根目录执行以下命令。首次运行需要下载工具链、依赖及其编译缓存。
+安装 elan 后，从仓库根目录执行下列命令。首次下载依赖可能耗时较长。若缓存不可用，Lake 可从源码构建。
 
 ```bash
 cd formal
@@ -13,9 +13,38 @@ lake build
 lake env lean Audit.lean
 ```
 
-如默认编译缓存不可用，可在上述 `lake exe cache get` 命令前加 `USE_FRO_CACHE=1` 使用 Mathlib 支持的备用缓存。跳过缓存下载也可由 Lake 从源码构建。
+[审计脚本](Audit.lean)检查 47 个列名定理的传递公理依赖，包括本版新增的 16 个。允许的公理是 Lean 的命题外延、经典选择和商类型公理。其余 31 个含以往版本的定理，部分结论只在旧参数或税收实验中适用。
 
-本版已执行 `lake build` 和 `lake env lean Audit.lean`。审计脚本逐一核对列出的 31 个公开定理及其传递依赖，仅使用 Lean 的命题外延、经典选择和商类型公理。发现额外公理时，审计命令报错。
+## 与 V3.16 初稿的对应关系
+
+| 论文位置 | Lean 定理 | 所需条件与结论 |
+| --- | --- | --- |
+| 式（8）至（9） | [Budget](CoalChem/Budget.lean) 中的 `duration_mass` | 由二状态平稳流量平衡推出 $\pi_C=p_c/(p_c+\mu)$，其中 $\mu=365/D$。 |
+| 附录 D2、D3 | `duration_rates`、`crisis_carryover`、`duration_constants` | 在给定条件平衡式下推导闭式解及两制度的危机保障率之差。核对参照值 $3/368$、$73/325$ 与旧传递系数 $3/53$。 |
+| 式（12）至（16）、附录 D4 | `additional_tonnes`、`budget_split`、`spending_growth` | 共同动员率下的增供恒等式、按扣除管理费后的预算份额配平、正且不减的签约量带来严格递增的预期按量支出。后一个条件在正文对 S2 单独推导。 |
+| 附录 D4 | `cash_ceiling`、`equal_budget_difference`、`value_break_even` | 年交付量不超过名义年产能时的现金上界。相同年均财政账户下的筹资成本抵消。增供为正时的替代价值临界条件。 |
+| 附录 D3 | [Delivery](CoalChem/Delivery.lean) 中的 `reference_redraw_tail`、`delivery_redraw_bound` | 对最小 15 万吨项目的危机修订概率作指数界，再以七个项目容量加权，覆盖全部非负按量补贴。 |
+| 附录 D3 | `delivery_share_bound`、`delivery_below_zero` | 基于条件平衡式，将修订概率差转化为危机保障率差。参照 S2 的年均增供净价值小于 0.0001 元，无法覆盖管理费的筹资成本。 |
+| 附录 B、D2 | `delivery_service_cap` | 保持参照的项目、维护、常态选择、修订与动员参数，允许任意危机修订指数，证明纯按量合同的有效供给占比严格低于 92.085%。 |
+| 附录 D3 | `carryover_value` | 当两个制度的平均危机修订概率完全相同，按比例分配的维护损害下，净福利差可写成事前保障率差的一次函数。 |
+
+原有 [Stationary](CoalChem/Stationary.lean) 中的 `fee_budget`、`joint_transition_row_sum`、`regular_block_probability` 和 `stationary_projection` 继续用于说明预算分摊、联合转移行和与精确聚合。`conditional_flux` 应用于危机时，退出强度取 $\mu$。S1 和 S12 的修订概率依赖签约组合，不能将无容量款时的常数修订概率直接代入。
+
+### 参照 S2 界限
+
+`delivery_below_zero` 采用以下条件。净价至少为 5496 元/吨，企业应急成本为 3700 元/吨，有效消费税为 1320 元/吨，未签约动员率为 60%，选择强度为 $10^{-6}$，年均容量维护投入上限为 1120 万元。每年 84 个微步，危机进入强度为 $1/30$，平均持续 90 天。净替代价值为 2700 元/吨，财政筹资额外成本率为 20%，S2 年财政账户至少为管理费 20 万元。
+
+证明以实数运算处理 Logit 的右尾。对七项目中任一个，危机修订指数至少为 28，因此即使提高补贴也只能改变小于 $10^{-12}$ 的条件选择概率。该命题对成本上升、不同选择强度或允许危机前签订交付期权的情形不作保证。
+
+### 覆盖范围
+
+定理证明的是列明假定下的代数关系或界限。未形式化核验原始报价、企业成本、全部矩阵的唯一性、浮点舍入、S12 费率根的唯一性、情景搜索的全局最优性或参数的现实识别。[诊断表](../results/v316/diagnostics.csv)逐项核对 24 组四价格全链与两状态投影，其他数值证据见[结果索引](../results/v316/)。
+
+---
+
+# V3.15.1 及更早版本的核验记录
+
+以下保留原参数与原证明对照。这里的危机平均持续一年，主参数为 $p_c=1/6$、$\lambda=100$、$\eta=0.3$。相关常数不应代入 V3.16。
 
 ## 对照论文和代码
 

@@ -1,0 +1,930 @@
+\documentclass[UTF8,a4paper,12pt,fontset=fandol]{ctexart}
+% V3.16 · 研究初稿。请用 XeLaTeX 编译，主文件与 figures 目录同级。
+
+\usepackage{amsmath,amssymb,bm,mathtools,booktabs,tabularx,array}
+\usepackage{graphicx,subcaption,float,geometry,setspace,natbib,hyperref}
+
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+\setstretch{1.35}\setlength{\parindent}{2em}\setlength{\parskip}{0pt}
+\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.2}
+\hypersetup{hypertexnames=false,colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black,
+  pdftitle={基于有限群体演化博弈的煤制油应急产能保有机制及容量补偿政策边界},pdfsubject={V3.16}}
+\setlength{\intextsep}{11pt plus 2pt minus 2pt}
+\widowpenalty=9500 \clubpenalty=9500
+\ctexset{section/format={\centering\Large\bfseries},subsection/format={\raggedright\large\bfseries},
+subsubsection/format={\raggedright\normalsize\bfseries}}
+\setlength{\bibsep}{4pt}
+\renewcommand{\bibfont}{\small}
+\graphicspath{{figures/}}
+
+\hyphenpenalty=10000\exhyphenpenalty=10000\emergencystretch=3em
+\DeclareCaptionLabelFormat{cnlabel}{#1#2}
+\captionsetup{labelformat=cnlabel,labelsep=quad,font=small,skip=5pt}
+% 页末为假说、标题和公式保留必要行数。
+
+\makeatletter
+\newcommand{\needlines}[1]{\par
+  \ifdim\pagegoal=\maxdimen\else
+    \@tempdima=#1\baselineskip\relax
+    \@tempdimb=\pagegoal\relax
+    \advance\@tempdimb-\pagetotal\relax
+    \ifdim\@tempdimb<\@tempdima\relax\newpage\fi
+  \fi}
+\makeatother
+\newcommand{\E}{\mathbb{E}}\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\Ktot}{K_{\mathrm{tot}}}\newcommand{\Kcap}{K(A)}
+\newcommand{\sigmoid}{\sigma}\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Lstate}{\mathrm L}\newcommand{\Mstate}{\mathrm M}\newcommand{\Hstate}{\mathrm H}\newcommand{\Cstate}{\mathrm C}
+
+\newcommand{\tabnote}[1]{\par\smallskip\begingroup\raggedright\footnotesize 注：#1\par\endgroup}
+\newcommand{\Ecap}{\mathbb E_k[K(A)\mid C]}
+\newcommand{\rR}{r_k^{\mathrm R}}\newcommand{\rC}{r_k^{\mathrm C}}
+\newcommand{\cF}{\lambda_F}
+\newcommand{\pbar}{\overline{\boldsymbol{\pi}}_{\mathrm{norm}}}
+\newcommand{\tc}{\mathrm C}
+\raggedbottom
+
+\begin{document}
+\pagestyle{plain}
+\begin{center}
+{\large An Evolutionary Game Analysis of Emergency Capacity Retention and Capacity Compensation in China's Coal-to-Liquids Industry\par}
+\vspace{1.2em}
+{\LARGE\bfseries 基于有限群体演化博弈的煤制油\\[0.4em]应急产能保有机制及容量补偿政策边界\par}
+\end{center}
+
+\begin{center}\small V3.16\quad 研究初稿\end{center}
+
+\noindent\textbf{摘要：}煤制油应急保有应当为事前准备付费，还是在危机发生后按量补贴？本文以7个在产项目、859万吨/年名义产能为基础，将签约组合和价格状态构成512状态联合马尔可夫链。在三种干预制度年均支出同为1150万元的条件下，按企业的内生签约与交付量反求补贴标准，并允许政府在预算上限内节余。设常态平均等待30年、危机平均持续90天、未签约产能有效动员率为60\%。当结算净价为5496.20元/吨、企业与社会可变成本均为3700元/吨时，容量补偿使常态保障率由11.90\%升至69.36\%，危机条件保障率由80.21\%升至93.12\%。折算后年均增供3615吨，年净福利增加98.63万元。若动员率超过约64.04\%，该补偿相对无政策的优势消失。若将危机有效供给目标由90\%提高至95\%，支出最低的选择由无干预转为年均699.28万元的容量补偿。交付毛利下降时，组合或按量工具可能占优。结果表明，评估应急产能政策应同时考察事前准备、危机内调整速度与财政承诺的兑现条件。
+
+\noindent\textbf{关键词：}煤制油；应急产能保有；有限群体演化博弈；容量补偿；财政约束
+
+\section{引言（Introduction）}
+
+原油供应中断会同时影响成品油生产、交通运输和工业运行。在极端中断情景下，库存释放、替代进口与国内增产共同决定供给缺口。煤制油以煤炭生产液体燃料，能够在原油供给受限时提供替代来源（国家发展改革委、国家能源局，2022）。这种替代能力有多大，既取决于建成的名义产能，也取决于危机发生时有多少产能已经具备交付条件。
+
+沿用项目资料中的供需情景，若原油进口减少30\%且暂不计库存释放、替代进口与需求压缩，年化成品油缺口约为3057万吨。7个项目即使全年满负荷交付，名义产能也只相当于缺口的28.1\%。判断提前保有是否合算，还要回答两个更具体的问题。若没有补偿，危机初期有多少产能本来就能交付？危机延续期间，未签约项目能以多快的速度补上差距？
+
+支持战略产能的工具主要包括容量补偿与按量补贴。前者为维持装置可用性付费，后者按实际交付量付费。电力市场研究指出，仅靠电量收入可能无法覆盖备用容量的固定成本，容量市场或容量支付可为保持可用性提供独立收入（Joskow, 2008；Cramton et al., 2013）。我国于2023年建立煤电容量电价机制（国家发展改革委、国家能源局，2023）。煤制油的调用频率、动员条件和产品税负与煤电不同，因而有必要结合危机交付收益重新评估两类工具的作用。
+
+维护装置、培训人员与组织应急演练需要持续投入，增供收益却主要出现在危机期间。若容量补偿预算预先给定，每个项目能够分得的补偿还取决于其他签约项目的产能。相同数量的企业签约，可能对应完全不同的可用产能和单位补偿。因而，分析项目决策需要同时记录签约者的身份、规模及其面对的经营环境。
+
+有限群体演化博弈可以在保留企业身份的同时，描述项目依据相对收益随机调整策略的过程（Weibull, 1995；Sandholm, 2010）。已有研究通过随机选择、成对比较和模仿等机制考察策略传播（Blume, 1993；Fudenberg and Imhof, 2006；Traulsen et al., 2006, 2007）。本文采用单个项目的二元Logit选择。每次获得修订机会的项目比较自身两种策略的收益，群体中的其他项目通过补偿分摊影响这一比较。
+
+政策比较还面临预算口径的差异。按量补贴的单位标准固定时，实际支出随危机持续时间、合同覆盖面和企业交付意愿变化。直接把它叠加到一份完整的容量合同上，无法区分组合工具带来的改进和追加预算带来的改进。反过来，若要求所有工具必须花完同一笔钱，又会让边际效果已经很小的工具承担不必要的支出。
+
+本文以无政策为参照，先用同样的年均财政资源比较三种干预制度，再允许节余，并单独考察危机当年的支付上限。企业决策按当期年化收益差描述，事前维持准备与危机内调整分别由两个条件保障率表示。政府比较跨期平均净福利。由此提出三个可在模型内检验的假说。
+
+\needlines{10}
+
+企业需在常态期为人员、检修和原料保障持续付费，但危机调用的时点和持续时间均不确定。危机发生后较高的交付收益可以激励企业调整策略，却难以完全弥补此前缺少的准备。由此提出假说H1。
+
+\noindent\textbf{假说H1（事前准备缺口）。在无专项支持且危机交付毛利为正的参照情景下，常态条件保障率低于危机条件保障率，跨状态的稳态保障率也低于危机条件保障率。}
+
+\needlines{10}
+
+容量补偿直接影响常态保有收益，按量补贴的增量作用则取决于危机交付的商业回报。当交付收益已足以使企业在获得修订机会时几乎必然签约，额外补贴带来的增供有限。成本上升可能改变这一条件。由此提出假说H2。
+
+\noindent\textbf{假说H2（政策工具差异化）。年均财政支出相同时，交付激励接近饱和的参照情景下，容量补偿比按量补贴更能提高稳态保障率与年净福利。交付毛利下降后，重新分配部分预算用于按量补贴可能提高年净福利。}
+
+\needlines{10}
+
+未签约产能在危机期间能否迅速转为有效供给，取决于产品切换、原料调配、人员组织和设备启动条件。若未签约产能也能充分动员，事前保有能够增加的供给就很少，而维护和财政筹资成本仍然存在。由此提出假说H3。
+
+\noindent\textbf{假说H3（动员摩擦边界）。其他基准条件给定时，容量补偿相对无政策的净福利优势随未签约产能危机有效动员率的提高总体缩小，并在一定动员率下消失。}
+
+本文的分析分为三步。第一，保留每个项目的身份和规模，按项目加入后实际能够分得的金额计算签约收益。第二，推导常态准备对危机保障的传递系数，区分危机到达频率、持续时间和策略修订速度的作用。第三，比较预算相同、允许节余和合同事先锁定三种情形，检验政策排序对交付毛利及财政风险的敏感性。
+
+第二部分界定相关概念与策略修订规则。第三部分构建企业收益、价格转移、联合演化和政府福利模型。第四部分报告计算实验与稳健性结果。第五部分讨论政策含义及研究局限。
+
+\needlines{9}
+\section{预备知识（Preliminaries）}
+本节界定项目策略、危机动员和异步修订规则。主要符号见附录A表\ref{tab:notation}。
+
+\needlines{6}
+
+\subsection{定义（Definition）}
+\noindent\textbf{定义1：有限企业群体（Finite project population）}
+
+以一个在产煤制油项目为一个决策主体。设在产项目数为\(N\)，项目集合为
+\[
+\mathcal I=\{1,2,\ldots,N\},
+\]
+其中项目\(i\)的年度名义产能为\(K_i\)，其策略集合为
+\[
+\mathcal S_i=\{M,U\},
+\]
+其中，\(M\)表示签约保有，项目承担应急保有增量维护成本，并按制度规定获得补偿。\(U\)表示不签约，项目仍然在产，危机期间只有部分产能可以有效动员。无政策情景下，“签约”表示达到同一应急准备标准且不领取专项补贴。
+
+在产项目维持正常生产需要的检修和人员投入在两种策略下相同。\(F_i\)仅包括达到应急标准所需的新增检修、培训、待命、演练和原料保障支出。这里以项目为决策单元，未将同一集团下属项目的联合调度纳入策略集合。
+
+以\(A\subseteq\mathcal I\)表示签约项目集合，将其与指示向量一一对应，记
+\[
+\mathbf a(A)=(a_1,a_2,\ldots,a_N),\qquad a_i=\mathbf 1\{i\in A\}.
+\]
+其中\(a_i=1\)表示项目\(i\)选择签约保有，\(a_i=0\)表示项目\(i\)选择不签约。由此，企业群体共有\(2^N\)种可能的策略组合，任一组合下的签约产能为
+\[
+K(A)=\sum_{i=1}^{N}a_iK_i.
+\]
+
+\noindent\textbf{定义2：联合状态过程（Joint state process）}
+
+企业的策略组合并非在固定价格环境下独立演化。本文将正常经营价格状态和危机状态统一表示为
+\[
+\mathcal Z=\{\mathrm L,\mathrm M,\mathrm H,\mathrm C\},
+\]
+其中，\(\mathrm L\)、\(\mathrm M\)和\(\mathrm H\)分别表示亏损、微利和良好状态，\(\mathrm C\)表示能源供应中断状态。因此，系统在任一时刻的完整状态可以表示为
+\[
+X_t=(A_t,Z_t)\in\mathcal X=2^{\mathcal I}\times\mathcal Z.
+\]
+若企业数量为\(N\)，则联合状态空间包含\(2^N\times4\)个状态。本文采用状态依赖的Fermi策略修订规则描述企业群体变化，并通过价格状态转移矩阵刻画不同经营环境之间的变化。
+
+联合状态过程满足马尔可夫性，即给定当前企业策略组合和价格状态后，下一期状态的条件分布不再依赖更早时期的状态历史。该设定能够将价格状态转换、企业策略修订及危机发生统一纳入有限状态转移矩阵，为后续精确平稳分布的求解提供基础。
+
+\noindent\textbf{定义3：应急产能保有与危机动员摩擦（Emergency capacity retention and mobilization friction）}
+
+签约保有产能与未签约产能在危机状态下具有不同的可动员能力。设产业总名义产能为
+\[
+K_{\mathrm{tot}}=\sum_{i=1}^{N}K_i.
+\]
+
+设签约产能按名义规模交付，未签约产能可交付的份额为\(\eta_i\in[0,1]\)。在给定组合下，危机状态的有效供给以年化流量表示为
+\[
+Q_C(A)=\sum_{i=1}^N K_i[a_i+(1-a_i)\eta_i].
+\]
+若各项目的动员率相同，则\(Q_C(A)=\eta K_{\mathrm{tot}}+(1-\eta)K(A)\)。当\(\eta=1\)时，签约不再增加有效供给。这里的动员率衡量未事先达标的产能能够用于特定危机任务的比例，与日常开工率有不同的分母和用途。签约后满额动员是一项偏乐观的假定。
+
+\subsection{策略修订机制（Fermi revision mechanism）}
+项目在离散的修订时点比较两种可行策略的收益。本文沿用Fermi函数的概率形式（Blume, 1993；Traulsen et al., 2007），将其用于同一项目的二元策略选择。每次只有一个项目可以修订，项目身份和产能保持不变。即使当前所有项目都采取同一策略，获选项目仍可改选另一策略。
+
+具体而言，设项目\(i\)在当前签约组合\(A\)、价格状态\(z\)及政策制度\(k\)下，选择签约策略与不签约策略的收益差为\(\Delta\Pi_i(A,z,k)\)。定义Fermi函数为
+\[
+\sigma(u)=\frac{1}{1+\exp(-u)}.
+\]
+在项目\(i\)已被抽中修订的条件下，若其当前未签约，则转为签约的概率为
+\[
+P_{U\rightarrow M}=\sigma\left(\beta\Delta\Pi_i(A,z,k)\right),
+\]
+若其当前已签约，则转为不签约的概率为
+\[
+P_{M\rightarrow U}=\sigma\left(-\beta\Delta\Pi_i(A,z,k)\right).
+\]
+其中，\(\beta\)为选择强度，反映企业策略修订对收益差异的敏感程度。当\(\beta\)较小时，随机选择因素的作用相对较强；当\(\beta\)较大时，企业更倾向于选择收益较高的策略。
+
+每年有\(\lambda\)个微步。每步先更新价格，再等概率抽取一个项目。基准取\(\lambda=84\)，每个项目平均每年获得12次修订机会。抽取允许重复，项目实际等待时间有长有短。策略调整仅改变本项目的应急准备状态，项目总数与身份均保持不变。
+
+容量补偿按已签约产能分摊，因而相同规模的项目在不同签约组合中可能面对不同的收益差。政府依次给定表\ref{tab:regimes}所列四种制度，企业在每种制度下独立演化至平稳分布。政府据此比较年净福利。
+
+\begin{table}[H]\centering\caption{四种制度及其激励机制（Policy regimes and incentive mechanisms）}\label{tab:regimes}
+\begin{tabularx}{\textwidth}{c c c X}\toprule
+制度 & 容量补偿 & 按量补贴 & 主要作用机制\\\midrule
+S0 & 无 & 无 & 企业依靠正常经营及危机市场收益决定是否保有产能\\
+S1 & 有 & 无 & 通过事前容量补偿覆盖常态应急保有增量成本\\
+S2 & 无 & 有 & 仅对危机时签约项目的合格交付给予按量补贴\\
+S12 & 有 & 有 & 同时提供常态容量补偿和危机交付补贴\\
+\bottomrule\end{tabularx}\end{table}
+
+\section{基于有限群体演化博弈的产能保有方法（Framework via finite-population evolutionary game）}
+
+给定制度\(k\)，项目签约组合为\(A_t\)，价格状态为\(Z_t\)。两者的联合平稳概率为
+\begin{equation}\pi_k(A,z)=\lim_{t\to\infty}\Prb\left(A_t=A,Z_t=z\mid k\right),\tag{1}\end{equation}
+其中，\(t\)为策略修订的微步序号。按该分布计算平均签约产能及其占比，得到
+
+\begin{equation}\overline K_k=\sum_A\sum_z\pi_k(A,z)K(A),\qquad r_k=\frac{\overline K_k}{K_{\mathrm{tot}}},\tag{2}\end{equation}
+其中，\(r_k\)为稳态保障率，表示长期平均签约产能占行业名义总产能的比例。危机条件保障率则只在危机状态下计算。稳态保障率也可从各项目的签约概率计算。令\(p_{ik}\)表示项目\(i\)在制度\(k\)下的平稳签约概率。交换求和次序得
+\[
+ p_{ik}=\sum_{z\in\mathcal Z}\sum_{A\ni i}\pi_k(A,z),\qquad
+ r_k=\sum_{i=1}^N\frac{K_i}{K_{\mathrm{tot}}}\,p_{ik}.
+\]
+这一表示说明项目数量占比与产能保障率的区别。以基准项目为例，400万吨/年和15万吨/年的项目各自签约，都会使签约项目数增加一个，但两者对行业保障率的影响分别约为46.57和1.75个百分点。后文据此核对项目层面与行业层面的结果。
+
+给定相同的签约项目数量，行业交付能力仍取决于哪些项目签约，以及未签约项目能在多大程度上参与动员。下文把准备和交付分开衡量。前者用签约产能占比表示，后者把未签约产能能够交付的部分也计入。财政支出则按合同约定的付费范围计算。
+
+政策效果也有两种比较口径。若政府给定可用资金，比较各合同能实现的年净福利。若政府已明确最低供给要求，则反过来比较满足同一要求的预计支出。两种比较均保留无专项干预的选择。
+
+图\ref{fig:framework}概括四个阶段。先确定项目参数与收益差，再给定制度与项目策略，随后求解联合平稳分布，最后比较四种制度的供给效果、财政成本与年净福利。
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.94\textwidth]{fig13_0_framework.png}
+
+\caption{基于有限群体演化博弈的煤制油产能保有分析框架（A finite-population evolutionary game of coal-to-liquids capacity retention）}\label{fig:framework}\end{figure}
+
+\subsection{企业策略与收益结构（Project strategy and payoff construction）}
+
+设\(B_k\)为制度\(k\)预留的年度容量补偿总额，S0和S2取零。项目\(i\)在比较两种选择时，把其他项目的策略视为给定。若本项目签约，则分摊基数为\(K(A\cup\{i\})\)，可得
+\begin{equation}
+ \tau_i(A,k)=B_k\frac{K_i}{K(A\cup\{i\})}.
+ \tag{3}
+\end{equation}
+不签约者不领取补偿。当已有签约者时，其实领补偿合计为\(B_k\)。无人签约时暂不支付，首个加入者可独得预算。计算潜在进入者的收益时计入其自身产能，可避免大项目在小项目先签约时预期获得超过总预算的金额。
+
+所有制度使用同一危机结算净价\(P_{\mathrm{net}}\)、有效消费税\(t_e\)和企业应急可变成本\(c_e\)。记未补贴单位交付毛利为\(m_C=P_{\mathrm{net}}-c_e-t_e\)。按量补贴\(s_k\)只对危机中签约项目实际交付的全部合格产品支付。项目选择签约相对不签约的年化收益差为
+\begin{equation}
+\Delta\Pi_i(A,z,k)=\tau_i(A,k)-F_i+
+ \ind\{z=\Cstate\}K_i\big[(1-\eta_i)m_C+s_k\big].
+\tag{4}
+\end{equation}
+设\(g_i(z)\)为项目在常态下的经营毛利，表\ref{tab:payoff_matrix}给出各项收益。本文假定应急任务对未签约项目仍有最低调度要求，即使交付毛利为负也履行\(\eta_iK_i\)的供给义务。若可自由停供，负毛利区间的制度边界将随之变化。
+
+\begin{table}[H]\centering\caption{两种策略的年化经营收益（Annualized private payoffs）}\label{tab:payoff_matrix}\small
+\begin{tabular}{lcc}\toprule
+策略 & 常态L、M、H & 危机C\\\midrule
+签约保有\(M\) & \(g_i(z)+\tau_i-F_i\) & \(K_i(m_C+s_k)+\tau_i-F_i\)\\
+不签约\(U\) & \(g_i(z)\) & \(\eta_i K_i m_C\)\\
+\bottomrule\end{tabular}
+\tabnote{共同支出在收益差中抵消。括号内单价按元/吨计，策略收益统一按元/年计。}
+\end{table}
+
+\subsection{价格状态构建（Price-state construction）}
+
+按间接液化项目的产品结构，将柴油、石脑油和液化气的含税市场报价加权，并扣除增值税，得到组合净价
+\[P_{\mathrm{net}}(t)=\frac{P_{\mathrm{basket}}(t)}{1+0.13},\quad P_{\mathrm{basket}}(t)=0.68P_{\mathrm{d}}(t)+0.23P_{\mathrm{n}}(t)+0.09P_{\mathrm{l}}(t).\]
+
+其中，\(P_{\mathrm d}\)、\(P_{\mathrm n}\)和\(P_{\mathrm l}\)分别为柴油、石脑油和液化气报价。统一扣除13\%增值税用于保持跨期可比，分产品税率的敏感性见附录B。式（4）采用全样本有效日度净价的算术平均值作为结算参照，并用其他价格水平检验。划分历史价格状态时，用月均净价构造单位经营毛利
+
+\begin{equation}m(t)=P_{\mathrm{net}}(t)-c_e-t_e.\tag{5}\end{equation}
+当\(m(t)<0\)时为亏损态\(\mathrm L\)，当\(0\leq m(t)<300\)时为微利态\(\mathrm M\)，当\(m(t)\geq300\)时为良好态\(\mathrm H\)，毛利按元/吨计。
+
+根据连续月份的价格状态统计月度转移计数\(C_{ij}\)。为避免有限样本中出现零转移概率，按Jeffreys先验（Jeffreys, 1946）对每个计数加0.5，得到月度转移矩阵
+\begin{equation}P_m(i,j)=\frac{C_{ij}+0.5}{\sum_{\ell=1}^{3}(C_{i\ell}+0.5)}.\tag{6}\end{equation}
+
+其中\(i,j\in\{\mathrm L,\mathrm M,\mathrm H\}\)。常态价格的年度参考矩阵为
+
+\begin{equation}P_{\mathrm{norm}}=P_m^{12}.\tag{7}\end{equation}
+
+将三种常态合称为R，危机记为C。设\(p_c\)为每常态年的危机进入强度，\(D\)为危机平均持续天数，令\(\mu=365/D\)。直接构造微步转移矩阵
+\begin{equation}
+ T_{\lambda}^{RC}=\begin{pmatrix}
+ 1-p_c/\lambda & p_c/\lambda\\
+ \mu/\lambda & 1-\mu/\lambda
+ \end{pmatrix}.
+ \tag{8}
+\end{equation}
+该构造要求\(0<p_c<1\)和\(0<\mu\le\lambda\)，所考察的参数组合均满足。常态与危机的连续驻留步数服从几何分布，期望时长分别为\(1/p_c\)年和\(D\)天。由状态流量平衡可得
+\begin{equation}
+ \pi_C=\frac{p_c}{p_c+\mu}=\frac{p_cD}{365+p_cD}.
+ \tag{9}
+\end{equation}
+参照情景取\(p_c=1/30\)、\(D=90\)，危机时间占比为\(3/368\)，约为0.8152\%。从常态开始，一年内至少进入一次危机的概率为\(1-(1-p_c/\lambda)^\lambda\)。该概率、进入强度和长期时间占比具有不同含义。
+
+\begin{table}[H]\centering\caption{价格状态定义与历史频率（Definitions and frequencies of price states）}\label{tab:price_states}
+\begin{tabular}{ccccc}\toprule
+状态 & 单位经营毛利 & 组合净价区间（元/吨） & 样本频率 & 平稳频率\\\midrule
+亏损态L & \(m<0\) & \(P_{\mathrm{net}}<5020\) & 34.21\% & 34.41\%\\
+微利态M & \(0\leq m<300\) & \(5020\leq P_{\mathrm{net}}<5320\) & 5.92\% & 6.75\%\\
+良好态H & \(m\geq300\) & \(P_{\mathrm{net}}\geq5320\) & 59.87\% & 58.84\%\\
+
+危机态C & 供应中断 & 外生冲击 & -- & 0.82\%\\\bottomrule\end{tabular}
+\tabnote{基于2014年4月至2026年11月的152个月份。前三行以常态为条件，末行为无条件占比。价格区间按\(c_e=3700\)、\(t_e=1320\)元/吨计算。}\end{table}
+
+\begin{table}[H]\centering\caption{常态价格状态年度转移矩阵（Annual transition matrix of regular price states）}\label{tab:annual_matrix}
+\begin{tabular}{cccc}\toprule 当前状态 & 下一期L & 下一期M & 下一期H\\\midrule
+L & 0.4967 & 0.0742 & 0.4291\\M & 0.3209 & 0.0665 & 0.6126\\H & 0.2575 & 0.0637 & 0.6788\\\bottomrule\end{tabular}\end{table}
+
+\subsection{有限群体演化与平稳分布（Finite-population evolution and stationary distribution）}
+
+在获得企业收益差和价格状态转移矩阵后，本文将企业身份组合与价格状态共同纳入联合状态空间。对于基准期的7个在产项目，企业策略组合共有\(2^7=128\)种可能，结合L、M、H、C四种价格状态，联合状态数量为
+\[|\mathcal X|=2^7\times4=512.\]
+
+令\(\pbar\)为\(P_{\mathrm{norm}}\)的平稳行向量，危机结束时按此向量返回常态。用\(\mathbf 1_3\)表示三维全1列向量。实际每一步四种状态之间的转移矩阵为
+\begin{equation}
+ T_\lambda=\begin{pmatrix}
+ (1-\lambda^{-1})I_3+\dfrac{1-p_c}{\lambda}P_{\mathrm{norm}}
+       &\dfrac{p_c}{\lambda}\mathbf 1_3\\[4pt]
+ \dfrac{\mu}{\lambda}\pbar &1-\dfrac{\mu}{\lambda}
+ \end{pmatrix}.
+ \tag{10}
+\end{equation}
+式（7）为常态转换提供参照。式（10）采用概率混合，通常不能通过连乘\(\lambda\)次精确还原原年度矩阵。三种常态的收益差和危机进入强度相同，可以无损合并为一类求解签约组合的分布（附录D）。这也意味着历史亏损月份的频率本身不驱动签约变化。
+
+定义\(q_i(A,z',k)=\sigma(\beta\Delta\Pi_i(A,z',k))\)，即更新价格后，获选项目签约的条件概率。联合链的一步转移为
+
+\[
+\begin{aligned}
+ P_k((A,z),(A',z'))=\frac{T_\lambda(z,z')}{N}
+ \sum_{i=1}^N\Big[&q_i(A,z',k)\,\ind\{A'=A\cup\{i\}\}\\
+ &+(1-q_i(A,z',k))\,\ind\{A'=A\setminus\{i\}\}\Big].
+\end{aligned}
+\]
+该式允许被抽中的项目维持原策略。对所有目标组合求和得到\(T_\lambda(z,z')\)，再对\(z'\)求和即为1。
+
+记制度\(k\)下的平稳行向量为\(\pi_k\)，则
+
+\begin{equation}\pi_kP_k=\pi_k,\qquad\sum_{x\in\mathcal X}\pi_k(x)=1.\tag{11}\end{equation}
+
+有限收益差与选择强度使两种选择在理论上均有正概率。常态三态相互可达，危机可以进入与退出，且存在正概率自环，因此有限联合链具有唯一平稳分布。本文将一行平稳方程替换为归一化约束，直接求解线性方程组。对无容量补偿的制度，另由闭式解核对项目签约概率。
+
+\subsection{政府福利评价与政策选择（Government welfare and policy selection）}
+
+令\(C_{ik}\)为危机状态下项目\(i\)签约的条件概率。期望有效供给的年化流量与跨状态年均产出分别为
+\begin{equation}
+ Q_{C,k}=\sum_i K_i[\eta_i+(1-\eta_i)C_{ik}],
+ \tag{12}
+\end{equation}
+\begin{equation}
+ Q_{\mathrm{ann},k}=(1-\pi_C)K_{\mathrm{tot}}+\pi_CQ_{C,k}.
+ \tag{13}
+\end{equation}
+式（13）按常态名义满产折算。政策评价只计危机供给的安全价值。每次危机平均交付量为\(DQ_{C,k}/365\)，跨全部年份的年均危机交付量为\(\pi_CQ_{C,k}\)。前者按一轮常态和危机中的总交付量取期望，后者还要除以这一轮的平均年数。危机长短不同，不能用一次危机的交付量代替年均增供。
+
+记单位储备替代价值、社会可变成本与生产环境损害分别为\(\nu\)、\(c_{\mathrm{soc}}\)和\(e_{\mathrm{em}}\)，项目增量维护环境损害为\(e_i^m\)。本文省略制度间共同的常态经营净值，年净福利与年度财政账户为
+\begin{equation}
+ W_k=\pi_C(\nu-c_{\mathrm{soc}}-e_{\mathrm{em}})Q_{C,k}
+ -\E_k\!\left[\sum_{i\in A}(F_i+e_i^m)\right]-\lambda_F\Phi_k ,
+ \tag{14}
+\end{equation}
+\begin{equation}
+ \Phi_k=C_k^{\mathrm{admin}}+B_k+\pi_Cs_k\Ecap .
+ \tag{15}
+\end{equation}
+补偿和补贴本金属于转移支付，财政筹资的额外社会成本按\(\lambda_F\Phi_k\)计算。管理费包含在预算中，主比较未另计其直接资源耗用。容量项按预留预算计，按量项按实际签约交付的期望支出计。第4.2.8节分别检验管理资源消耗和空约时节余的影响。各制度税制相同，未计政策间因产量不同产生的税收回流差额。
+
+给定共同的外生情景\(\omega\)及允许签订的合同集合\(\mathcal B(\omega)\)，政府的选择可写为
+\begin{equation}
+ (k^*,B^*,s^*)\in\arg\max_{(k,B_k,s_k)\in\mathcal B(\omega)}
+ W_k(B_k,s_k;\omega).
+ \tag{16}
+\end{equation}
+第一种比较要求干预制度的\(\Phi_k\)都等于\(\bar B\)，S0维持零支出。第二种只要求\(\Phi_k\le\bar B\)，允许政府节余或不干预。第三种要求即使全年全部产能履约也不超额，即\(C_k^{\mathrm{admin}}+B_k+s_kK_{\mathrm{tot}}\le\bar B\)。若签约时尚不知道\(\omega\)，则在所有待考察情景的可行集合交集中选同一份合同。
+
+\section{计算实验（Computational experiments）}
+
+下文先区分项目与价格资料、情景参数和政策选择变量，再依次比较政策机制、参数边界及事前签约的福利风险。各情景使用相同的项目名单、税负和福利评价规则，除特别说明外均只改变所列参数。
+
+\subsection{实验设置（Experimental design）}
+
+\subsubsection{数据（Data）}
+
+以项目为单位，保留七个在产项目和859万吨/年的名义规模（表\ref{tab:projects}）。在建与拟建项目只在后文按日历分期加入。以\(\bar K=K_{\mathrm{tot}}/N\)表示平均产能，增量维护成本为\(F_i=F_0K_i/\bar K\)。取\(F_0=160\)万元/年时，全行业应急增量维护投入上限为1120万元/年，折合每吨年产能约1.30元。
+
+\begin{table}[H]\centering\caption{煤制油在产项目及名义产能（Operating CTL projects and nameplate capacity）}\label{tab:projects}
+\begin{tabular}{clc}\toprule 序号 & 项目名称 & 名义产能（万吨/年）\\\midrule
+1 & 神华宁煤煤间接液化 & 400\\2 & 伊泰杭锦旗项目 & 120\\3 & 神华鄂尔多斯直接液化一期 & 108\\4 & 兖矿煤间接液化示范项目 & 100\\5 & 潞安油化电热一体化一期 & 100\\6 & 伊泰16万吨示范项目 & 16\\7 & 延长石油榆林合成气制油项目 & 15\\\midrule 合计 & & 859\\\bottomrule\end{tabular}\end{table}
+
+价格资料包括Wind柴油0\#现货基准价、山东市场石脑油报价和国家统计局液化气市场价。归档序列覆盖2014年4月23日至2026年11月11日，共3116行，组合净价有效值3113个。液化气旬价向前填充至日频，石脑油早期价格按重叠期与柴油价格之比的中位数约1.0799重建，涉及1990行。样本日均净价为5496.20元/吨，月度序列有152个均值和151组相邻转移。首尾月按已有观测计算。按表\ref{tab:price_states}的标准，亏损月份占34.21\%，表\ref{tab:annual_matrix}对应的平稳亏损频率为34.41\%。
+
+供给压力测试沿用项目资料中的年化情景，进口量、国内原油产量、成品油需求分别取57773、21600、37800万吨，收率取56\%。以\(\theta\)表示进口中断比例，供需缺口为
+\[
+ G(\theta)=\max\{0,37800-0.56[21600+57773(1-\theta)]\}.
+\]
+该算例仅用于刻画供需量级，不根据缺口大小推断危机概率、动员率或每吨安全价值。图\ref{fig:data}列示年化缺口与价格轨迹。
+
+\begin{figure}[H]\centering
+\includegraphics[width=.97\linewidth]{fig02_data.pdf}
+\caption{年化供需缺口与组合净价（Annualized shortfall and net basket price）}\label{fig:data}
+\end{figure}
+
+\subsubsection{对比制度（Baseline regimes）}
+
+S0作为无专项干预的参照，不占用财政额度。S1只按可用产能付费，S2只按签约项目危机交付量付费，S12在两者之间分配同一份额度。年管理费分别为0、30、20和45万元。取\(\bar B=1150\)万元/年，使S1扣除管理费后正好等于基准的全行业增量维护成本。改变维护成本时仍固定这笔预算，以免成本上升自动带来补偿增加。
+
+令\(f\)为扣除管理费后分给容量补偿的比例。对三种干预制度，按下式反求费率
+\[
+ B_k=f(\bar B-C_k^{\mathrm{admin}}),\qquad
+ \pi_Cs_k\Ecap=(1-f)(\bar B-C_k^{\mathrm{admin}}).
+\]
+S1、S2对应\(f=1,0\)。S12先以\(f=1/2\)作为便于解释的对照，再遍历其他份额。预期交付量随费率变化，因此每次试算都重新求解平稳分布。情景参数在签约前给定，同一情景内费率固定。不同情景下分别配平，与事先承诺一份固定合同是两种不同的决策。
+
+另设100、200、300元/吨三档固定补贴，组合制度在这些对照中保留1120万元容量补偿。该组结果用来说明额外增加支出的影响。预算上限下的合同选择允许节余，并以300元/吨作为报价上界。
+
+\subsubsection{参数设置（Parameter settings）}
+
+本文采用两组互补的价格与成本参照。第一组保留全样本净价5496.20元/吨和企业成本3700元/吨，用于逐项解释与早期算例的差异。第二组按同一年度的价格与成本量级配对。伊泰化工2024年主营业务成本561808.64万元，销量133.99万吨，折合4192.91元/吨。同期样本净价为6194.40元/吨，分别取最接近的研究档位，得到\((P_{\mathrm{net}},c_e)=(6200,4200)\)。该年度是所用公告中最近一个有完整实绩的年度。企业产品包含费托蜡等，成本还含固定费用分摊，因此同年对照用于核对量级，不能据此识别全行业应急边际成本（内蒙古伊泰煤炭股份有限公司，2026）。
+
+危机进入强度、持续期和未签约动员能力缺少同一口径的观测资料。以\((p_c,\eta)=(1/30,60\%)\)代表低频中断与部分动员并存的情形，以90天表示一个季度量级的平均持续期。国际能源署的90天净进口储备义务与2022年为期六个月的联合释放安排提供了不同的规划时域（IEA，2022；IEA，未注明日期）。两者均不能估计本文的危机时长分布。行业统计中的2022年名义产能利用率为89.0\%，有效产能利用率为98.5\%（马悦然，2023），也不能直接代替特定任务的未签约动员率。
+
+\begin{table}[H]\centering\caption{共同参照值与计算范围（Common reference values and scenario ranges）}\label{tab:settings}\footnotesize
+\begin{tabularx}{\linewidth}{lcX}\toprule
+参数及单位 & 参照值 & 对照设置\\\midrule
+项目数与名义产能 & 7个、859万吨/年 & 建设情景分期增加\\
+选择强度\(\beta\)（年/元） & \(10^{-6}\) & \(10^{-7}\)至\(10^{-5}\)，另检验规模调整\\
+年修订微步数\(\lambda\) & 84 & 14、28、50、84、100、200\\
+危机进入强度\(p_c\)（每年） & 1/30 & 1/6、1/15、1/30、1/60\\
+平均持续期\(D\)（天） & 90 & 30、90、180、365\\
+未签约动员率\(\eta_i\) & 60\% & 30\%、60\%、80\%、项目异质\\
+企业应急成本\(c_e\)（元/吨） & 3700 & 3700、4000、4200、4500、4700\\
+有效消费税\(t_e\)（元/吨） & 1320 & 四制度保持一致\\
+危机结算净价（元/吨） & 5496.20 & 5000、5496、5800、6200、6500\\
+储备替代价值\(\nu\)（元/吨） & 6500 & 5000、6500、8000\\
+增量维护成本\(F_0\)（万元/年） & 160 & 80、160、320、800\\
+筹资额外成本率\(\lambda_F\) & 20\% & 10\%、20\%、30\%\\
+按量补贴\(s_k\)（元/吨） & 按预算反求 & 固定100、200、300及预算内搜索\\
+\bottomrule\end{tabularx}
+\tabnote{参照净价计算保留未取整均值。全组合用5496元/吨。社会可变成本先取3700元/吨，再考察与企业成本同步变化。生产环境损害为100元/吨，维护环境损害为每项目平均2万元/年，按产能分配。}
+\end{table}
+
+\(F_0\)衡量现有装置追加的应急准备开支，行政支出和筹资成本率也采用情景值。储备替代价值\(\nu\)代表危机时多获得一吨合格产品所避免的替代采购及短缺损失，不能与企业收到的结算净价重复相加。对缺少独立估计的参数，下文同时报告福利转为零的临界值。
+
+\subsubsection{评价标准（Evaluation criteria）}
+
+保障率以签约项目的名义产能为分子。分别在常态、危机及全部状态下取平稳期望，得到
+\begin{equation}r_k^{\mathrm R}=\frac{\E[K(A)\mid z\ne\Cstate]}{K_{\mathrm{tot}}},\qquad
+r_k^{\mathrm C}=\frac{\E[K(A)\mid \Cstate]}{K_{\mathrm{tot}}},\qquad
+r_k=\frac{\E[K(A)]}{K_{\mathrm{tot}}},\tag{17}\end{equation}
+三者满足全概率恒等式\(r_k=(1-\pi_C)r_k^{\mathrm R}+\pi_C r_k^{\mathrm C}\)。稳态保障率表示跨状态长期平均水平。由于常态转入危机的概率与项目组合无关，常态条件保障率反映进入危机、尚未修订时的就位水平，危机条件保障率则包含危机内追赶的结果。假说H1涉及的差距可以写成
+\begin{equation}r_k^{\mathrm C}-r_k=(1-\pi_C)(r_k^{\mathrm C}-r_k^{\mathrm R}).\tag{18}\end{equation}
+
+政策效果用相对无政策的年净福利增量\(\Delta W_k=W_k-W_0\)与年均危机增供\(\pi_C(Q_{C,k}-Q_{C,0})\)衡量。净福利按万元/年报告，表内各值由未舍入结果独立计算。下文所称占优均指在指定合同集合中年净福利较高。
+
+计算使用两种交叉检验。一是对参照、原参数、高成本、异质动员、短危机与低价六组情景的四种制度，分别求解512状态全链和256状态聚合链。二是将S0和S2的数值解与附录D的闭式解比较。24组全链核对中，项目条件签约概率的最大绝对偏差小于\(5\times10^{-14}\)。
+
+\subsection{结果和分析（Results and analysis）}
+
+先在同一财政额度下检验H1与H2，再考察预算和动员率如何改变H3的适用范围。随后将危机持续期与策略修订频率交叉，并放松企业成本、项目构成和合同信息等假设。
+
+\subsubsection{容量补偿的优势与机制分解（Superiority and mechanism decomposition）}
+
+参照情景下，未补贴交付毛利为476.20元/吨。即使是最小的15万吨项目，获得危机修订机会时，其签约相对收益的Logit指数也超过28。追加补贴很难再改变其选择。然而危机初期仍有相当多的项目尚未获得修订机会。无政策时，常态保障率为11.90\%，危机条件保障率为80.21\%，稳态保障率为12.45\%。H1描述的事前准备缺口成立，单凭这一差距还无法判断干预的福利效果。
+
+\begin{table}[H]\centering\caption{相同年均财政支出下的制度比较（Equal expected spending）}\label{tab:base}\small
+\begin{tabular}{lrrrrrrr}\toprule
+制度 & 容量款 & 按量费率 & 常态 & 危机 & 稳态 & 年净福利 & 相对S0\\\midrule
+S0 & 0.00 & 0.00 & 11.90 & 80.21 & 12.45 & 17269.45 & 0.00\\
+S1 & 1120.00 & 0.00 & 69.36 & 93.12 & 69.55 & 17368.08 & +98.63\\
+S2 & 0.00 & 201.18 & 11.90 & 80.21 & 12.45 & 17039.45 & \ensuremath{-}230.00\\
+S12 & 552.50 & 91.59 & 38.30 & 86.14 & 38.69 & 17190.48 & \ensuremath{-}78.97\\
+\bottomrule\end{tabular}
+\tabnote{容量款、年净福利和相对增量以万元/年计，按量费率以元/吨计。三项保障率以\%计。S1、S2和S12的年均财政支出均为1150万元，S0为零。S12取净预算各半。}
+\end{table}
+
+图\ref{fig:comparison}显示，S1的常态保障率比S0高57.46个百分点，危机条件保障率仅高12.91个百分点。根据附录D的传递式，危机中获选后的签约概率若已接近1，常态保障率差距约有\(73/325=22.46\%\)保留在危机条件保障率中。未签约项目能自行交付60\%的产能，使有效增供只有危机签约产能差的40\%。
+
+\begin{figure}[H]\centering
+\includegraphics[width=.97\linewidth]{fig03_comparison.pdf}
+\caption{常态准备、危机追赶与净福利（Preparedness, catch-up and welfare）}\label{fig:comparison}
+\end{figure}
+
+S1把危机有效供给从791.00万吨/年提高到835.35万吨/年。两者相差44.35万吨/年，按一次危机的平均时长折合约10.935万吨，按全部年份平均为3615.28吨/年。每吨危机供给的社会净价值为\(6500-3700-100=2700\)元。以万元/年为单位，可将净福利增量分解为
+\[
+\Delta W_1=
+\underbrace{976.12}_{\text{供给净价值}}
+-\underbrace{639.50}_{\text{维护投入}}
+-\underbrace{7.99}_{\text{维护环境损害}}
+-\underbrace{230.00}_{\text{筹资成本}}
+=98.63 .
+\]
+因此，保障率明显提高和净福利增幅有限可以同时出现。S2在参照情景下几乎没有带来额外供给，年净福利下降230万元。S12将一半净预算从事前准备转向交付，增加的安全价值不足以覆盖相应成本。H2的第一部分在该情景下成立。
+
+\subsubsection{选择强度与补偿预算的作用（Selection intensity and budget strength）}
+
+固定\(\beta\)意味着对相同金额的收益差采用相同的选择强度。由式（4），没有容量款和补贴时，危机签约概率由5\%升至95\%所需的单位毛利跨度为
+\[
+ \frac{2\ln 19}{\beta K_i(1-\eta_i)}.
+\]
+400万吨与15万吨项目的跨度分别为3.68和98.15元/吨。前者贡献了27.12万吨/年的危机年化增供，约占全行业增量的61.1\%。这既与名义规模有关，也与相同单位毛利在大项目上对应更高的收益总额有关。
+
+若取\(\beta_i=\beta(\bar K/K_i)^\gamma\)，当\(\gamma\)依次为0、0.5和1时，S1相对S0的年净福利增量分别为98.63、74.72和42.43万元。若共同选择强度降至\(3\times10^{-7}\)，该增量为负57.56万元。因而，固定\(\beta=10^{-6}\)适合用于统一比较，不能代替对企业决策反应的估计。附录C列示响应曲线。
+
+保持其他条件不变，将S1容量预算从1120万元的四分之一提高至两倍，稳态保障率由26.68\%提高至90.23\%。四分之一、全额、两倍预算对应的年净福利增量分别为19.92、98.63和负6.33万元。补偿继续扩大时，新增签约产能不足以抵消维护和筹资成本。
+
+\begin{figure}[H]\centering
+\includegraphics[width=.97\linewidth]{fig04_split.pdf}
+\caption{同一净预算中容量份额的作用（Allocation between capacity and delivery）}\label{fig:split}
+\tabnote{各点按年均总支出1150万元重新配平。0和100\%分别采用S2和S1的管理费。圆圈标示每隔1个百分点搜索所得最高值，三个纵轴量程不同。}
+\end{figure}
+
+图\ref{fig:split}进一步将预算总额固定，比较容量款与交付补贴的分配。在企业成本为3700、4200和4700元/吨时，年净福利最高点对应的容量份额分别为100\%、85\%和0。按量补贴的作用随交付毛利而变化，不能据某一个成本点认定固定比例的组合合同普遍有效。
+
+\subsubsection{动员摩擦与政策必要性边界（Mobilization friction and the necessity boundary）}
+
+S1的财政与维护支出按年发生，保有带来的安全价值仅在危机中实现。表\ref{tab:eta}交叉改变进入强度与动员率，其他条件保持不变。平均等待30年时，动员率从30\%提高到80\%，S1的年净福利增量从830.73万元降至负389.43万元。平均等待60年时，即使未签约产能只能动员30\%，这份全额合同也已低于S0。
+
+\begin{table}[H]\centering\caption{不同进入强度下S1相对S0的年净福利增量（Welfare by entry intensity）}\label{tab:eta}\small
+\begin{tabular}{crrrrr}\toprule
+进入强度 & 危机占比 & \(\eta=30\%\) & \(\eta=60\%\) & \(\eta=80\%\) & 临界动员率\\\midrule
+1/6 & 3.95 & +7339.12 & +3827.00 & +1485.58 & 92.69\\
+1/15 & 1.62 & +2508.99 & +1060.02 & +94.04 & 81.95\\
+1/30 & 0.82 & +830.73 & +98.63 & \ensuremath{-}389.43 & 64.04\\
+1/60 & 0.41 & \ensuremath{-}21.70 & \ensuremath{-}389.67 & \ensuremath{-}634.98 & 28.23\\
+\bottomrule\end{tabular}
+\tabnote{危机占比和临界动员率以\%计，净福利增量以万元/年计。平均持续期为90天，每年84个微步，容量预算1120万元。}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.97\linewidth]{fig05_risk.pdf}
+\caption{动员条件与补偿的盈亏平衡点（Mobilization and break-even conditions）}\label{fig:risk}
+\end{figure}
+
+按每隔1个百分点的动员率取值，图\ref{fig:risk}中的四条福利差曲线均递减。对符号变化区间再求根，参照情景的临界值为64.04\%。反过来，若动员率为60\%，最低进入强度约为0.02995/年，对应常态平均等待约33.39年。H3获得条件性支持。这些数值对应给定金额的S1合同，不能直接用来排除所有较小规模的补偿。
+
+动员率的项目分布也会改变结论。按表\ref{tab:projects}的顺序，为七个项目分别设置80\%、15\%、70\%、60\%、55\%、20\%和45\%的动员率，产能加权均值为62.69\%。若各项目都取同一均值，S1的年净福利增量为32.87万元。保留项目间差异后，具有400万吨产能的最大项目可动员80\%，其危机年化增供贡献从25.29降至13.56万吨，行业净福利增量转为负82.46万元。该组差异用于检验规模和动员能力的相关性，未对具体企业作实际能力评级。
+
+\subsubsection{策略修订频率的敏感性（Sensitivity to the revision frequency）}
+
+增加修订机会会加快危机内追赶。延长危机则具有两种相反的作用，既延长提前准备发挥作用的时间，也让未准备项目有更多机会追上。图\ref{fig:timing}给出两者的联合结果。平均持续90天时，年修订微步数从84增至100，S1相对S0的年净福利增量从98.63万元降至负26.77万元。固定84步时，危机平均持续30、90、180和365天对应的增量分别为负203.41、98.63、218.19和284.17万元。
+
+\begin{figure}[H]\centering
+\includegraphics[width=.97\linewidth]{fig06_timing.pdf}
+\caption{修订速度和持续期的联合作用（Revision frequency and duration）}\label{fig:timing}
+\tabnote{左图各格为S1相对S0的年净福利增量，框内为参照情景。右图为危机条件保障率之差。\(p_c=1/30,\ \eta=60\%\)。}
+\end{figure}
+
+主模型假定危机开始的微步恰有一个项目获得修订机会。若危机转换和项目修订各自按独立泊松时钟发生，允许短危机内一个项目也来不及修订，84步等效频率下的增量为219.98万元，100步等效频率下为83.48万元。后一情形改变了政策排序。按剩余危机期的期望长度折算危机收益，即将危机状态的选择强度乘以\(D/365\)，离散模型的参照增量为98.64万元。若每步在危机中只有一半机会完成修订，则增量升至797.94万元。由此可见，危机时是否真能迅速调整准备状态，直接影响事前保有的价值。
+
+\subsubsection{消费税、应急成本与政策边界（Excise tax, emergency cost and the policy boundary）}
+
+在同一价格和税额下，企业交付毛利随应急成本上升而下降。普惠减税给两种策略带来的常态收益增量相同，在式（4）中抵消。危机期间两种策略交付量不同，减税仍可按\((1-\eta_i)K_i\)改变相对收益。本文把有效税额固定为1320元/吨，集中比较四种合同，不将常态抵消解释为所有情形下减税都无效。
+
+\begin{table}[H]\centering\caption{企业应急成本、配平费率与相对S0的年净福利增量（Private costs and welfare）}\label{tab:cost}\footnotesize
+\begin{tabular}{rrrrrrrc}\toprule
+成本 & 毛利 & S2费率 & S12费率 & S1增量 & S2增量 & S12增量 & 最高\\\midrule
+3700 & 476.20 & 201.18 & 91.59 & +98.63 & \ensuremath{-}230.00 & \ensuremath{-}78.97 & S1\\
+4000 & 176.20 & 201.18 & 91.59 & +98.63 & \ensuremath{-}230.00 & \ensuremath{-}78.96 & S1\\
+4200 & -23.80 & 201.18 & 91.59 & +362.09 & +5594.78 & +5745.81 & S12\\
+4500 & -323.80 & 201.18 & 130.24 & +99.09 & +5628.07 & +3848.61 & S2\\
+4700 & -523.80 & 213.04 & 209.49 & +99.08 & +5290.84 & +2117.97 & S2\\
+\bottomrule\end{tabular}
+\tabnote{结算净价5496.20元/吨，社会可变成本3700元/吨。前四列为元/吨，福利增量为万元/年。S12的容量预算为552.5万元。}
+\end{table}
+
+在表\ref{tab:cost}的合同比较中，企业单位毛利在成本约4176.20元/吨时为零。S1和净预算平分的S12在成本4168.65元/吨附近交叉，S12和S2在4400.81元/吨附近交叉，对应未补贴毛利约为7.55和负224.61元/吨。零毛利、企业签约无差异点和政策福利交点是三个不同的量。这两个政策交点取决于预先约定的预算分法，改变分法需要重新求解。
+
+\begin{figure}[H]\centering
+\includegraphics[width=.97\linewidth]{fig07_markets.pdf}
+\caption{价格与成本组合下的最高福利制度（Price, cost and contract timing）}\label{fig:markets}
+\tabnote{左图按每组事先已知的价格与成本重新配平，右图把表\ref{tab:base}的三份干预合同用于各组情景。两图均包括S0。右图费率固定，实际年均支出随交付量变化。}
+\end{figure}
+
+以图\ref{fig:markets}为例，成本为4700元/吨且净价为5496元/吨时，重新配平的S2费率约为213.11元/吨。若早已按参照水平锁定为201.18元/吨，危机时选择签约的项目大幅减少，S2相对S0的年净福利增量仅25.57万元，低于S1的99.08万元。H2关于组合工具的判断限于交付激励不足且补贴能够跨过签约门槛的情形。
+
+还需检验价格与成本的共同变化。若仅把成本由3700提高至4200元/吨，表\ref{tab:cost}中S12占优。若同期净价也改为6200元/吨，未补贴毛利为680元/吨，危机激励再次接近饱和。保持社会可变成本3700元/吨时，S1仍比S0多98.63万元。若500元成本差额有一半反映真实资源消耗，优势只余8.25万元。若全部反映资源消耗，S1比S0少82.13万元，S0占优。价格与企业成本应尽量按时期配对，成本中的真实资源部分则需另行识别。
+
+\subsubsection{项目建设日历与分段稳态（Construction calendar and segmented stationary states）}
+
+在原项目日历中，伊泰伊犁、国能哈密一阶段、国能榆林后续项目与鄂尔多斯升级示范依次进入。每次加入一个项目后，分别求解该项目集合长期不变时的平稳分布。T0至T4的四状态联合链规模依次为512、1024、2048、4096和8192。阶段间的差异是静态比较，未假定新增项目投产当年就能达到平稳水平。
+
+项目数变化时，令\(\lambda=12N\)，保持每个项目每年平均12次修订机会。新增项目沿用每吨年产能相同的维护费和环境损害。S1分两种情况，一种按名义产能同比增加容量预算，另一种固定为1120万元。前者保持补偿强度，后者考察固定预算的分摊压力。
+
+\begin{table}[H]\centering\caption{项目扩展与稳态保障率（Fleet expansion and stationary coverage）}\label{tab:calendar}\small
+\begin{tabular}{ccrrrrr}\toprule
+阶段 & 项目数 & 产能 & S0 & S1扩额 & S1定额 & 扩额容量款\\\midrule
+T0 & 7 & 859 & 12.45 & 69.55 & 69.55 & 1120.00\\
+T1 & 8 & 959 & 13.45 & 69.80 & 64.76 & 1250.38\\
+T2 & 9 & 1359 & 9.89 & 71.83 & 52.21 & 1771.92\\
+T3 & 10 & 1575 & 9.41 & 72.34 & 47.80 & 2053.55\\
+T4 & 11 & 1875 & 8.35 & 73.06 & 43.06 & 2444.70\\
+\bottomrule\end{tabular}
+\tabnote{产能以万吨/年计，三项保障率以\%计，扩额容量款以万元/年计。新增项目按情景规模一次计入，不含储备层。}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.97\linewidth]{fig08_calendar.pdf}
+\caption{建设日历与两种补偿预算规则（Construction schedule and capacity budgets）}\label{fig:calendar}
+\end{figure}
+
+由表\ref{tab:calendar}与图\ref{fig:calendar}可见，扩展至1875万吨/年后，按产能扩额与维持原预算的稳态保障率分别为73.06\%和43.06\%。两者相对S0的年净福利增量分别为429.82和266.03万元。两种情形的财政投入不同，差额同时包含预算变化的影响。新增项目的建设投资和投产爬坡未在此估算，不能据此评价项目投资回报。
+
+\subsubsection{危机供给与福利结果（Crisis supply and welfare results）}
+
+相同年均支出便于辨认工具机制，预算上限则更接近政府的选择问题。本文在各制度扣除管理费后的可用预算内，按1个百分点划分容量份额，按2元/吨遍历2至300元/吨，并加入不高于300元/吨的配平费率。纯容量、纯按量和零支出均可选。对于全年现金约束，按可行费率上限的1\%逐档搜索，以免漏掉低于2元/吨的合同。各情景在签约前给定，表\ref{tab:menu}报告有限候选集内的最高值。
+
+\begin{table}[H]\centering\caption{年均预算与全年现金上限下的合同选择（Expected and hard annual caps）}\label{tab:menu}\footnotesize
+\begin{tabular}{lcrrrrcr}\toprule
+情景 & 年均约束 & 容量款 & 费率 & 年均支出 & 增量 & 现金约束 & 增量\\\midrule
+参照 & S1 & 1120.00 & 0.00 & 1150.00 & +98.63 & S1 & +98.63\\
+成本4200 & S12 & 939.25 & 26.05 & 1150.00 & +5855.88 & S1 & +362.09\\
+成本4700 & S2 & 0.00 & 213.04 & 1150.00 & +5290.84 & S1 & +99.08\\
+动员异质 & S1 & 459.20 & 0.00 & 489.20 & +86.77 & S1 & +86.77\\
+\(p_c=1/60\) & S0 & 0.00 & 0.00 & 0.00 & 0.00 & S0 & 0.00\\
+\(p_c=1/6\) & S1 & 1120.00 & 0.00 & 1150.00 & +3827.00 & S1 & +3827.00\\
+\bottomrule\end{tabular}
+\tabnote{两种上限均为1150万元。中间四个数值列对应年均约束，最后两列对应全年现金约束。费率以元/吨计，其他金额以万元/年计。增量均以该情景的S0为参照。}
+\end{table}
+
+企业成本为4200元/吨时，组合合同将939.25万元用于容量补偿，按量费率为26.05元/吨，年净福利增量为5855.88万元。即使只用按量补贴，在2元档距下，32元/吨的合同也仅需约199.51万元年均支出，净福利增量为5777.21万元。两者相差约78.66万元。若用固定平分预算的S12和必须用完预算的S2比较，就会低估节余的价值。
+
+动员率异质时，使用全额容量款使净福利下降，允许节余后，459.20万元容量款加30万元管理费的S1在候选集中最高，年净福利增量为86.77万元。若平均等待60年，则所列候选合同均未超过S0。相同的额度应当给各制度相同的选择空间，同时允许不采取行动。
+
+对各制度的候选最优点再次细化，将容量份额步长缩小至0.05个百分点、费率步长缩小至0.1元/吨，表内最高福利制度均不变。成本4200元/吨时，S12容量份额微调至84.75\%，年净福利增量提高约0.02万元。异质动员时，S1年均支出微调至485.28万元，年净福利增量为86.78万元。
+
+若政府先定供给目标，再比较财政需求，参照S0的危机有效供给已占名义产能的92.08\%。若目标为90\%，不必支付补贴。若目标为95\%，候选集中年均支出最低的是S1，需699.28万元，低于净福利最大化时使用的1150万元。企业成本为4200元/吨时，90\%目标由S2以87.41万元达到，95\%目标则需约873.20万元的S12（附录B表\ref{tab:service}）。
+
+年均支出相同的合同可能产生很不相同的当期付款义务。参照S2的年均交付补贴为1130万元，按危机平均持续期折算，单次危机的平均交付补贴约为3.42亿元。S12的对应金额约为1.67亿元。若连续一整年所有产能均按合同交付，两份合同含管理费和容量款的支出上界分别达17.28亿元和7.93亿元。该上界是合同承诺的压力测试，未赋予该路径特定发生概率。
+
+若任何一年都不能突破1150万元，S2的最高费率为\(1130/859=1.3155\)元/吨，净预算平分的S12为\(552.5/859=0.6432\)元/吨。参照情景下，二者预期年均支出分别降至27.39和601.38万元。表\ref{tab:menu}中两个高成本情景均转为S1占优。因而，按量补贴的可行性取决于能否为危机集中支付安排跨年资金。
+
+\subsubsection{收益结构稳健性与盈亏平衡锚（Payoff-structure robustness and break-even anchors）}
+
+\noindent\textbf{财政口径与结构假定。}按量费率固定为100、200、300元/吨时，参照S2年均支出分别为581.69、1143.38和1705.07万元。在完整的1120万元容量预算上叠加这三档费率，S12年均支出分别为1817.07、2469.15和3121.22万元。最后一档相对S0的年净福利增量为负295.61万元。采用表\ref{tab:base}的总额配平后，这一降幅收窄至78.97万元。
+
+将三种干预制度的年管理费统一为30万元，S1仍占优。若在筹资损失以外另将各自的管理费作为真实资源投入扣除，S1的参照净增量降至68.63万元。若按有项目履约时实际支付的容量款配平，S1年净增量的变化不足3元。若潜在进入者仅用当前已签约产能分摊，首位进入者仍取全部预算，S1净增量为115.89万元。由于这种估法可能使新加入者的预期所得超过预算，主结果采用式（3）。
+
+在交付毛利为负时，若允许未签约者停供，将其动员率调整为零，4200与4700元/吨下的等支出最高福利制度仍分别为S12、S2。若保持企业平均成本4200元/吨，让最大项目的成本上浮200元/吨，其余项目相应下调，S12净增量由5745.81万元降至2642.95万元。大项目的签约门槛使行业平均成本不足以概括政策效果。
+
+\noindent\textbf{盈亏平衡与参数贡献。}当其他条件固定时，S1相对S0的临界储备替代价值为6227.18元/吨，临界社会可变成本为3972.82元/吨。平均增量维护成本升至约180.28万元/年，或筹资额外成本率升至约28.58\%，全额容量合同的优势也会消失。表\ref{tab:oneway}可用于判断这些临界值与研究区间的相对位置。
+
+\begin{table}[H]\centering\caption{固定容量预算下的单因素敏感性（One-way sensitivity of S1）}\label{tab:oneway}\footnotesize
+\begin{tabularx}{\linewidth}{llX}\toprule
+变化参数 & 情景值 & 年净福利增量（万元）\\\midrule
+替代价值（元/吨） & 5000、6500、8000 & \ensuremath{-}443.66，+98.63，+640.92\\
+筹资成本率 & 10\%、20\%、30\% & +213.63，+98.63，\ensuremath{-}16.37\\
+维护成本（万元/年） & 80、160、320、800 & +461.69，+98.63，\ensuremath{-}403.60，\ensuremath{-}837.94\\
+\bottomrule\end{tabularx}
+\tabnote{最后一列的数值按第二列所列顺序排列。除所列参数外均取参照值。}
+\end{table}
+
+为解释年净福利差异为何缩小，先复算早期高风险设定。令\(p_c=1/6\)、\(D=365\)、\(\eta=30\%\)、\(\lambda=100\)，进入者按原签约组合预估补偿，S1每年比S0多7047.99万元。采用Shapley分解（Shorrocks，2013），将五项改动按全部120种顺序逐项加入并对边际变化取平均。进入强度下降、动员率提高、危机缩短和分摊调整分别贡献负4998.00、负2095.32、负318.50和负174.90万元。修订频率下调贡献正637.35万元，合计后得到98.63万元。此分解分配了参数间的交互影响，反映两个算例间的差额，不能视为历史因果贡献。
+
+\noindent\textbf{全组合检验。}对修订频率、危机进入强度、动员率、企业成本、结算净价、平均持续期和维护成本七个维度作全组合计算，共38400个基础情景。每个情景在三档储备替代价值和三档筹资成本率下分别计价，共345600个评价情景。固定\(\nu=6500\)、\(\lambda_F=20\%\)的截面见表\ref{tab:grid}。等支出求解时，S2、S12分别有12262、6268组费率超过300元/吨。对这些费率施加上限后，允许相应预算结余。
+
+\begin{table}[H]\centering\caption{不同合同口径下的最高福利情景数（Scenario counts by comparison rule）}\label{tab:grid}\small
+\begin{tabular}{lrrrr}\toprule
+合同口径 & S0 & S1 & S2 & S12\\\midrule
+年均总额配平 & 10146 & 14409 & 10826 & 3019\\
+配平费率封顶300 & 10673 & 15313 & 9557 & 2857\\
+固定费率100 & 12797 & 16951 & 3503 & 5149\\
+固定费率200 & 11132 & 15079 & 5380 & 6809\\
+固定费率300 & 10665 & 14187 & 6152 & 7396\\
+\bottomrule\end{tabular}
+\tabnote{每行38400组。配平组的S12净预算平分，固定费率组的S12保留1120万元容量款。费率单位为元/吨。该截面无福利差在1元以内的并列最高情形。}
+\end{table}
+
+情景数由网格端点和步长决定，不能作为现实胜率。若直接把参照费率带入全部基础情景，S2、S12分别有21983、20461组年均支出高于1150万元。逐情景配平的排序也不能直接用于事先锁定合同。
+
+\noindent\textbf{事前合同选择。}将其他参数固定在参照水平，令价格与成本在表\ref{tab:settings}所列档位内变化。在企业同质、社会成本固定时，两者通过未补贴毛利\(m_C\)影响政策效果。先列出15101份候选合同，剔除在任一情景超出年均额度的合同，对其余合同使用同一可行集合\(\mathcal H\)。对给定合同\(h\)和毛利\(m\)，定义相对当期可选最佳合同的福利损失为
+\[
+ L(h,m)=\max_{j\in\mathcal H}W_j(m)-W_h(m).
+\]
+最大化最差净增量关注能否在各情景下均优于S0。最小化最大遗憾则关注错过各情景最优选择的最大代价（Savage，1951）。二者的决策目标不同。
+
+\begin{figure}[H]\centering
+\includegraphics[width=.97\linewidth]{fig09_regret.pdf}
+\caption{事前固定合同对毛利网格的敏感性（Regret of precommitted contracts）}\label{fig:regret}
+\tabnote{左图放大粗网格遗漏的高损失区间，圆点为落在图内的原价格与成本配对。右图为加密网格选出的S2。纵轴量程不同，均使用相同的4778份可行合同。}
+\end{figure}
+
+\needlines{5}
+图\ref{fig:regret}比较两种网格的结果。仅看25组价格与成本组合，最小最大遗憾合同为309.40万元容量款加134元/吨，最大损失为237.43万元。在负1020至1480元/吨的毛利区间逐元复核时，仍有4778份合同满足所有预算约束，但这份合同在毛利负425元/吨附近的福利损失达到5615.18万元。原因是粗网格跳过了该合同尚不足以触发签约、而其他合同已经能够触发签约的区间。
+
+改按5元和1元步长求解，最小最大遗憾均选中200元/吨的S2，最大损失约327.31万元。补入100份按高毛利端精确配平并经逐点核验的边界合同后，费率为201.18元/吨，最大损失为328.63万元。比较集合扩大后，各情景可达到的最高福利也相应改变。该合同在参照情景下仍比S0少230万元。若改为最大化相对S0的最差净增量，两套候选集都选中1120万元容量款的S1，最低增量为98.63万元。上述保底结论只针对价格与企业成本的不确定性，放宽危机强度或社会成本假定后不能沿用。
+
+\subsection{供给覆盖压力测试（Supply coverage stress test）}
+
+项目日历以外，再将荣盛一期300万吨/年、陕西时代能源一期200万吨/年及哈密600万吨/年储备方案按情景加总。储备方案的进度和可兑现产能存在不确定性，仅在名义规模上考虑。沿用进口受阻算例，若原油进口中断30\%和33\%，年化缺口分别为3056.98和4027.57万吨。这里以进口量的假设降幅描述霍尔木兹冲击，未将其解释为某一航线可直接观测的中断比例。
+
+\begin{table}[H]\centering\caption{不同项目层级下的霍尔木兹情景供给覆盖率（Supply coverage under alternative fleet layers）}\label{tab:coverage}\begin{tabular}{lccc}\toprule
+项目层级 & 名义产能（万吨/年） & \(\theta=30\%\) & \(\theta=33\%\)\\\midrule
+在产（7家） & 859 & 28.1\% & 21.3\%\\
+在产+在建（T4） & 1875 & 61.3\% & 46.6\%\\
+在产+在建+储备（全口径） & 2975 & 97.3\% & 73.9\%\\\bottomrule\end{tabular}\end{table}
+
+表\ref{tab:coverage}为静态名义覆盖上限。以30\%进口中断为例，在产项目名义产能覆盖28.1\%。按参照情景的危机有效供给折算，S0和S1分别可覆盖约25.9\%和27.3\%。其中只有约1.45个百分点来自容量补偿带来的额外供给。若危机只持续数月，分子与分母须按相同时间窗口折算，且仍需核查可替代产品比例、库存和区域运输条件。
+
+\subsection{假说检验汇总与模型假设（Hypothesis tests summary and model assumptions）}
+
+表\ref{tab:hypotheses}汇总模型内的比较。这些判断以设定的任务、收益及信息条件为前提，不构成政策实施效果的因果估计。
+
+\begin{table}[H]\centering\caption{假说、计算结果与适用条件（Hypotheses and qualifications）}\label{tab:hypotheses}\small
+\begin{tabularx}{\linewidth}{c>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}\toprule
+假说 & 主要结果 & 适用条件\\\midrule
+H1 & S0常态、危机和稳态保障率分别为11.90\%、80.21\%和12.45\% & 反映准备与追赶的差异。福利上的不足需另与干预方案比较\\
+H2 & 参照情景下S1占优。净价不变、企业成本提高后，S12或S2可占优 & 需给定费率调整时点、可用预算、社会成本和当年支付上限\\
+H3 & 全额S1与S0的动员率交点约为64.04\% & 以共同动员率、平均等待30年及平均持续90天为条件。较低补偿额有不同的交点\\
+\bottomrule\end{tabularx}
+\end{table}
+
+外推时需注意三项限制。签约者按名义产能交付，未扣减爬坡、合格率与物流损耗。企业根据当期收益差修订，未显式考虑贴现、违约和退出。危机冲击独立于常态价格，若中断同时推高价格、成本和短缺损失，须重新估计联合情景。
+
+\section{总结与政策含义（Conclusion and policy implications）}
+
+容量补偿的价值取决于能够增加多少事前准备、危机内能多快追上，以及增供能否覆盖常年投入。七个项目的参照算例中，S1将常态保障率提高57.46个百分点，危机中的差距缩至12.91个百分点。折算后年均增供约3615吨，年净福利增加98.63万元，约为无政策年净福利的0.57\%。
+
+第一，容量补偿应以可核验的准备为依据。可通过演练记录从指令到合格交付的时长、可动员比例和维护支出。应优先核查大项目未签约时已能完成的供给，避免对原本就能交付的产量重复付费。
+
+第二，结算价格与企业成本应按同期口径复核。净价6200元/吨、企业成本4200元/吨时，若高于基准的500元成本中超过约55\%属于实际资源耗用，全额容量合同即难以覆盖社会成本。若价格偏低使企业无力覆盖交付成本，组合合同可将部分预算用于补足交付激励。
+
+第三，合同评估应分别列出年均支出与当年最高付款义务。允许跨年调度资金时，可在预算上限内同时选择容量款、费率与节余额。若当年不能超支，应按承诺的最大交付量审查合同。事前锁定合同时还需明确是优先保障最低净收益，还是优先限制错过较优合同的损失。
+
+下一步应结合项目演练记录、增量维护清单、分产品成本及危机采购资料，估计动员率与响应速度，区分企业会计成本和社会资源消耗。
+
+\clearpage
+\begingroup
+\setstretch{1.17}
+\setlength{\bibsep}{3pt}
+
+\begin{thebibliography}{99}
+\bibitem[Blume(1993)]{Blume1993}Blume, L. E. 1993. The Statistical Mechanics of Strategic Interaction. \textit{Games and Economic Behavior}, 5(3): 387--424.
+\bibitem[Cramton et al.(2013)]{Cramton2013}Cramton, P., Ockenfels, A., and Stoft, S. 2013. Capacity Market Fundamentals. \textit{Economics of Energy \& Environmental Policy}, 2(2): 27--46.
+\bibitem[Fudenberg and Imhof(2006)]{FudenbergImhof2006}Fudenberg, D., and Imhof, L. A. 2006. Imitation Processes with Small Mutations. \textit{Journal of Economic Theory}, 131(1): 251--262.
+\bibitem[Jeffreys(1946)]{Jeffreys1946}Jeffreys, H. 1946. An Invariant Form for the Prior Probability in Estimation Problems. \textit{Proceedings of the Royal Society of London A}, 186(1007): 453--461.
+\bibitem[Joskow(2008)]{Joskow2008}Joskow, P. L. 2008. Capacity payments in imperfect electricity markets: Need and design. \textit{Utilities Policy}, 16(3): 159--170.
+
+\bibitem[IEA(2022)]{IEA2022}International Energy Agency. 2022. \href{https://www.iea.org/news/iea-confirms-member-country-contributions-to-second-collective-action-to-release-oil-stocks-in-response-to-russias-invasion-of-ukraine}{IEA confirms member country contributions to second collective action to release oil stocks in response to Russia's invasion of Ukraine}. April 7.
+\bibitem[IEA(n.d.)]{IEAStocks}International Energy Agency. \href{https://www.iea.org/about/oil-security-and-emergency-response}{Oil security and emergency response}. Accessed December 12, 2026.
+
+\bibitem[Sandholm(2010)]{Sandholm2010}Sandholm, W. H. 2010. \textit{Population Games and Evolutionary Dynamics}. Cambridge, MA: MIT Press.
+
+\bibitem[Savage(1951)]{Savage1951}Savage, L. J. 1951. \href{https://doi.org/10.1080/01621459.1951.10500768}{The Theory of Statistical Decision}. \textit{Journal of the American Statistical Association}, 46(253): 55--67.
+\bibitem[Shorrocks(2013)]{Shorrocks2013}Shorrocks, A. F. 2013. \href{https://doi.org/10.1007/s10888-011-9214-z}{Decomposition procedures for distributional analysis: a unified framework based on the Shapley value}. \textit{The Journal of Economic Inequality}, 11(1): 99--126.
+
+\bibitem[Traulsen et al.(2006)]{Traulsen2006}Traulsen, A., Nowak, M. A., and Pacheco, J. M. 2006. Stochastic Dynamics of Invasion and Fixation. \textit{Physical Review E}, 74: 011909.
+\bibitem[Traulsen et al.(2007)]{Traulsen2007}Traulsen, A., Pacheco, J. M., and Nowak, M. A. 2007. Pairwise Comparison and Selection Temperature in Evolutionary Game Dynamics. \textit{Journal of Theoretical Biology}, 246(3): 522--529.
+\bibitem[Weibull(1995)]{Weibull1995}Weibull, J. W. 1995. \textit{Evolutionary Game Theory}. Cambridge, MA: MIT Press.
+\bibitem[国家发展改革委和国家能源局(2022)]{NDRC2022}国家发展改革委，国家能源局．2022．“十四五”现代能源体系规划．发改能源〔2022〕210号．
+\bibitem[国家发展改革委和国家能源局(2023)]{NDRC2023}国家发展改革委，国家能源局．2023．关于建立煤电容量电价机制的通知．发改价格〔2023〕1501号．
+\bibitem[财政部和国家税务总局(2008)]{MOF2008}财政部，国家税务总局．2008．中华人民共和国消费税暂行条例实施细则．财政部、国家税务总局令第51号．
+\bibitem[财政部和国家税务总局(2015)]{MOF2015}财政部，国家税务总局．2015．关于继续提高成品油消费税的通知．财税〔2015〕11号．
+
+\bibitem[马悦然(2023)]{CF2023}马悦然．2023．\href{https://www.cnfin.com/dz-lb/detail/20230325/3830090_1.html}{中国石油和化学工业联合会副会长李彬：探索现代煤化工产业高质量发展新路径}．新华财经，3月25日．
+\bibitem[内蒙古伊泰煤炭股份有限公司(2026)]{Yitai2026}内蒙古伊泰煤炭股份有限公司．2026．\href{https://static.cninfo.com.cn/finalpage/2026-01-27/1224950435.PDF}{关于对上海证券交易所监管工作函回复的公告}．伊泰B股，临2026-009，第8--10页．
+
+\end{thebibliography}
+
+\endgroup
+
+\appendix
+\clearpage
+\section*{附录A：主要符号（Appendix A: Major notations）}
+\renewcommand{\thetable}{A\arabic{table}}\setcounter{table}{0}
+
+\begin{table}[H]\centering\caption{主要符号及其含义（Notation and units）}\label{tab:notation}\small
+\begin{tabularx}{\linewidth}{cX}\toprule
+符号 & 含义\\\midrule
+\(\mathcal I,N,i\) & 在产项目集合、项目数与索引。参照情景有7个项目\\
+\(K_i,\bar K,K_{\mathrm{tot}}\) & 单个项目、平均和全行业名义产能，吨/年\\
+\(A,a_i,K(A)\) & 签约组合、项目签约指示变量及签约产能\\
+\(M,U\) & 达到应急准备标准与未达到该标准\\
+\(F_i,F_0\) & 项目增量维护支出和每项目平均支出，元/年\\
+\(e^m_i,e_{\mathrm{em}}\) & 项目维护环境损害（元/年）和生产环境损害（元/吨）\\
+\(k,\bar B,B_k\) & 制度、财政总额度和容量补偿预算，金额按元/年计\\
+\(f,s_k\) & 管理费扣除后的容量款份额与签约交付补贴（元/吨）\\
+\(\tau_i(A,k)\) & 若项目签约，按包含本项目的组合计算的容量款，元/年\\
+\(\Delta\Pi_i,\sigma,\beta\) & 签约收益差（元/年）、Logit函数与选择强度（年/元）\\
+\(\lambda,\rho\) & 每年微步数与危机微步可修订概率，主比较取\(\rho=1\)\\
+\(\mathrm L,\mathrm M,\mathrm H\) & 亏损、微利和良好三种常态价格状态，合称R\\
+\(\mathrm C,p_c,\mu\) & 危机状态、每常态年进入强度与每危机年退出强度\\
+\(D,\pi_C\) & 危机平均持续天数与长期危机时间占比\\
+\(\eta_i\) & 未签约项目可转化为危机合格交付的产能比例\\
+\(P_{\mathrm{net}},t_e\) & 组合结算净价和有效消费税，元/吨\\
+\(c_e,c_{\mathrm{soc}}\) & 企业应急成本和社会可变成本，元/吨\\
+\(m_C,\nu\) & 危机未补贴交付毛利与单位储备替代价值，元/吨\\
+\(Q_{C,k},Q_{\mathrm{ann},k}\) & 危机有效供给的年化流量与跨状态年均产出，吨/年\\
+\(R_{ik},C_{ik}\) & 项目常态与危机条件签约概率\\
+\(\rR,\rC,r_k\) & 常态、危机与全部状态下的产能加权签约率\\
+\(P_k,\pi_k\) & 联合链转移矩阵与平稳分布\\
+\(C_k^{\mathrm{admin}},\Phi_k\) & 年管理费与年均财政账户，元/年\\
+\(\lambda_F,W_k\) & 筹资额外成本率与净福利，后者按元/年计\\
+\bottomrule\end{tabularx}
+\tabnote{微利价格状态\(\mathrm M\)与保有策略\(M\)以上下文区分。正文表格按需要将金额折为万元、产量折为万吨。}
+\end{table}
+
+\noindent\textbf{口径换算。}参照下，平均项目增量维护成本160万元/年，全行业上限1120万元/年。若将其均摊至859万吨名义产能，约为每吨年产能1.304元，相当于3700元/吨企业成本的0.035\%。临界维护费180.28万元/年折算约为1.469元。两者均只涵盖应急标准带来的额外投入，须以项目新增开支核实。
+
+\noindent\textbf{两个价格概念。}结算净价决定企业哪种策略更有利。储备替代价值则回答社会为避免同量短缺愿意付出多少资源。以参照净价为比较基数，6500元/吨相当于额外计入约1004元/吨的安全价值。这个差额是情景假定，未由市场报价直接估出。
+
+\clearpage
+\section*{附录B：项目、价格数据与参数来源（Appendix B: Data and parameter provenance）}
+\renewcommand{\thetable}{B\arabic{table}}\setcounter{table}{0}
+
+表\ref{tab:appendix_projects}列示在产项目的年度名义产能及维护成本。伊泰伊犁项目列入在建层，仅自T1期开始计入。各项目的增量维护成本按相对平均产能缩放，平均每个项目每年160万元。各行分别取整，合计值按未取整数据计算。
+
+\begin{table}[H]\centering\caption{在产项目相对产能与维护成本（Relative capacity and maintenance costs）}\label{tab:appendix_projects}\small
+\begin{tabular}{lccc}\toprule 项目 & 名义产能（万吨/年） & 相对平均产能 & 维护成本（万元/年）\\\midrule
+神华宁煤 & 400 & 3.260 & 521.5\\伊泰杭锦旗 & 120 & 0.978 & 156.5\\神华鄂尔多斯 & 108 & 0.880 & 140.8\\兖矿示范项目 & 100 & 0.815 & 130.4\\潞安项目 & 100 & 0.815 & 130.4\\伊泰16万吨示范 & 16 & 0.130 & 20.9\\延长榆林项目 & 15 & 0.122 & 19.6\\\midrule 合计 & 859 & 7.000 & 1120.0\\\bottomrule\end{tabular}\end{table}
+
+产品组合以柴油、石脑油和液化气为代表。日度组合净价的三个缺失值在主估计中剔除，按时间插值后均值为5497.07元/吨。仅保留石脑油未重建段得到1123个有效报价，均价6364.18元/吨。2025年均价为5799.64元/吨。只用未重建段均价时，在3700、4200、4700元/吨三档成本下，等支出比较均为S1占优。此处同时改变了样本时段与价格构造，无法将差异全部归因于重建。
+
+按财税〔2015〕11号，柴油和石脑油的单位消费税分别为1.20元/升和1.52元/升。按《中华人民共和国消费税暂行条例实施细则》第十条，两者每吨分别折算1176升和1385升（财政部、国家税务总局，2008，2015）。假设石脑油中25\%的去向满足减免条件，液化气在本项计零，则每吨组合产品的有效税额为\(0.68\times1.20\times1176+0.23\times0.75\times1.52\times1385\approx1322.76\)元。基准取整至1320元/吨，企业实际税负另受产品用途和减免资格影响。
+
+统一按13\%剔除增值税是样本标准化约定。若仅自2019年4月起将液化气部分改按9\%计算，其他报价不变，样本净价变为5504.62元/吨。三档成本下的等支出最高福利制度仍依次为S1、S12和S2。归档报价用于复算模型，未据此核定企业实际完税金额。
+
+\begin{table}[H]\centering\caption{伊泰化工披露的成本量级与同期组合报价（Contemporaneous cost and price scales）}\label{tab:paired}\footnotesize
+\begin{tabular}{lrrrrr}\toprule
+时期 & 主营业务成本 & 销售量 & 折合成本 & 组合净价 & 报价数\\\midrule
+2022 & 576228.45 & 128.61 & 4480.43 & 6984.31 & 244\\
+2023 & 550972.97 & 120.35 & 4578.09 & 6444.28 & 249\\
+2024 & 561808.64 & 133.99 & 4192.91 & 6194.40 & 250\\
+2025年1--8月 & 312838.10 & 84.45 & 3704.42 & 5932.22 & 164\\
+\bottomrule\end{tabular}
+\tabnote{成本总额为万元，销量为万吨，折合成本和组合净价为元/吨。来源为伊泰B股临2026-009第8--10页和归档组合价格。2025年1--8月销量为4.25与80.20万吨之和。报价数仅计有效日值。}
+\end{table}
+
+表\ref{tab:paired}按时期配对。主营成本含固定费用分摊，销量含副产品，组合报价也与企业成交价有别。2024年的相邻档位为6200与4200元/吨，2025年前八个月为5800与3700元/吨。成本中的煤、水、电等额外消耗计入社会成本，纯转移支付不重复计算。
+
+\noindent\textbf{固定供给目标下的财政需求。}令\(q\)为危机平均有效供给占名义产能的目标份额。在不预设1150万元总额的情况下，求满足\(Q_{C,k}/K_{\mathrm{tot}}\ge q\)的低支出合同。容量款在0至2400万元之间按10万元递增，费率在0至300元/吨之间按2元递增。对两维相邻点跨越目标的区间分别求根，并对入选的组合合同局部细化。较粗的50万元、5元网格得到相同的制度选择。
+
+\begin{table}[H]\centering\caption{达到给定有效供给目标的低支出合同（Least outlay found for each supply target）}\label{tab:service}\footnotesize
+\begin{tabular}{rccrrr}\toprule
+企业成本 & 供给目标 & 制度 & 容量款 & 按量费率 & 年均总支出\\\midrule
+3700 & 90\% & S0 & 0.00 & 0.00 & 0.00\\
+3700 & 95\% & S1 & 669.28 & 0.00 & 699.28\\
+3700 & 97\% & S1 & 1060.14 & 0.00 & 1090.14\\
+4200 & 90\% & S2 & 0.00 & 12.84 & 87.41\\
+4200 & 95\% & S12 & 717.29 & 18.10 & 873.20\\
+4200 & 97\% & S12 & 1108.23 & 19.20 & 1277.63\\
+4700 & 90\% & S2 & 0.00 & 212.84 & 1137.82\\
+4700 & 95\% & S12 & 717.29 & 218.10 & 2098.68\\
+4700 & 97\% & S12 & 1108.23 & 219.20 & 2573.13\\
+\bottomrule\end{tabular}
+\tabnote{结算净价5496.20元/吨。成本、费率以元/吨计，金额以万元/年计，按未舍入参数核验目标。目标为危机条件下的平均流量占比，不保证每次调用均达标。}
+\end{table}
+
+S2的供给上限可独立于费率网格计算。取附录D2的\(y=1\)，保留各项目的\(x\)并按产能加权，得到最高危机有效供给占比约92.0842\%。在相同的常态修订和动员条件下，即使允许任意危机选择指数，该占比也严格低于92.085\%。参照下95\%目标需要事前保有。若企业成本为4700元/吨，搜索中达到该目标的组合合同支出约2098.68万元，超出1150万元年均额度。
+
+\noindent\textbf{复算说明。}配套项目\href{https://github.com/lairk0311/CoalChem-Lean/tree/V3.16}{CoalChem-Lean，V3.16}提供项目清单、组合价格与分情景结果。在项目根目录运行\texttt{python run\_v316.py --all}可重建计算表。
+
+\clearpage
+
+\section*{附录C：演化轨迹与平稳分布（Appendix C: Trajectories and stationary distributions）}
+
+\renewcommand{\thefigure}{C\arabic{figure}}\setcounter{figure}{0}
+以常态条件下的平稳签约组合分布为起点，固定后续微步均处于危机状态，仅按危机修订核递推。图\ref{fig:path}左图的第0步表示危机刚到、尚无项目修订的时点。在连续七次机会后，S0与S1的保障率分别达到70.05\%和89.58\%。连续21次机会后，两者达到96.54\%和98.80\%。这些轨迹以危机仍在持续为条件，不能等同于混合了不同危机历时的平均保障率。
+
+\begin{figure}[H]\centering
+\includegraphics[width=.97\linewidth]{figC1_path.pdf}
+\caption{危机内的调整与长期签约分布（Adjustment and stationary distribution）}\label{fig:path}
+\tabnote{左图按微步折算天数，右图按无条件平稳分布计算。S0与S2在图示精度下重合。}
+\end{figure}
+
+长期来看，至少一半名义产能处于签约状态的概率在S0、S1和S12下分别为1.32\%、82.69\%和20.35\%。图\ref{fig:beta}说明大项目如何在单位毛利接近无差异点时放大这种差异。纵轴展示被抽中后选择签约的概率，实际条件签约率还受等待修订时间的影响。
+
+\begin{figure}[H]\centering
+\includegraphics[width=.97\linewidth]{figC2_beta.pdf}
+\caption{规模、选择强度与福利敏感性（Scale, selection and welfare）}\label{fig:beta}
+\end{figure}
+
+\clearpage
+
+\section*{附录D：解析命题与证明（Appendix D: Analytical propositions and proofs）}
+
+\noindent\textbf{命题D1（常态价格聚合）。}若三种常态有相同的危机进入强度和相同的策略修订核，则把常态价格合并为R，保留签约组合\(A\)，可精确得到原平稳分布在\((A,\mathrm R/\mathrm C)\)上的投影。
+
+\noindent\textbf{证明。}记价格更新后两类签约组合转移核为\(U_R,U_C\)。从任一常态价格出发，转至常态组合\(A'\)的总概率为\((1-p_c/\lambda)U_R(A,A')\)，转至危机组合\(A'\)的概率为\((p_c/\lambda)U_C(A,A')\)。两者均与原常态价格无关。从危机出发的相应系数为\(\mu/\lambda\)和\(1-\mu/\lambda\)。对平稳方程按目标价格块求和即可得到聚合链的平稳方程。不可约性保证归一化解唯一。\(\square\)
+
+\medskip
+\noindent\textbf{命题D2（无容量款时的条件概率）。}对S0、S2，给定项目\(i\)，省去项目和制度下标。取
+\[
+ x=\sigma(-\beta F_i),\qquad
+ y=\sigma\!\left(\beta\{K_i[(1-\eta_i)m_C+s_k]-F_i\}\right).
+\]
+设危机时每微步有\(\rho\in(0,1]\)的概率允许修订，常态照常修订。令
+\[
+ a=\frac{(N-1)p_c}{\lambda},\qquad
+ b=\left(\frac{N}{\rho}-1\right)\frac{\mu}{\lambda}.
+\]
+常态与危机条件下的签约概率分别为
+\[
+ R=x+\frac{a(y-x)}{1+a+b},\qquad
+ C=y-\frac{b(y-x)}{1+a+b}.
+\]
+
+\noindent\textbf{证明。}二状态价格链在平稳分布下满足详细平衡。以新状态为条件，上一步状态的反向转移概率等于相应的正向转移概率。项目被抽中时按新状态选择，否则保留上一步策略。因此
+\[
+\begin{aligned}
+ R&=(1-1/N)[(1-p_c/\lambda)R+(p_c/\lambda)C]+x/N,\\
+ C&=(1-\rho/N)[(\mu/\lambda)R+(1-\mu/\lambda)C]+\rho y/N .
+\end{aligned}
+\]
+整理得\(R=x+a(C-R)\)、\(C=y+b(R-C)\)。两式相减得到\(C-R=(y-x)/(1+a+b)\)，代回即得。\(\square\)
+
+若改用独立泊松时钟，价格转换与项目修订不同时发生。平稳流量满足\((\lambda/N)(x-R)+p_c(C-R)=0\)以及\((\rho\lambda/N)(y-C)+\mu(R-C)=0\)。此时将系数改为\(a=Np_c/\lambda\)、\(b=N\mu/(\rho\lambda)\)即可。对有容量补偿的合同，计算程序直接对连续时间生成矩阵作均匀化并求解。
+
+\needlines{12}
+\noindent\textbf{命题D3（事前准备向危机保障的传递）。}对任意两项制度，令\(\Delta r^R,\Delta r^C\)为两项条件保障率之差。定义
+\[
+ \bar y_k=\sum_i \frac{K_i}{K_{\mathrm{tot}}}
+ \E_k[q_i(A_t,\mathrm C,k)\mid Z_{t+1}=\mathrm C].
+\]
+其中\(A_t\)是本次修订前的组合，按新价格已经进入危机的条件取期望。则
+\[
+ \Delta r^C=\frac{b\Delta r^R+\Delta\bar y}{1+b}.
+\]
+
+\noindent\textbf{证明。}策略修订依赖组合时，D2第二个平衡式中的\(y\)须改为按上述进入分布计算的条件期望。对各项目按产能加权，得到\(\rC=\bar y_k+b(\rR-\rC)\)。两项制度相减即得。\(\square\)
+
+若两制度获选后的危机签约概率相等，令\(\chi=b/(1+b)\)，则\(\Delta r^C=\chi\Delta r^R\)。参照下\(\chi=73/325\)，早期一年期危机、100个微步时\(\chi=3/53\)。若动员率相同且全部维护成本按产能分摊，令\(v=\nu-c_{\mathrm{soc}}-e_{\mathrm{em}}\)、\(M=\sum_i(F_i+e_i^m)\)，则
+\[
+\Delta W=\big[\pi_C v(1-\eta)K_{\mathrm{tot}}\chi
+ -M(1-\pi_C+\pi_C\chi)\big]\Delta r^R-\lambda_F\Delta\Phi .
+\]
+这也是危机签约激励接近饱和时的近似式。参照情景下括号内约为571.92万元。为弥补230万元筹资成本，S1至少需要将常态保障率提高约40.22个百分点。
+
+对S2还可给出与具体补贴费率无关的界。参照参数下，令\(k_i=K_i/10^4\)，则\(k_i\ge15\)。当净价不低于5496元/吨、企业成本为3700元/吨时，S0的危机选择指数满足
+\[
+ u_i=\frac{k_i}{100}\left[0.4(P_{\mathrm{net}}-5020)-\frac{1120}{859}\right]\ge28.
+\]
+由\(e\ge65/24\)，有\(1-\sigma(u_i)<10^{-12}\)。任意非负按量补贴均不能使签约概率超过1。D2中\(x\)不变，因此按产能加权后\(0\le\Delta r^C\le10^{-12}\)，且\(\Delta r^R\ge0\)。S2相对S0的年均新增供给净价值小于
+\[
+ \frac{3}{368}\,\times2700\times0.4\times8590000\times10^{-12}<0.0001\ \text{元}.
+\]
+仅20万元管理费对应的筹资成本已达4万元，故此时S2的净福利严格低于S0。改变成本、动员率、选择强度或项目规模后，需重新检验指数下界。
+
+\needlines{14}
+\noindent\textbf{命题D4（预算约束与福利交点）。}当预期签约交付为正且随费率不减时，按量支出随非负费率严格增加。若两份合同的年均财政账户相等，筹资成本项在两者的福利差中抵消。若全年签约交付量不超过名义年产能，则第3.4节的全年现金约束保证实际支付不突破额度。
+
+\noindent\textbf{证明。}记\(H(s)=\E[K(A)\mid C]\)。S2下，D2给出\(C\)对\(y\)的系数为\((1+a)/(1+a+b)>0\)，而\(y\)随单位补贴上升。于是对\(0\le s_1<s_2\)，有
+\[
+ \pi_Cs_1H(s_1)<\pi_Cs_2H(s_1)\le\pi_Cs_2H(s_2).
+\]
+支出函数连续，从零趋向无穷，因此正的净预算对应唯一的S2费率。S12的签约行为依赖组合，有限不可约链的平稳分布连续，费率趋高时危机获选者的签约概率趋于1。程序在异号区间求取满足预算方程的根，逐一检验财政残差，不预设S12全局单调或根唯一。
+
+将容量份额与交付预算相加即得\(\Phi_k=\bar B\)。式（14）中相同的\(-\lambda_F\bar B\)可相减消去，对零支出的S0则须保留差额。实际全年签约交付若为\(Q\le K_{\mathrm{tot}}\)，非负费率下\(s_kQ\le s_kK_{\mathrm{tot}}\)，加上预留容量款和管理费仍满足上界。\(\square\)
+
+记\(\Delta M\)为预期维护及维护环境损害增量，若\(\Delta Q_C>0\)，令\(\Delta W=0\)即得储备替代价值交点
+\[
+ \nu^*=c_{\mathrm{soc}}+e_{\mathrm{em}}+
+ \frac{\Delta M+\lambda_F\Delta\Phi}{\pi_C\Delta Q_C}.
+\]
+若\(\Delta Q_C=0\)，直接比较新增成本，不以零增供作分母。
+
+\noindent\textbf{核验范围。}配套Lean程序在给定平衡方程和参数条件下核验危机占比、条件概率代数解、传递恒等式、财政配平、全年现金界、替代价值交点及参照情景S2的上界。项目数据、参数识别、数值交点和合同搜索由独立的数值检验处理，不属于上述形式化证明。
+\end{document}

@@ -1,9 +1,8 @@
-import Mathlib
 import CoalChem.Payoffs
 
 namespace CoalChem
 
-def replicatorField
+noncomputable def replicatorField
     (p : ModelParams) (policy : Policy)
     (baseMargin a s reliableDailyCapacity emergencyMargin x : ℝ) : ℝ :=
   p.kappa * x * (1 - x)

@@ -91,7 +91,7 @@ class PriceStateEstimate:
     def state_at(self, t_e: float | None = None) -> np.ndarray:
         """Reclassify the monthly net prices under a different tax (frequency channel)."""
         tax = self.t_e if t_e is None else t_e
-        margin = self.monthly["p_net"].values - self.c_e - tax
+        margin = self.monthly["p_net_yuan_per_t"].values - self.c_e - tax
         return classify_margins(margin)
 
 

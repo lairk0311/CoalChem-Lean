@@ -1,4 +1,3 @@
-import Mathlib
 import CoalChem.Replicator
 
 namespace CoalChem

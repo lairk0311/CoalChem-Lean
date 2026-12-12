@@ -1,0 +1,15 @@
+check,value
+base_net_ratio,6.128687913682
+base_gross_ratio,6.839887918788
+low_pc_net_ratio,0.7807252274026
+low_pc_gross_ratio,1.558924815587
+slow_net_ratio,33.8166768477
+slow_gross_ratio,34.5230687762
+fast_net_ratio,7.328310778212
+fast_gross_ratio,8.039307506819
+pc_zero_net,0.01655355924494
+pc_net_ratio_one,0.03815368488921
+pc_gross_ratio_one,0.02111127406887
+eta_zero_net,0.9272924148461
+same_tax_S1_S12_4200,1292.003080727
+same_tax_S1_S12_4700,792.0906452112

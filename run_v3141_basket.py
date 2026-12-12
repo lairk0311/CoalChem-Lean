@@ -1,4 +1,4 @@
-"""V3.14.1: plan-A basket price experiments (experiment-only, no commit/push).
+"""V3.14.1: plan-A basket price experiments.
 
 Turn 76 identified the revenue/tax BASKET MISMATCH: revenue used pure diesel
 net price while t_e used the slate-weighted excise. Plan A aligns both on the
@@ -46,7 +46,6 @@ BASKET_PROXY = (0.68 * frame["diesel_yuan_per_t"]
                 + (0.23 + 0.09 * 0.87) * frame["naphtha_yuan_per_t"])  # 0.87 proxy
 
 # --- patch the price loader BEFORE any estimation ----------------------------
-_ORIG_READ = base.read_diesel_series
 base.read_diesel_series = lambda *a, **k: BASKET_MAIN.copy()
 base.DIESEL_FILE = "basket_price_v2.csv (real-LPG basket)"
 
@@ -60,10 +59,9 @@ r14.FIGS.mkdir(parents=True, exist_ok=True)
 
 def scenario_block(params: ModelParams, cohort, regimes) -> pd.DataFrame:
     """Compact three-scenario comparison: legacy diesel / proxy basket / main."""
-    from src.model.v313_price_states import STATE_C  # noqa: F401 (chain import)
 
     scenarios = [
-        ("LEGACY_diesel", _ORIG_READ(base.DIESEL_FILE) if False else _orig_legacy()),
+        ("LEGACY_diesel", frame["diesel_yuan_per_t"]),
         ("BASKET_proxy087", BASKET_PROXY),
         ("BASKET_mainLPG", BASKET_MAIN),
     ]
@@ -88,7 +86,7 @@ def scenario_block(params: ModelParams, cohort, regimes) -> pd.DataFrame:
                                   base.TAX_BASE, base.C_E_BASE)
             m = r14.full_metrics(pi, regime, params, env,
                                  base.TAX_BASE, base.C_E_BASE, r14.NU)
-            row[f"cap_share_{rid}"] = round(float(m.get("capacity_share", np.nan)), 4)
+            row[f"cap_share_{rid}"] = round(float(m["mean_capacity_share"]), 4)
             row[f"W_corr_{rid}_yi"] = round(float(m.get("welfare_corrected_yuan", np.nan)) / 1e8, 4)
         rows.append(row)
         print(f"[v3141] scenario {name}: P_net={p_net:.2f} "
@@ -107,15 +105,12 @@ def scenario_block(params: ModelParams, cohort, regimes) -> pd.DataFrame:
     return df
 
 
-def _orig_legacy():
-    """Pure-diesel legacy series (the original loader, bypassing the patch)."""
-    return _ORIG_READ(r"D:\煤化工项目\Background Files\煤制油"
-                      r"\二维数据_中国_市场价(现货基准价)_柴油(0%23).xlsx")
-
-
 def main() -> None:
     t0 = time.time()
     print("[v3141] running full V3.14 battery on the real-LPG basket ...", flush=True)
+    r14.plt.rcParams["font.sans-serif"] = [
+        "Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "Noto Sans CJK JP", "DejaVu Sans"
+    ]
     r14.main()
 
     params = ModelParams()
@@ -130,7 +125,7 @@ def main() -> None:
         "main_p_net": float(df.loc[df["scenario"] == "BASKET_mainLPG", "p_net_mean"].iloc[0]),
         "legacy_p_net": float(df.loc[df["scenario"] == "LEGACY_diesel", "p_net_mean"].iloc[0]),
         "proxy_p_net": float(df.loc[df["scenario"] == "BASKET_proxy087", "p_net_mean"].iloc[0]),
-        "outputs": str(OUT),
+        "outputs": str(OUT.relative_to(ROOT)),
         "elapsed_s": round(time.time() - t0, 1),
     }
     (OUT / "summary.json").write_text(
